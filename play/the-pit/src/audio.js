@@ -668,6 +668,22 @@ const CRATE = {
     }
     return map;
   },
+  // January 2021 --------------------------------------------------------------------------------------------
+  *blown(r) { // a small keyboard you play by breathing into it: thin brass reeds, a soft start, the pitch pulling up to meet the breath
+    const map = {}, rate = SR / 2;
+    for (const m of [66, 71, 76, 81]) {
+      const f = hz(m), x = saw(2.6, (t) => f * (1 - 0.011 * Math.exp(-t / 0.045) + 0.0016 * Math.sin(TAU * 4.6 * t) * clamp((t - 0.35) * 2.5, 0, 1)), rate, 0.2); yield;
+      add(x, saw(2.6, (t) => f * 1.0022 * (1 - 0.011 * Math.exp(-t / 0.045)), rate, 0.7), -0.55, 0, rate); // the second reed turned over, so the even harmonics thin out
+      filt(x, 'lp', 900 + f * 1.5, 0.7, 0, rate); filt(x, 'pk', 1250, 1.2, 4, rate); filt(x, 'hp', 220, 0.7, 0, rate); norm(x, 1); yield;
+      add(x, filt(noise(2.6, r, rate), 'bp', 1700, 0.7, 0, rate), 0.07, 0, rate);
+      shape(x, (t) => Math.min(1, t / 0.04) * (0.86 + 0.14 * Math.exp(-t / 0.25)) * (1 - 0.07 * (0.5 + 0.5 * Math.sin(TAU * 4.6 * t)) * clamp((t - 0.35) * 2.5, 0, 1)), rate);
+      map[m] = tidy(grit(norm(x, 0.75), 30000, 12), 0.003, 0.2, rate); map[m].rate = rate; yield;
+    }
+    return map;
+  },
+  *huff(r) { // somebody out of breath, in time: takes 0 and 1 in, 2 and 3 out
+    return [0, 1, 2, 3].map((i) => { const x = noise(0.15, r), out = i > 1; sweep(x, 'bp', (t) => (out ? 1500 - 3600 * t : 1500 + 5200 * t) + i % 2 * 120, 1.3); shape(x, (t) => bump(t, out ? 0.035 : 0.075, out ? 0.03 : 0.035)); return tidy(grit(norm(filt(x, 'lp', 4200), 0.75), 26000, 12), 0.003, 0.03); });
+  },
   *snap(r) { // thumb and middle finger: a small slap in the palm, and the hand around it
     return [0, 1, 2].map((i) => {
       const x = shape(filt(noise(0.12, r), 'bp', 1750 + i * 120, 2.2), (t) => Math.exp(-t / 0.013)); norm(x, 1);
@@ -1093,6 +1109,37 @@ const FX = {
       o.push(tidy(norm(filt(x, 'lp', 3000), 0.85), 0.004, 0.08)); yield;
     }
     return o;
+  } },
+  // the balloon ------------------------------------------------------------------------------------------
+  puff: { gain: 0.42, send: 0.08, spread: 0.1, *build(r) { // one breath into rubber: the air, and the skin humming round it as it fills
+    return [0, 1, 2].map((i) => {
+      const d = 0.34 + i * 0.03, x = noise(d, r), env = (t) => Math.min(1, t / 0.05) * Math.min(1, (d - t) / 0.12) * (1 - 0.35 * t / d); sweep(x, 'bp', (t) => 520 + 1500 * t / d + i * 60, 1.4); norm(shape(x, env), 1);
+      let ph = 0; add(x, gen(d, (t) => { ph += (TAU * (128 + i * 7 + 70 * t / d)) / SR; return (Math.sin(ph) + 0.35 * Math.sin(2 * ph)) * env(t) ** 2; }), 0.42); return tidy(norm(filt(x, 'lp', 3600), 0.85), 0.004, 0.05);
+    });
+  } },
+  rope: { gain: 0.5, send: 0.14, spread: 0.08, *build(r) { // hands slide, the rope is gone, what it hung from springs up and shivers
+    const o = [];
+    for (let v = 0; v < 2; v++) {
+      const x = make(0.85), zip = noise(0.13, r); sweep(zip, 'bp', (t) => 700 + 11000 * t, 1.6); shape(zip, (t) => Math.min(1, t / 0.05) * Math.min(1, (0.13 - t) / 0.012)); add(x, norm(zip, 1), 0.3);
+      add(x, thump(0.2, 210, 105, 0.016, 0.04, 1.4), 0.7, 0.115); let ph = 0;
+      add(x, shape(gen(0.7, (t) => { ph += (TAU * (196 + v * 14 + 40 * (1 - Math.exp(-t / 0.05)) + 46 * Math.exp(-t / 0.2) * Math.sin(TAU * 13 * t))) / SR; return Math.sin(ph) + 0.4 * Math.sin(2 * ph) + 0.16 * Math.sin(3 * ph); }), (t) => Math.min(1, t / 0.004) * Math.exp(-t / 0.17)), 0.62, 0.12); yield;
+      o.push(tidy(norm(filt(x, 'lp', 4200), 0.88), 0.002, 0.1)); yield;
+    }
+    return o;
+  } },
+  stretch: { gain: 0.36, send: 0.14, spread: 0.06, *build(r) { // rubber that would rather not: it sticks, slips, and each slip is tighter. Raise pitch as the skin gets thinner
+    const o = [];
+    for (let v = 0; v < 3; v++) {
+      const d = 0.62 + v * 0.08, x = saw(d, (t) => 66 + v * 7 + 74 * (t / d) ** 1.6 + 7 * Math.sin(TAU * (9 + v) * t) + (r() - 0.5) * 7, SR, r()), a = x.slice(), b = x.slice(); yield;
+      sweep(a, 'bp', (t) => 430 + 330 * t / d, 5); sweep(b, 'bp', (t) => 980 + 560 * t / d, 6); filt(filt(x, 'lp', 420), 'hp', 150); const y = add(add(norm(a, 1), norm(b, 1), 0.5), norm(x, 1), 0.45);
+      shape(y, (t) => Math.sin(Math.PI * clamp(t / d, 0, 1)) ** 0.8 * (0.72 + 0.28 * Math.sin(TAU * (9 + v) * t - 1))); o.push(tidy(norm(filt(y, 'lp', 2600), 0.85), 0.006, 0.06)); yield;
+    }
+    return o;
+  } },
+  ring21: { gain: 0.25, send: 0.2, *build() { // somebody wants to join: four round wooden notes with a limp in the middle, asked twice, the second time softer
+    const x = make(2.1), nt = (m) => gen(0.7, (t) => { const w = TAU * hz(m) * t; return Math.min(1, t / 0.005, (0.7 - t) / 0.1) * (Math.sin(w) * Math.exp(-t / 0.15) + 0.3 * Math.sin(w * 0.5) * Math.exp(-t / 0.2) + 0.14 * Math.sin(w * 3.9) * Math.exp(-t / 0.03)); });
+    for (const [at, g] of [[0.004, 1], [1.02, 0.6]]) { [[0, 75], [0.13, 70], [0.4, 73], [0.53, 80]].forEach(([s, m], k) => add(x, nt(m), g * (k === 3 ? 0.8 : 0.7), at + s)); yield; }
+    return [tidy(norm(filt(x, 'lp', 4500), 0.85), 0.001, 0.2)];
   } },
 };
 
@@ -1852,6 +1899,44 @@ const ROOMS = {
       figure(q, 'dusk', 'felt', late, 62, 0.65);
     },
   },
+  // One for round twelve ------------------------------------------------------------------------------------
+  // G sharp minor, written as A flat. A hall with nobody in it, January 2021, rain, and everyone at home on a bad line: felt piano, a stick on the
+  // rim, somebody practising a blown keyboard in a kitchen. One long note goes up a step a bar for eight bars and starts again: the balloon.
+  // intensity() opens the line (muffled to clear), brings the drums into the room, then ropes (plucked threes over the four), a bass that runs, and breath.
+  crash21: {
+    bpm: 92, swing: 0.625, trim: 0.8, crackle: 0.07, rain: 0.045, layered: true, air: [3300, 12500],
+    fades: { // lane: [intensity where it starts to move, where it is done, level before, level after]
+      skip: [0.15, 0.4, 0, 1], knock: [0.25, 0.5, 1, 0], bass: [0.5, 0.72, 1, 0], snare: [0.2, 0.5, 0, 1], hat: [0.05, 0.4, 0.3, 1], rise: [0.05, 0.5, 0.25, 1], ropes: [0.35, 0.7, 0, 1], run: [0.5, 0.72, 0, 1], shake: [0.5, 0.85, 0, 1], huff: [0.65, 0.95, 0, 1], piano: [0.5, 1, 1, 0.75] },
+    form: [['A', 'Ab:m9a E:maj9L B:maj9 Gb:sus Ab:m9a E:maj9L Db:m9 Eb:alt'], ['A2', 'Ab:m9a E:maj9L B:maj9 Gb:sus Ab:m9a E:maj9L Db:m9 Eb:alt'], ['B', 'Db:m9 Db:m9 B:maj9 B:maj9 E:maj9L E:maj9L Bb:half Eb:alt'],
+      ['C', 'Ab:m9a E:maj9L Db:m9 Gb:sus'], ['A3', 'Ab:m9a E:maj9L B:maj9 Gb:sus Ab:m9a E:maj9L Db:m9 Eb:alt'], ['B2', 'Db:m9 Db:m9 B:maj9 B:maj9 E:maj9L E:maj9L Bb:half Eb:alt']],
+    kit: ['kickH', 'snareH', 'ghost', 'rim', 'hatC', 'hatO', 'shaker', 'huff', 'bass', 'felt', 'blown', 'velvet', 'pizz', 'crackle', 'rain'],
+    lanes: { kick: [0.5, 0, 0], skip: [0.55, 0, 0], snare: [0.6, 0.03, 0.06, 0, 6800], knock: [0.5, 0.1, 0.22], hat: [0.8, 0.2, 0.02, 0, 8500], shake: [0.5, -0.3, 0.04, 0, 7500], huff: [0.32, -0.12, 0.1], bass: [0.58, 0, 0, 1], run: [0.54, 0, 0, 1],
+      piano: [0.27, -0.14, 0.24, 1, 3000], lead: [0.2, 0.16, 0.34, 1, 3600], rise: [0.13, -0.05, 0.3, 1, 2400], ropes: [0.46, 0.32, 0.2, 1, 3800] },
+    // two short breaths and a long one, a little higher each time
+    head: [[[2, 75, 0.9], [3, 75, 0.9], [4, 78, 5]], [[6, 75, 1.6], [8, 71, 5]], [[2, 75, 0.9], [3, 75, 0.9], [4, 78, 3], [8, 82, 5]], [[6, 80, 1.6], [8, 73, 6]],
+      [[2, 78, 0.9], [3, 78, 0.9], [4, 83, 5]], [[6, 82, 0.9], [7, 80, 0.9], [8, 78, 5]], [[2, 76, 0.9], [3, 76, 0.9], [4, 80, 3], [8, 75, 5]], [[4, 73, 1.6], [6, 71, 1.6], [8, 67, 6]]],
+    song: [[[0, 71, 5], [6, 73, 1.6], [8, 76, 6]], [[6, 75, 1.6], [8, 73, 5]], [[0, 70, 5], [6, 73, 1.6], [8, 78, 6]], [[6, 75, 1.6], [8, 70, 5]], [[0, 71, 5], [6, 75, 1.6], [8, 80, 6]], [[6, 78, 1.6], [8, 75, 6]], [[0, 76, 5], [6, 73, 1.6], [8, 68, 6]], [[4, 67, 3], [8, 70, 3], [12, 73, 3]]],
+    up: { A: [63, 66, 68, 71, 75, 78, 80, 82], B: [64, 68, 70, 73, 75, 78, 80, 82], C: [63, 66, 71, 73] },
+    play(q) {
+      const { b, sec, last, c } = q, brk = sec === 'C', alt = c.deg[2] === 4 && c.deg[1] === 1, feet = (cells) => cells.map(([s, d, ...x]) => [s, alt && d === 4 ? 0 : d, ...x]); // no plain fifth under the chord with a flat sixth in it
+      const table = sec === 'B' ? this.song : this.head, plays = b.id === 'A2' ? q.cyc % 3 !== 2 : b.id === 'A3' ? q.cyc % 3 === 2 : b.id === (q.odd ? 'B2' : 'B'), sung = plays ? table[b.i] : [];
+      const rise = this.up[sec][b.i], nod = !plays && b.i % 4 === 1 + 2 * (q.cyc % 2) ? easy(c, q.pick([[[8, 4, 0.9], [9, 4, 0.9], [10, 6, 4.6]], [[6, 4, 0.9], [7, 4, 0.9], [8, 7, 6]], [[10, 6, 0.9], [11, 4, 4]]])) : [];
+      const above = [rise, ...sung.map((e) => e[1]), ...inScale(c, nod, 63)], mids = under(c, above);
+      // drums: the kick answers itself in the middle of the bar, never on the usual push before the second backbeat
+      if (brk) { q.hit('kick', 'kickH', 0, 0.85); q.hit('knock', 'rim', 12, 0.6); q.hit('snare', 'snareH', 12, 0.6, { late: 0.01 }); }
+      else { q.hit('kick', 'kickH', 0, 0.95); if (b.i % 2) q.hit('kick', 'kickH', 8, 0.75); [[[3, 0.6], [8, 0.85]], [[7, 0.55], [14, 0.5]], [[3, 0.6], [8, 0.85]], [[5, 0.6], [11, 0.6]]][b.i % 4].forEach(([s, v]) => { if (!(last && s > 12)) q.hit('skip', 'kickH', s, v); }); back(q, 'snareH', 0.9); [4, 12].forEach((s) => q.hit('knock', 'rim', s, s > 4 ? 0.62 : 0.5, { late: 0.008 })); ghosts(q, b.id === 'A' ? 0.4 : 0.8); if (last) turn(q, 'snareH', 0.5); }
+      hats(q, { hi: brk ? 0.36 : 0.52, lo: brk ? 0.22 : 0.36, open: 0, off: 0.14 }); q.hit('hat', 'hatC', 0, brk ? 0.32 : 0.48); if (!brk && b.i % 4 === 1) q.hit('hat', 'hatO', 15, 0.26, { len: 1 }); // hats() leaves out the first step when nothing opens
+      if (!brk) for (let s = 0; s < 16; s++) if (s % 4) q.hit('shake', 'shaker', s, (s % 2 ? 0.3 : 0.5) * (0.88 + q.rng() * 0.2));
+      [[2, 0], [6, 2], [10, 1], [14, 3]].forEach(([s, take]) => { if (!brk || s > 8) q.hit('huff', 'huff', s, take > 1 ? 0.6 : 0.5, { take }); });
+      figure(q, 'bass', 'bass', feet(brk ? [[0, 0, 11]] : [[[0, 0, 6.4], [8, 0, 5, 0.85]], [[0, 0, 6], [7, 4, 0.8, 0.6], [8, 0, 3.4, 0.85], [12, 4, 3, 0.75]], [[0, 0, 2.6], [3, 0, 4.4, 0.75], [8, 4, 6, 0.85]]][(b.i + q.cyc) % 3]), 32, 0.92);
+      figure(q, 'run', 'bass', feet(brk ? [[0, 0, 5], [8, 0, 5, 0.85]] : [[0, 0, 1.6], [2, 0, 1.2, 0.7], [3, 0, 0.9, 0.75], [6, 4, 1.6, 0.8], [8, 0, 1.6, 0.95], [10, 0, 1.2, 0.7], [11, b.i % 2 ? 4 : 0, 0.9, 0.7], [14, 4, 1.6, 0.85]]), 32, 0.9);
+      comp(q, 'felt', brk ? [[[0, 13, 0.75]]] : b.id === 'A' ? [[[0, 7, 0.75]], [[2, 7, 0.68], [12, 3, 0.45]], [[0, 3, 0.7], [6, 8, 0.58]]] : [[[0, 5, 0.78], [6, 1.6, 0.5], [11, 4, 0.6]], [[0, 2.4, 0.72], [3, 7, 0.68], [14, 1.6, 0.45]], [[2, 4, 0.65], [8, 6, 0.7]]], 1, 'piano', mids);
+      if (plays) tune(q, 'lead', 'blown', table, 0.78); else figure(q, 'lead', 'blown', nod, 63, 0.58);
+      q.note('rise', 'velvet', 0, rise, 15.3, 0.8, { late: 0.01 });
+      const near = [...above, ...mids], clear = c.h.filter((m) => !near.some((a) => [1, 11, 13].includes(Math.abs(a - m)))), pull = clear.length ? [...clear, clear[0] + 12].filter((m) => !near.some((a) => Math.abs(a - m) === 1)) : [];
+      if (pull.length) (brk ? [0, 6, 12] : [0, 3, 6, 9, 12, 14]).forEach((s, k) => q.note('ropes', 'pizz', s, pull[(k + b.i) % pull.length], 1.8, (k % 3 ? 0.6 : 0.78) * (0.92 + q.rng() * 0.1), { late: 0.004 }));
+    },
+  },
   // Tapes for the hall -------------------------------------------------------------------------------
   // 1: B flat. Vibes and an upright, collar up, walking home past the club.
   'tape-1': {
@@ -2302,7 +2387,7 @@ export function createAudio({ prerender = true } = {}) {
       tape = next; const on = wanted ? wanted.name : track && !track.stopped && track.name;
       if (on === was) api.music('hall', { fade: 0.8 });
     }),
-    /** 0 calm .. 1 last seconds. Only tunes marked layered listen: fight, boss, floor, basement, crash98 (each step adds a storey),
+    /** 0 calm .. 1 last seconds. Only tunes marked layered listen: fight, boss, floor, basement, crash98 (each step adds a storey), crash21 (a bad line, then a full room, then out of breath),
      *  crash, which empties out instead of filling up, and day, which goes from a fresh morning (0) to a tired evening (1).
      *  The value is kept between tunes, so a room that uses it should set it on the way in. */
     intensity: guard((x) => { level = clamp(Number(x) || 0, 0, 1); if (track) track.setIntensity(level, ctx.currentTime); }),

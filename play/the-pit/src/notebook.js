@@ -21,7 +21,7 @@ const HABITS = {
   whale: ['One huge order, cut into slices. Each one pushes fair by 1.', 'Water spout: more slices are coming. Get ahead of them.', 'Keep room for his next slice. A full book cannot trade.'],
 };
 const nameOf = k => who(k)?.name || RIVALS[k]?.name || `THE ${k.toUpperCase()}`;
-const RECORD = { arcade_net: 'NET ZERO: SCORE', arcade_stale: 'STALE: SCORE', arcade_phones: 'TWO PHONES: SCORE', roofCrumbs: 'ROOF: CRUMBS', day_zip: 'DAY AT ZIPWHISTLE', day_pon: 'DAY AT PONDERBY', day_bro: 'DAY AT BROLLYWICK' };
+const RECORD = { arcade_net: 'NET ZERO: SCORE', arcade_stale: 'STALE: SCORE', arcade_phones: 'TWO PHONES: SCORE', roofCrumbs: 'ROOF: CRUMBS', day_zip: 'DAY AT ZIPWHISTLE', day_pon: 'DAY AT PONDERBY', day_bro: 'DAY AT BROLLYWICK', crash: 'BLACK MONDAY 1987', crash98: 'AUTUMN 1998', crash21: 'JANUARY 2021' };
 const pretty = k => RECORD[k] || String(k).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[._-]+/g, ' ').trim();
 
 const SHORT = { market: 'MARKET', mental: 'SUMS', prob: 'CHANCE', options: 'OPTIONS', stats: 'STATS', bets: 'BETS' };
@@ -31,6 +31,7 @@ const NICK = { lenny: 'LEN', jack: 'JACK', nano: 'NANO', moe: 'MOE', whale: 'WHL
 const o9 = c => ['c', c, 11, 11, 9], sq = c => ['r', c, 3, 3, 16, 16], K = '#2a2030', Wh = '#fffaf0', Go = '#ffc22a', Re = '#e2374f', Bl = '#3a7ae0', Gr = '#2fa36b', Pk = '#ff7aa8', Br = '#8a5a3a', Pu = '#8a55d8', Sk = '#8fd8ff';
 const shieldOf = c => ['p', c, 3, 3, 19, 3, 19, 12, 11, 20, 3, 12], starOf = c => ['p', c, 11, 1, 14, 8, 21, 8, 15, 13, 18, 20, 11, 16, 4, 20, 7, 13, 1, 8, 8, 8];
 const ICONS = {
+  crash3: [['c', Pk, 11, 8, 7], ['p', Pk, 5, 11, 17, 11, 13, 17, 9, 17], ['p', Go, 9, 1.4, 13, 1.4, 14, 15, 8, 15], ['r', Br, 8.5, 18, 5, 3]],
   day1: [['r', Wh, 2, 6, 18, 12], ['l', K, 2, 6, 11, 13, 1.4], ['l', K, 20, 6, 11, 13, 1.4], ['c', Gr, 16, 16, 4.5], ['l', Wh, 14, 16, 15.6, 18, 1.4], ['l', Wh, 15.6, 18, 18.4, 14, 1.4]], day3: [['r', '#c8e020', 2, 3, 5, 9], ['r', '#ffb45a', 8.5, 3, 5, 9], ['r', '#7ab8ff', 15, 3, 5, 9], ['r', Br, 6, 13, 10, 3], ['l', K, 7, 16, 5, 21, 1.6], ['l', K, 15, 16, 17, 21, 1.6]],
   signed: [['r', Br, 5, 2, 12, 18], ['r', '#6a4028', 7, 10, 8, 8], ['r', Go, 7, 5, 8, 3], ['c', Go, 14.5, 12, 1]], first: [['c', Re, 11, 9, 7], ['c', Re, 5, 11, 3], ['r', Wh, 7, 15, 8, 5], ['l', '#ff9aa8', 8, 6, 12, 5, 2]],
   lost: [['c', '#f0c3a0', 11, 11, 9], ['c', Pu, 14.5, 9, 3.5], ['c', K, 14.5, 9, 1], ['c', K, 7, 9, 1.4], ['l', K, 7, 16, 15, 15, 1.4]], comeback: [o9(Sk), ['l', K, 6, 8, 15, 8, 2], ['p', K, 14, 4, 19, 8, 14, 12], ['l', Re, 7, 14, 16, 14, 2], ['p', Re, 8, 10, 3, 14, 8, 18]],

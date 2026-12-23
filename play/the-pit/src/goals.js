@@ -226,6 +226,7 @@ export const TROPHIES = [
   T('broke', 'FULLY INVESTED', 'Own 5 things and exactly no coins', d => d.coins === 0 && size(shop(d).own) >= 5, true),
   T('day1', 'STARTS ON MONDAY', 'Get an offer on a Full Day', d => offers(d) >= 1),
   T('day3', 'THREE DESKS, ONE CHAIR', 'Get an offer from all three firms', d => offers(d) >= 3),
+  T('crash3', 'IT ALL STILL FITS', "Finish all three of Vega's bad days", d => { const c = room(d, 'crash'); return !!(c.goes && c.goes98 && c.goes21); }),
 ];
 const playRooms = d => Object.keys(d.rooms || {}).filter(k => !['goals', 'vending', 'film', 'notebook', 'versions', 'ring'].includes(k)).length;
 const safe = (t, d) => { try { return !!t.test(d); } catch { return false; } };

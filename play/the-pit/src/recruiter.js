@@ -11,6 +11,7 @@ export const wholeGame = () => { location.href = './'; };
 // [name, what it is, what it is about, screen, its arguments]
 const PARTS = [
   ['BLACK MONDAY', 'Make prices through the crash of October 1987.', 'MARKET MAKING, ABOUT 5 MIN', 'crash', { day: 'monday87' }, '#d8327e'],
+  ['GAMESTOP, 2021', 'Hang on as a short seller, or let go?', 'SHORT SELLING, ABOUT 10 MIN', 'crash', { day: 'january21' }, '#6a4ab8'],
   ['BACKTEST DETECTIVE', 'Four brilliant strategies. Which ones are lying?', 'TESTING IDEAS, ABOUT 5 MIN', 'detective', {}, '#5a78d8'],
   ['AUTUMN 1998', 'Everybody has borrowed too much. Will you?', 'RISK', 'crash', { day: 'autumn98' }, '#2f8f86'],
   ['A FIRST FIGHT', 'Quote a buy and a sell price, with a coach.', 'MARKET MAKING FROM SCRATCH', 'fight', { rival: 'lenny', demo: true }, '#d8324a'],
@@ -28,20 +29,20 @@ export function createBestBits(ctx) {
     confirm: open,
     press(c, again) {
       if (c === 'ArrowUp' || c === 'KeyW') pick(i - 1); else if (c === 'ArrowDown' || c === 'KeyS') pick(i + 1);
-      else if (/^Digit[1-6]$/.test(c) && !again) { i = +c[5] - 1; open(); } else return false;
+      else if (/^Digit[1-9]$/.test(c) && +c[5] <= rows && !again) { i = +c[5] - 1; open(); } else return false;
       return true;
     },
     draw(x) {
       hot.length = 0; rect(x, 'rgba(12,8,26,.62)', 0, 0, 400, 225);
-      text(x, 'THE BEST BITS', 200, 27, { f: 'big', align: 'center', col: ['#fffbe0', '#ffe06a', '#ff9a3a'], out: '#2a1030' });
-      text(x, 'RECRUITER MODE: NO JOB LADDER TO CLIMB, AND NOTHING IS SAVED', 200, 40, { align: 'center', col: '#fff4dc', out: '#120c1c' });
+      text(x, 'THE BEST BITS', 200, 18, { f: 'big', align: 'center', col: ['#fffbe0', '#ffe06a', '#ff9a3a'], out: '#2a1030' });
+      text(x, 'RECRUITER MODE: NO JOB LADDER TO CLIMB, AND NOTHING IS SAVED', 200, 30, { align: 'center', col: '#fff4dc', out: '#120c1c' });
       PARTS.forEach(([name, line, time, , , col], n) => {
-        const y = 47 + n * 28, me = n === i, X = me ? 24 : 30; ticket(x, X, y, 340, 25, { col: me ? '#fff3c4' : '#d9cdb0', perf: '' }); rect(x, col, X, y, 20, 25);
+        const y = 36 + n * 26, me = n === i, X = me ? 24 : 30; ticket(x, X, y, 340, 24, { col: me ? '#fff3c4' : '#d9cdb0', perf: '' }); rect(x, col, X, y, 20, 24);
         text(x, String(n + 1), X + 10, y + 17, { f: 'big', align: 'center', col: '#fff' });
         text(x, name, X + 27, y + 10, { col: C.ink }); text(x, time, X + 334, y + 10, { align: 'right', col: '#75643f' }); text(x, line, X + 27, y + 21, { f: 'txt', col: C.ink });
-        hot.push({ x: X, y, w: 340, h: 25, act: () => { i = n; open(); } });
+        hot.push({ x: X, y, w: 340, h: 24, act: () => { i = n; open(); } });
       });
-      const y = 191, me = i === PARTS.length, s = 'PLAY THE WHOLE GAME INSTEAD', w = width(s) + 14;
+      const y = 194, me = i === PARTS.length, s = 'PLAY THE WHOLE GAME INSTEAD', w = width(s) + 14;
       tape(x, s, 200, y, { align: 'center', col: me ? '#ffb627' : '#a89fc4', pad: 7 }); hot.push({ x: 200 - w / 2, y, w, h: 13, act: () => { i = PARTS.length; open(); } });
       let k = 91; for (const [a, b] of [['UP DOWN', 'CHOOSE'], ['ENTER', 'PLAY'], ['CLICK', 'WORKS TOO']]) { k += key(x, a, k, 210) + 3; text(x, b, k, 219, { col: '#e6dcff', out: '#120c1c' }); k += width(b) + 8; }
     },
