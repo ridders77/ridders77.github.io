@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Are prediction markets priced right? | Ridley Dawrant</title>
+<meta name="description" content="A check on 170,000 finished Polymarket and Kalshi markets. Prices are fair on average, but cheap contracts win less often than they cost.">
+<link rel="canonical" href="https://ridders77.github.io/prediction-markets/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/prediction-markets/">
+<meta property="og:title" content="Are prediction markets priced right? | Ridley Dawrant">
+<meta property="og:description" content="A check on 170,000 finished Polymarket and Kalshi markets. Prices are fair on average, but cheap contracts win less often than they cost.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../#projects" aria-current="page">Projects</a>
+<a href="../games/">Games</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero buy">
+<h1>Cheap Kalshi contracts win less often than they cost</h1>
+<div>
+<p>A contract priced at 20¢ should win one time in five. I took more than 170,000 finished markets from Polymarket and Kalshi and checked whether prices a week before the end matched what happened. On average they did, but the average hides two mistakes.</p>
+<div class="links"><a class="button light" href="https://github.com/ridders77/prediction-market-pricing">Code and full report on GitHub</a></div>
+</div>
+</section>
+
+<section class="band grey" data-toggle>
+<div class="split">
+<div class="stack"><h2>Most prices sit a little too high</h2>
+<p>The black line is the average price. The blue bar is how often those contracts won. Where the bar stops short of the line, buyers of "yes" paid too much.</p></div>
+<div class="toggle" role="group" aria-label="Exchange"><button type="button" value="a" aria-pressed="true">Kalshi</button><button type="button" value="b" aria-pressed="false">Polymarket</button></div>
+</div>
+<div class="rows">
+<div class="row head"><span>Price of "yes"</span><span></span><span>Won</span></div>
+<div class="row" data-a="0,0.4,0.4%,buy,1.4" data-b="0,0.6,0.6%,buy,0.8"><span>0 to 3¢</span><div class="track"><i class="buy" style="left:0;width:0.4%"></i><em style="left:1.4%"></em></div><b>0.4%</b></div>
+<div class="row" data-a="0,3.7,3.7%,buy,5.5" data-b="0,5.7,5.7%,buy,5.9"><span>3 to 10¢</span><div class="track"><i class="buy" style="left:0;width:3.7%"></i><em style="left:5.5%"></em></div><b>3.7%</b></div>
+<div class="row" data-a="0,12.3,12.3%,buy,14.2" data-b="0,13.6,13.6%,buy,14.4"><span>10 to 20¢</span><div class="track"><i class="buy" style="left:0;width:12.3%"></i><em style="left:14.2%"></em></div><b>12.3%</b></div>
+<div class="row" data-a="0,23.3,23.3%,buy,24.2" data-b="0,22.1,22.1%,buy,24.9"><span>20 to 30¢</span><div class="track"><i class="buy" style="left:0;width:23.3%"></i><em style="left:24.2%"></em></div><b>23.3%</b></div>
+<div class="row" data-a="0,33.7,33.7%,buy,34.4" data-b="0,31.3,31.3%,buy,34.7"><span>30 to 40¢</span><div class="track"><i class="buy" style="left:0;width:33.7%"></i><em style="left:34.4%"></em></div><b>33.7%</b></div>
+<div class="row" data-a="0,39.7,39.7%,buy,44.5" data-b="0,32.8,32.8%,buy,46.3"><span>40 to 50¢</span><div class="track"><i class="buy" style="left:0;width:39.7%"></i><em style="left:44.5%"></em></div><b>39.7%</b></div>
+<div class="row" data-a="0,51.3,51.3%,buy,54.5" data-b="0,47.1,47.1%,buy,51.7"><span>50 to 60¢</span><div class="track"><i class="buy" style="left:0;width:51.3%"></i><em style="left:54.5%"></em></div><b>51.3%</b></div>
+<div class="row" data-a="0,61.1,61.1%,buy,64.4" data-b="0,65.7,65.7%,buy,64.5"><span>60 to 70¢</span><div class="track"><i class="buy" style="left:0;width:61.1%"></i><em style="left:64.4%"></em></div><b>61.1%</b></div>
+<div class="row" data-a="0,68.8,68.8%,buy,74.6" data-b="0,76.1,76.1%,buy,74.5"><span>70 to 80¢</span><div class="track"><i class="buy" style="left:0;width:68.8%"></i><em style="left:74.6%"></em></div><b>68.8%</b></div>
+<div class="row" data-a="0,82.8,82.8%,buy,84.8" data-b="0,86.1,86.1%,buy,84.7"><span>80 to 90¢</span><div class="track"><i class="buy" style="left:0;width:82.8%"></i><em style="left:84.8%"></em></div><b>82.8%</b></div>
+<div class="row" data-a="0,95.2,95.2%,buy,94.0" data-b="0,94.3,94.3%,buy,93.8"><span>90 to 97¢</span><div class="track"><i class="buy" style="left:0;width:95.2%"></i><em style="left:94.0%"></em></div><b>95.2%</b></div>
+<div class="row" data-a="0,99.0,99.0%,buy,98.5" data-b="0,99.2,99.2%,buy,98.6"><span>97¢ to $1</span><div class="track"><i class="buy" style="left:0;width:99.0%"></i><em style="left:98.5%"></em></div><b>99.0%</b></div>
+</div>
+<p class="note" data-only="a">Kalshi, prices seven days before each market closed: 13,651 markets.</p>
+<p class="note" data-only="b" hidden>Polymarket, prices seven days before each market closed: 36,538 markets. The 40 to 50¢ row looks worse than it is, because some markets that had only just opened show a placeholder price of 50¢.</p>
+</section>
+
+<section class="band two white-band">
+<div class="stack">
+<h2>Quiet markets and busy ones are wrong in opposite ways</h2>
+<p>I fitted one number to each group, called a calibration slope. At exactly 1, prices are right. Above 1, long shots are too dear and favourites too cheap. Below 1, it's the other way round.</p>
+<p>All markets together give 1.00 on Polymarket and 1.03 on Kalshi, which looks perfect. Split them by how much was traded and the two errors appear, on both exchanges.</p>
+</div>
+<figure class="chart">
+<figcaption>Calibration slope by trading volume, with 95% ranges</figcaption>
+<div class="rows">
+<div class="row wide"><span>Polymarket, quiet<br><span class="small">1.16 to 1.32</span></span><div class="track"><i class="buy" style="left:50.0%;width:40.0%"></i><em style="left:50%"></em></div><b>1.24</b></div>
+<div class="row wide"><span>Polymarket, middle<br><span class="small">0.99 to 1.09</span></span><div class="track"><i class="buy" style="left:50.0%;width:6.67%"></i><em style="left:50%"></em></div><b>1.04</b></div>
+<div class="row wide"><span>Polymarket, busy<br><span class="small">0.84 to 0.93</span></span><div class="track"><i class="sell" style="left:30.0%;width:20.0%"></i><em style="left:50%"></em></div><b>0.88</b></div>
+<div class="row wide"><span>Kalshi, quiet<br><span class="small">1.09 to 1.24</span></span><div class="track"><i class="buy" style="left:50.0%;width:26.67%"></i><em style="left:50%"></em></div><b>1.16</b></div>
+<div class="row wide"><span>Kalshi, middle<br><span class="small">0.99 to 1.15</span></span><div class="track"><i class="buy" style="left:50.0%;width:11.67%"></i><em style="left:50%"></em></div><b>1.07</b></div>
+<div class="row wide"><span>Kalshi, busy<br><span class="small">0.82 to 0.96</span></span><div class="track"><i class="sell" style="left:31.67%;width:18.33%"></i><em style="left:50%"></em></div><b>0.89</b></div>
+</div>
+</figure>
+</section>
+
+<section class="band three" style="padding-top:0">
+<div class="stack"><h2>You couldn't trade it</h2><p>Kalshi contracts at 15¢ or less lost 35% of what they cost, with a 95% range from 23% to 46%. That is before fees and spreads. Buying the other side, at 85¢ or more, made only 1.2% before costs.</p></div>
+<div class="stack"><h2>The papers didn't fix it</h2><p>Papers in early 2026 described this bias, so I tested whether it shrank afterwards. It didn't. Polymarket's slope went up by 0.10, mostly because it now lists far more small markets. Compared like for like, it barely moved.</p></div>
+<div class="stack"><h2>What this can't tell you</h2><p>Every market counts once, however much money was in it. About 40% of Kalshi markets open a week out had no usable price and drop out. Volume is only known at the end, so I can't say that thin trading causes the bias.</p></div>
+</section>
+
+<section class="built">
+<h2>How it was built</h2>
+<div>
+<p>The data pipeline and analysis were written with Claude Code, an AI coding assistant, from a brief I wrote. The questions, the rules set in advance and the interpretation are mine.</p>
+<p>A second script that shares no code with the first recalculates the headline numbers from the raw files. The brief, the decisions log and every table are in the repository.</p>
+</div>
+</section>
+</main>
+<footer class="foot ink">
+<p><a href="../#projects">Back to all projects</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+<script type="module" src="../assets/toggle.js"></script>
+</body>
+</html>

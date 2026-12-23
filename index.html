@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridley Dawrant</title>
+<meta name="description" content="First-year MORSE student at Warwick. I test trading ideas on real market data in Python, and I make games about trading.">
+<link rel="canonical" href="https://ridders77.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/">
+<meta property="og:title" content="Ridley Dawrant">
+<meta property="og:description" content="First-year MORSE student at Warwick. I test trading ideas on real market data in Python, and I make games about trading.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="./">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="./#projects">Projects</a>
+<a href="games/">Games</a>
+<a href="about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="intro">
+<h1>Ridley Dawrant</h1>
+<p>I'm a first-year MORSE student at Warwick: maths, operational research, statistics and economics. I test trading ideas on real market data in Python, and I write up what I find, including when the idea loses money.</p>
+</section>
+
+<section id="game" aria-label="One-minute market-making game">
+<div class="game-head ink">
+<h2>Make me a market</h2>
+<p>I've rolled three dice and hidden them. Set the price you'd buy their total at, and the price you'd sell it at. Six traders will each buy, sell or walk away, and two of them have seen the dice.</p>
+</div>
+<div class="quotes">
+<div class="quote buy">
+<div><span id="bid-label">You buy at</span><output id="bid" aria-labelledby="bid-label">9</output></div>
+<div><button type="button" id="bid-down" aria-label="Lower your buying price">−</button><button type="button" id="bid-up" aria-label="Raise your buying price">+</button></div>
+</div>
+<div class="quote sell">
+<div><span id="ask-label">You sell at</span><output id="ask" aria-labelledby="ask-label">12</output></div>
+<div><button type="button" id="ask-down" aria-label="Lower your selling price">−</button><button type="button" id="ask-up" aria-label="Raise your selling price">+</button></div>
+</div>
+</div>
+<div class="floor grey">
+<div class="say">
+<p id="message" aria-live="polite">The average total of three dice is 10.5. Quote too tight and you get picked off; too wide and nobody trades.</p>
+<button type="button" id="next">Show the first trader</button>
+</div>
+<ul class="traders" id="traders">
+<li><span>Trader 1</span><b>Waiting</b><span></span></li>
+<li><span>Trader 2</span><b>Waiting</b><span></span></li>
+<li><span>Trader 3</span><b>Waiting</b><span></span></li>
+<li><span>Trader 4</span><b>Waiting</b><span></span></li>
+<li><span>Trader 5</span><b>Waiting</b><span></span></li>
+<li><span>Trader 6</span><b>Waiting</b><span></span></li>
+</ul>
+<div class="score" id="score" hidden>
+<div><b id="total"></b>your result</div>
+<div><b id="from-blind"></b>from the four who hadn't seen the dice</div>
+<div><b id="from-seen"></b>from the two who had</div>
+<div><b id="robot"></b>a simple robot, same six traders</div>
+</div>
+</div>
+</section>
+
+<section class="band two" id="projects">
+<div class="stack">
+<h2 class="big">Quoting at the best price lost money in all 108 setups</h2>
+<p>The game above is the easy version. I replayed simple market-making strategies through 20 days of real Bitcoin futures order-book data, with a model of where my order sits in the queue. 58% of what I traded came from big orders sweeping through my price, and the price kept moving against me afterwards.</p>
+<a class="button" href="market-making/">Read the market-making study</a>
+</div>
+<figure class="chart">
+<div class="squares" role="img" aria-label="A grid of 108 squares, all red: every setup lost money"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<figcaption class="note">Each square is one mix of strategy, queue rule, speed and fee. A red square lost money on the ten test days. None made any.</figcaption>
+</figure>
+</section>
+
+<section class="cards" aria-label="More projects">
+<article>
+<div><h3><a href="prediction-markets/">Cheap Kalshi contracts win less often than they cost</a></h3>
+<p>I checked 170,000 finished prediction markets. Prices are fair on average, but contracts at 15¢ or less lost 35% before fees.</p></div>
+<div class="mini">
+<div class="pair"><span>Price</span><i style="width:9.3%"></i><b>1.4¢</b><span>Won</span><i class="buy" style="width:2.7%"></i><b>0.4%</b></div>
+<div class="pair"><span>Price</span><i style="width:36.7%"></i><b>5.5¢</b><span>Won</span><i class="buy" style="width:24.7%"></i><b>3.7%</b></div>
+<div class="pair"><span>Price</span><i style="width:94.7%"></i><b>14.2¢</b><span>Won</span><i class="buy" style="width:82.0%"></i><b>12.3%</b></div>
+</div>
+<a class="more" href="prediction-markets/">Read the prediction-market study</a>
+</article>
+<article>
+<div><h3><a href="earnings-moves/">Options price earnings jumps about right</a></h3>
+<p>Across 2,290 US earnings announcements, the usual estimate looks too high. Separate out the ordinary days and it lines up.</p></div>
+<div class="mini">
+<div>How often the move beat the forecast</div>
+<div><div class="line"><span>Usual estimate (straddle)</span><b>33.8%</b></div><i style="width:67.6%"></i></div>
+<div><div class="line"><span>Ordinary days removed</span><b>43.3%</b></div><i class="buy" style="width:86.6%"></i></div>
+<div><div class="line"><span>If priced fairly</span><b>42.5%</b></div><i class="open" style="width:85%"></i></div>
+</div>
+<a class="more" href="earnings-moves/">Read the earnings study</a>
+</article>
+<article>
+<div><h3><a href="factor-decay/">Published stock signals lose over half their return</a></h3>
+<p>I followed 165 signals from finance papers, before and after they were published. I found no clear sign that the fade is getting faster.</p></div>
+<div class="columns" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div><b>100</b><i style="height:130px"></i><span>In the paper's data</span></div>
+<div><b>66</b><i style="height:86px"></i><span>After that data ends</span></div>
+<div><b>43</b><i class="buy" style="height:56px"></i><span>After it's published</span></div>
+</div>
+<a class="more" href="factor-decay/">Read the signals study</a>
+</article>
+</section>
+
+<section class="showcase ink">
+<a class="shot" href="games/"><img src="assets/pit-fight.jpg" width="1600" height="900" loading="lazy" alt="The Pit: two pixel-art boxers in a ring beside a pad showing a bid of 9.5 and an ask of 11.5"></a>
+<div class="stack">
+<h2 class="big">I also make trading games</h2>
+<p>The Pit is an abandoned trading floor turned after-hours boxing gym, where you win fights by quoting good prices. Sink or Swap is an arena where eight trading robots try not to go bust.</p>
+<a class="button light" href="games/">See the games</a>
+</div>
+</section>
+</main>
+<footer class="foot buy">
+<p>I'm looking for eight weeks of work experience in the summer.</p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="about/">About me</a>
+</div>
+</footer>
+<script type="module" src="assets/dice.js"></script>
+</body>
+</html>

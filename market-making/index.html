@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market making on real order books | Ridley Dawrant</title>
+<meta name="description" content="Simple market-making strategies replayed through 20 days of real Bitcoin futures order-book data. All 108 setups lost money.">
+<link rel="canonical" href="https://ridders77.github.io/market-making/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/market-making/">
+<meta property="og:title" content="Market making on real order books | Ridley Dawrant">
+<meta property="og:description" content="Simple market-making strategies replayed through 20 days of real Bitcoin futures order-book data. All 108 setups lost money.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../#projects" aria-current="page">Projects</a>
+<a href="../games/">Games</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero sell">
+<h1>Quoting at the best price lost money in all 108 setups</h1>
+<div>
+<p>I took the textbook market-making model, checked it against the original paper, then ran simple strategies through 20 days of real Bitcoin futures data. In theory they made money. On the real order book, none of them did.</p>
+<div class="links"><a class="button light" href="https://github.com/ridders77/market-making-sim">Code on GitHub</a></div>
+</div>
+</section>
+
+<section class="band two">
+<div class="stack">
+<h2>The trades you get are the ones you don't want</h2>
+<p>A resting order can fill in two ways. Either it reaches the front of the queue and someone trades with it, or a big order sweeps straight through its price. I followed the price for 60 seconds after each kind.</p>
+<p>After a sweep, the price moved more than three times as far against me. Sweeps were 58% of my volume, which is enough to sink every version.</p>
+</div>
+<figure class="chart">
+<figcaption>Price move against me within 60 seconds, dollars per bitcoin</figcaption>
+<div class="bar"><div><span>Filled by a sweep</span><b>4.94</b></div><i class="sell" style="width:100.0%"></i><span class="small">95% range 4.62 to 5.24</span></div>
+<div class="bar"><div><span>Filled from the queue</span><b>1.46</b></div><i class="buy" style="width:29.6%"></i><span class="small">95% range 1.28 to 1.64</span></div>
+</figure>
+</section>
+
+<section class="band grey" data-toggle>
+<div class="split">
+<div class="stack"><h2>What if you could skip the queue?</h2>
+<p>This is a what-if, because a newcomer can't do it. I reran the simplest strategy with less and less of the queue ahead of my order. It breaks even only near the very front, and only if the exchange pays a rebate on each trade.</p></div>
+<div class="toggle" role="group" aria-label="Exchange fee"><button type="button" value="a" aria-pressed="true">With a 0.5 bp rebate</button><button type="button" value="b" aria-pressed="false">No fee, no rebate</button></div>
+</div>
+<div class="rows">
+<div class="row head"><span>Queue ahead of me</span><span></span><span>Dollars an hour</span></div>
+<div class="row" data-a="27.73,10.73,−27.9,sell" data-b="9.85,28.62,−74.4,sell"><span>All of it</span><div class="track"><i class="sell" style="left:27.73%;width:10.73%"></i><em style="left:38.46%"></em></div><b>−27.9</b></div>
+<div class="row" data-a="29.73,8.73,−22.7,sell" data-b="8.46,30.0,−78.0,sell"><span>50%</span><div class="track"><i class="sell" style="left:29.73%;width:8.73%"></i><em style="left:38.46%"></em></div><b>−22.7</b></div>
+<div class="row" data-a="33.19,5.27,−13.7,sell" data-b="7.73,30.73,−79.9,sell"><span>25%</span><div class="track"><i class="sell" style="left:33.19%;width:5.27%"></i><em style="left:38.46%"></em></div><b>−13.7</b></div>
+<div class="row" data-a="36.46,2.0,−5.2,sell" data-b="7.19,31.27,−81.3,sell"><span>15%</span><div class="track"><i class="sell" style="left:36.46%;width:2.0%"></i><em style="left:38.46%"></em></div><b>−5.2</b></div>
+<div class="row" data-a="38.46,1.12,+2.9,buy" data-b="6.96,31.5,−81.9,sell"><span>10%</span><div class="track"><i class="buy" style="left:38.46%;width:1.12%"></i><em style="left:38.46%"></em></div><b>+2.9</b></div>
+<div class="row" data-a="38.46,7.81,+20.3,buy" data-b="7.15,31.31,−81.4,sell"><span>5%</span><div class="track"><i class="buy" style="left:38.46%;width:7.81%"></i><em style="left:38.46%"></em></div><b>+20.3</b></div>
+<div class="row" data-a="38.46,18.46,+48.0,buy" data-b="8.19,30.27,−78.7,sell"><span>2%</span><div class="track"><i class="buy" style="left:38.46%;width:18.46%"></i><em style="left:38.46%"></em></div><b>+48.0</b></div>
+<div class="row" data-a="38.46,59.77,+155.4,buy" data-b="16.0,22.46,−58.4,sell"><span>None</span><div class="track"><i class="buy" style="left:38.46%;width:59.77%"></i><em style="left:38.46%"></em></div><b>+155.4</b></div>
+</div>
+<p class="note">Average profit per hour in USDT, over 230 hours on ten later test days, always quoting 0.01 BTC at the best price with 100 ms of delay. At the ordinary 2 bp fee it loses at every position.</p>
+</section>
+
+<section class="band three">
+<div class="stack"><h2>The theory does hold up in theory</h2><p>My version of the Avellaneda–Stoikov model makes 64.9 on average, give or take 6.9. The 2008 paper reports 65.0, give or take 6.6. Leaning prices against your position roughly halves the risk.</p></div>
+<div class="stack"><h2>A learning agent only tied with a simple rule</h2><p>I trained a Q-learning agent to buy or sell half a bitcoin within a minute. It saved about 2 bp against trading straight away. A one-line rule did very slightly better: wait at the best price, then finish at the deadline.</p></div>
+<div class="stack"><h2>What this can't tell you</h2><p>It covers one market over 20 days, and I only see the best price on each side. The replay also assumes nobody reacts to my orders, which is fair at 0.01 BTC and less so at half a bitcoin.</p></div>
+</section>
+
+<section class="built">
+<h2>How it was built</h2>
+<div>
+<p>The code was written with Claude Code, an AI coding assistant, under my direction. The research design choices, the tests fixed in advance and every judgement call are written down in a decisions log in the repository.</p>
+<p>Settings were chosen on earlier days and scored on later ones. It has 160 automated tests, and every result in the write-up comes with a 95% range.</p>
+</div>
+</section>
+</main>
+<footer class="foot buy">
+<p><a href="../#projects">Back to all projects</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+<script type="module" src="../assets/toggle.js"></script>
+</body>
+</html>

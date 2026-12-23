@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Sink or Swap</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<meta name="description" content="Eight trading robots on pillars of money above a rising sea. Watch a match in under three minutes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="A harbour arena with eight robot traders on pillars. Tap a robot to follow it."></canvas>
+<div id="frost"></div>
+<div id="tags"></div>
+<header id="top">
+  <div id="match"><b id="mname">Sink or Swap</b><span id="msub"></span></div>
+  <div id="price"><b id="px">$100.00</b><span id="clock">8:00</span><span id="tide"></span><div id="tl" aria-label="Events today"></div></div>
+  <nav><button id="bset">Settings</button><button id="bview">High seat</button><button id="bdir">Director</button><button id="bleague">League</button></nav>
+</header>
+<ol id="table" aria-label="Standings"></ol>
+<ul id="feed" aria-label="Latest news"></ul>
+<div id="banner" aria-live="polite"></div>
+<div id="lineup"></div>
+<button id="skip" hidden>Skip intro</button>
+<section id="card" hidden></section>
+<footer id="foot"><div id="cap" aria-live="polite"></div><div id="ctl"><button id="bpause">Pause</button><button data-s="1">1x</button><button data-s="2">2x</button><button data-s="4">4x</button></div></footer>
+<section id="lobby" hidden></section>
+<section id="over"><div id="box"><h1>Sink or Swap</h1><p id="wait">Filling the harbour...</p></div></section>
+<script>
+{const no=m=>{const w=document.getElementById('wait');if(w)w.textContent='The arena could not start: '+m+'. It needs a browser with WebGL 2.'};addEventListener('error',e=>no(e.message||'a file did not load'));addEventListener('unhandledrejection',e=>no(e.reason&&e.reason.message||e.reason))}
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

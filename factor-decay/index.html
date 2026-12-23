@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do published stock signals stop working? | Ridley Dawrant</title>
+<meta name="description" content="165 stock-picking signals from finance papers, followed before and after publication. They kept about 43% of their original return.">
+<link rel="canonical" href="https://ridders77.github.io/factor-decay/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/factor-decay/">
+<meta property="og:title" content="Do published stock signals stop working? | Ridley Dawrant">
+<meta property="og:description" content="165 stock-picking signals from finance papers, followed before and after publication. They kept about 43% of their original return.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../#projects" aria-current="page">Projects</a>
+<a href="../games/">Games</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero grey">
+<h1>Published stock signals lose over half their return</h1>
+<div>
+<p>Finance papers are full of signals that would have picked winning shares, like buying what has gone up lately. I took 165 of them, with returns up to December 2025, and looked at how each one did after the paper's own data ended.</p>
+<div class="links"><a class="button" href="https://github.com/ridders77/factor-decay">Code on GitHub</a></div>
+</div>
+</section>
+
+<section class="band two">
+<div class="stack">
+<h2>They keep about 43%</h2>
+<p>Set each signal's return in its original paper to 100. Once the paper's data ends, the average falls to 66. After the paper is out, it falls to 43.</p>
+<p>That matches the best-known study of this, by McLean and Pontiff in 2016, which works out at 74 and 42.</p>
+</div>
+<figure class="chart">
+<figcaption>Average return, with the paper's own period set to 100</figcaption>
+<div class="columns tall" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div><b>100</b><i style="height:260px"></i><span>In the paper's data</span></div>
+<div><b>66</b><i style="height:172px"></i><span>After that data ends<br>95% range 47 to 88</span></div>
+<div><b>43</b><i class=buy style="height:112px"></i><span>After it's published<br>95% range 28 to 62</span></div>
+</div>
+</figure>
+</section>
+
+<section class="band two grey">
+<div class="stack">
+<h2>The big drop came around 2003</h2>
+<p>I wanted to know whether the fade is getting faster. The difference before and after 2013 is 12 points, and the range runs from 44 worse to 21 better, so I can't tell it from chance. My data could only have picked up a very large change.</p>
+<p>The clear step is earlier. Published signals held up well until 2003 and lost about 62% after it. Other researchers have found the same year.</p>
+</div>
+<figure class="chart">
+<figcaption>What published signals kept, by period (100 is the original return)</figcaption>
+<div class="columns tall" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+<div><b>95</b><i style="height:228px"></i><span>Up to 2003</span></div>
+<div><b>50</b><i class=buy style="height:120px"></i><span>2004 to 2008</span></div>
+<div><b>30</b><i class=buy style="height:72px"></i><span>2009 to 2013</span></div>
+<div><b>23</b><i class=buy style="height:55px"></i><span>2014 to 2019</span></div>
+<div><b>53</b><i class=buy style="height:127px"></i><span>2020 to 2025</span></div>
+</div>
+<p class="note">The first column is very uncertain: its 95% range is 59 to 132.</p>
+</figure>
+</section>
+
+<section class="band three">
+<div class="stack"><h2>Publication may not be the cause</h2><p>Time passes as well as papers coming out. When I compared published and unpublished signals in the same month, being published took off only 3 points more, with a range from 19 worse to 13 better.</p></div>
+<div class="stack"><h2>Some do survive</h2><p>44 of 162 signals still have a clearly positive return after publication. Luck alone would give about four. Nothing I checked, such as how volatile a signal was, told me in advance which ones would last.</p></div>
+<div class="stack"><h2>What this can't tell you</h2><p>These returns are before trading costs, which would take a lot of what's left. Many signals overlap, so 165 of them is far fewer separate bets. The dot-com years also explain part of the 2003 step.</p></div>
+</section>
+
+<section class="built">
+<h2>How it was built</h2>
+<div>
+<p>The code was written and run with Claude Code, an AI coding assistant, under my direction. The questions and tests were written down before any results were looked at, and checks added later are labelled as added later.</p>
+<p>The signals come from Chen and Zimmermann's free, <a href="https://www.federalreserve.gov/econres/feds/open-source-cross-sectional-asset-pricing.htm">open-source set of published signals</a>.</p>
+</div>
+</section>
+</main>
+<footer class="foot buy">
+<p><a href="../#projects">Back to all projects</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>

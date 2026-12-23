@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do options price earnings jumps correctly? | Ridley Dawrant</title>
+<meta name="description" content="What options expected against what shares did, over 2,290 US earnings announcements from 2010 to 2025.">
+<link rel="canonical" href="https://ridders77.github.io/earnings-moves/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/earnings-moves/">
+<meta property="og:title" content="Do options price earnings jumps correctly? | Ridley Dawrant">
+<meta property="og:description" content="What options expected against what shares did, over 2,290 US earnings announcements from 2010 to 2025.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../#projects" aria-current="page">Projects</a>
+<a href="../games/">Games</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero ink">
+<h1>Options price earnings jumps about right</h1>
+<div>
+<p>Share prices jump when a company reports its results, and options are priced for that jump beforehand. I compared the jump options expected with the one that came, for 36 large US companies and 2,290 announcements between 2010 and 2025.</p>
+<div class="links"><a class="button light" href="https://github.com/ridders77/earnings-move-checker">Code on GitHub</a></div>
+</div>
+</section>
+
+<section class="band two">
+<div class="stack">
+<h2>The usual estimate is too high, for a boring reason</h2>
+<p>The quick way to read the expected move is a straddle: buy a call and a put at today's price, and see what they cost together. If that were fair, the real move should beat it about 42.5% of the time. It only managed 33.8%.</p>
+<p>But a straddle also pays for every ordinary day until it expires. Take those days out and the figure is 43.3%, close to fair.</p>
+</div>
+<figure class="chart">
+<figcaption>How often the real move beat the forecast</figcaption>
+<div class="bar"><div><span>Straddle</span><b>33.8%</b></div><i class="sell" style="width:67.6%"></i><span class="small">95% range 31.4% to 36.2%, 2,124 announcements</span></div>
+<div class="bar"><div><span>Ordinary days removed</span><b>43.3%</b></div><i class="buy" style="width:86.6%"></i><span class="small">95% range 41.4% to 45.5%, 1,848 announcements</span></div>
+<div class="bar"><div><span>If priced fairly</span><b>42.5%</b></div><i class="open" style="width:85.0%"></i></div>
+</figure>
+</section>
+
+<section class="band two grey">
+<div class="stack">
+<h2>How to take the ordinary days out</h2>
+<p>Variance adds up over time. Take two options that both run past the announcement, one expiring at T₁ and one later at T₂. Each contains the same earnings jump E, plus ordinary daily variance s² for as long as it lasts.</p>
+<p>That gives two equations with two unknowns. Subtract one from the other and the jump drops out, which gives s². Put that back in and you have E.</p>
+<p>If E comes out negative, the prices don't fit the story, so my code refuses to give an answer for that announcement.</p>
+</div>
+<div class="sums" role="group" aria-label="The two equations and their solution">
+<div>σ₁²T₁ = s²T₁ + E</div>
+<div>σ₂²T₂ = s²T₂ + E</div>
+<div style="padding-top:22px">s² = (σ₂²T₂ − σ₁²T₁) / (T₂ − T₁)</div>
+<div>E = σ₁²T₁ − s²T₁</div>
+<div style="padding-top:22px">expected move = √E × √(2/π)</div>
+</div>
+</section>
+
+<section class="band two white-band">
+<div class="stack">
+<h2>Nothing made money after the spread</h2>
+<p>I tried buying every straddle at the last close before the news and selling it at the next one, then the reverse. I also tried trading only when options looked cheap or dear against the company's last eight announcements, using cut-offs set on the years before 2018.</p>
+<p>That last idea made 2.8% a trade at the midpoint price. Paying the bid-ask spread turned it into a small loss.</p>
+</div>
+<figure class="chart">
+<figcaption>Average result per trade after the spread, as a share of the option price</figcaption>
+<div class="rows">
+<div class="row wide"><span>Buy every straddle<br><span class="small">2010 to 2025<br>−7.7 to −2.9</span></span><div class="track"><i class="sell" style="left:20.77%;width:40.77%"></i><em style="left:61.54%"></em></div><b>−5.3%</b></div>
+<div class="row wide"><span>Sell every straddle<br><span class="small">2010 to 2025<br>−4.7 to +0.5</span></span><div class="track"><i class="sell" style="left:46.15%;width:15.38%"></i><em style="left:61.54%"></em></div><b>−2.0%</b></div>
+<div class="row wide"><span>Only when it looks cheap or dear<br><span class="small">2018 to 2025<br>−5.4 to +3.7</span></span><div class="track"><i class="sell" style="left:55.38%;width:6.15%"></i><em style="left:61.54%"></em></div><b>−0.8%</b></div>
+</div>
+<p class="note">The figures under each name are the dates and the 95% range. The last two ranges include zero, so those losses could be luck.</p>
+</figure>
+</section>
+
+<section class="band three" style="padding-top:0">
+<div class="stack"><h2>Selling usually wins and still loses</h2><p>Selling every straddle won 58.5% of the time, and the typical trade made 12.4%. A few huge moves gave all of it back, and the spread took the rest.</p></div>
+<div class="stack"><h2>A published result that didn't show up</h2><p>A 2018 paper by Gao, Xing and Zhang found straddles bought three days before earnings made about 3.3%. Here they lost 0.2% up to 2017 and 3.1% after. Their gains came mostly from small companies, and mine are all large.</p></div>
+<div class="stack"><h2>What this can't tell you</h2><p>These are 36 companies that are large today, which leaves out the ones that shrank. Prices are from the end of the day. I also threw out 125 announcements because their spreads were too wide to trust.</p></div>
+</section>
+
+<section class="built">
+<h2>How it was built</h2>
+<div>
+<p>The code was written with Claude Code, an AI coding assistant, under my direction, with 226 automated tests. Every announcement date was checked against the company's own filing with the US regulator.</p>
+<p>Option prices come from OptionMetrics through Wharton Research Data Services. They're licensed, so I can only show totals and averages here.</p>
+</div>
+</section>
+</main>
+<footer class="foot buy">
+<p><a href="../#projects">Back to all projects</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
