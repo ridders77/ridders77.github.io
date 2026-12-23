@@ -37,14 +37,14 @@ export const lastNight = day => Math.abs(day.ticks[1].fut - day.ticks[0].fut);
 export function ruleSums(day, short = false) { // short: the first go stops at two sums, and is told the third
   const { run, fall, sell, done, at: price } = day.insurance, all = run * sell / 100, left = all - done, one = price * POINT, lots = left * 1e9 / one;
   const list = [
-    { id: 'all', q: `$${run} billion is run by the rule. Prices are down ${fall}%, so it says: sell ${sell}%. How many $ billion is that?`, unit: '$ BILLION', answer: all, near: 0, why: `${sell}% of ${run} is ${run} x ${sell / 100} = ${all}. That is $${all} billion.` },
-    { id: 'left', q: `By Friday night, under $${done} billion of that $${all} billion had been sold. How many $ billion, at least, is still to come?`, unit: '$ BILLION', answer: left, near: 0, why: `${all} - ${done} = ${left}. ${short ? `That is about ${Math.round(lots / 1000)},000 contracts still to sell. ` : ''}And everyone in the pit could do that sum.` },
+    { id: 'all', q: `$${run} billion is run by the rule. Prices are down ${fall}%, so it says: sell ${sell}%. How many $ billion is that?`, film: `October 1987. $${run} billion is run by a rule. Prices are down ${fall}%, so the rule says: sell ${sell}%. How many $ billion is that?`, unit: '$ BILLION', answer: all, near: 0, why: `${sell}% of ${run} is ${run} x ${sell / 100} = ${all}. That is $${all} billion.` },
+    { id: 'left', q: `By Friday night, under $${done} billion of that $${all} billion had been sold. How many $ billion, at least, is still to come?`, film: `A rule says $${all} billion of shares must be sold. Less than $${done} billion has been sold so far. How many $ billion, at least, is still to come?`, unit: '$ BILLION', answer: left, near: 0, why: `${all} - ${done} = ${left}. ${short ? `That is about ${Math.round(lots / 1000)},000 contracts still to sell. ` : ''}And everyone in the pit could do that sum.` },
     { id: 'lots', q: `One contract is $${one.toLocaleString('en-GB')}. So $${left} billion is about how many THOUSAND contracts?`, unit: 'THOUSAND', answer: lots / 1000, near: .06, why: `8,000,000,000 / 141,000 is about ${Math.round(lots / 1000)},000 contracts, all wanting to sell.` },
   ]; return short ? list.slice(0, 2) : list;
 }
 export const LOOP = [
-  { q: 'All that selling arrives. What does it do to the price?', picks: [{ text: 'Pushes it down', ok: true }, { text: 'Nothing at all', why: 'Somebody has to buy it all, and they only do that lower down.' }, { text: 'Holds it steady', why: 'More sellers than buyers means the price has to fall until somebody will buy.' }], node: 'PRICE FALLS', why: 'More sellers than buyers, so the price drops until someone steps in.' },
-  { q: 'The price has fallen. So what does the rule say now?', picks: [{ text: 'Sell more', ok: true }, { text: 'Stop now', why: 'The rule has no "enough". It only knows: prices fell, so sell some.' }, { text: 'Buy it back', why: 'The rule never looks for bargains. Prices fell, so it sells.' }], node: 'RULE SAYS SELL', why: 'And round it goes. Each lap makes the next one. That is the loop.' },
+  { q: 'All that selling arrives. What does it do to the price?', picks: [{ text: 'Pushes it down', ok: true }, { text: 'Nothing at all', why: 'Somebody has to buy it all, and they only do that lower down.' }, { text: 'Holds it steady', why: 'More sellers than buyers means the price has to fall until somebody will buy.' }], film: 'October 1987. Many big funds follow one rule and all sell at once. What does that do to the price?', node: 'PRICE FALLS', why: 'More sellers than buyers, so the price drops until someone steps in.' },
+  { q: 'The price has fallen. So what does the rule say now?', picks: [{ text: 'Sell more', ok: true }, { text: 'Stop now', why: 'The rule has no "enough". It only knows: prices fell, so sell some.' }, { text: 'Buy it back', why: 'The rule never looks for bargains. Prices fell, so it sells.' }], film: 'October 1987. Big funds follow a rule: prices fall, so sell some. All that selling pushes the price down. What does the rule say now?', node: 'RULE SAYS SELL', why: 'And round it goes. Each lap makes the next one. That is the loop.' },
 ];
 /** The first go is told the first half of the loop and asked the second. i keeps its place in LOOP, for the drawing. */
 export const loopFor = short => (short ? [{ ...LOOP[1], i: 1, q: 'That pushes the price down. What does the rule say now?' }] : LOOP.map((l, i) => ({ ...l, i })));
@@ -52,14 +52,31 @@ export const loopFor = short => (short ? [{ ...LOOP[1], i: 1, q: 'That pushes th
 export function gapSum(day, id) { const t = tickOf(day, id), gap = t.index - t.fut; return { id: 'gap', q: `Index ${t.index}, futures ${t.fut}. On one contract, how many dollars does that gap look worth?`, unit: 'DOLLARS', answer: gap * POINT, near: .05, why: `${t.index} - ${t.fut} = ${+gap.toFixed(2)} points. Times $500 is $${Math.round(gap * POINT).toLocaleString('en-GB')} a contract.` }; }
 /** The same rule as for a price, asked straight out while the pit is shut. */
 export function haltSum(account, margin, move) { const each = margin + move * POINT, a = safeSize(account, margin, move); return { id: 'halt', q: `You have ${money(account)}. A bad half hour is ${move} points. The clerk wants ${money(margin)} a contract. What is the most you can hold and live?`, unit: 'CONTRACTS', answer: a, near: 0, why: `${move} x $500 + ${money(margin)} = ${money(each)} behind each contract. ${money(account)} / ${money(each)} gives ${a}, rounded down.` }; }
+/** A whole question for the Film Room about a price in the pit: everything you need to answer it again. (The Film Room keeps 170 letters.) */
+export const priceAsked = v => `Pit, 1987. Board ${show(v.board)}. Worst half hour ${show(v.move)} points. You hold ${v.pos ? `${Math.abs(v.pos)} ${v.pos > 0 ? 'long' : 'short'}` : 'none'}. Account ${money(v.account)}, deposit ${money(v.margin)} each. What price, for how many?`;
+/**
+ * The same trade with the move going the other way: what a coin flip would have done. next is the price that really came. If that move was
+ * under half of the worst half hour, the worst one is used instead, and said so. Nothing here changes the account.
+ */
+export function flip({ account, margin, move }, { held, price, lots, side, board, next, other = false }) {
+  const real = Math.abs(next - board), same = real >= move / 2, by = same ? real : move, start = account + edge(side, lots, price, board), loss = Math.abs(held) * by * POINT, left = start - loss, need = needs(held, margin);
+  return { held, other, by, same, start, loss, left, need, over: left < need, broke: left <= 0 };
+}
+/** Which trade to flip: the one that happened, or, if that one made you smaller, the customer who would have made you bigger. */
+export function worst(v, q, side, next, yes) {
+  const got = v.pos - side * q.lots, full = Math.abs(v.pos) + q.lots, other = !yes || Math.abs(got) < full, s = Math.abs(got) < full ? -side : side;
+  return flip(v, { held: v.pos - s * q.lots, price: s > 0 ? q.ask : q.bid, lots: q.lots, side: s, board: v.board, next, other });
+}
 export const right = (sum, v) => { if (sum.id === 'lots' && v > 1000) v /= 1000; /* 57000 typed in full is still right */ return Number.isFinite(v) && Math.abs(v - sum.answer) <= Math.max(1e-6, Math.abs(sum.answer) * sum.near); };
 export const money = v => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v)).toLocaleString('en-GB')}`;
 
 // ---------- a price in the pit
 /** The calm-day price still written on her card: 1 wide, for 10. Never right on this day, so pressing ENTER is never enough. */
 export const calm = board => ({ bid: half(board - .5), ask: half(board + .5), lots: 10 });
+/** What is on the pad when somebody asks. The card's 10 is only there for the first price: after that how many is up to you, starting from 1. */
+export const fresh = (board, firstPrice) => ({ ...calm(board), lots: firstPrice ? 10 : 1 });
 export const LIMIT = { lots: 12, wide: 2 }; // the widest price allowed is twice the worst half hour
-export function fit(board, move, q) { const far = half(move * 1.5); let bid = clamp(half(q.bid), board - far, board + far), ask = clamp(half(q.ask), board - far, board + far); if (ask - bid < .5) ask = bid + .5; return { bid, ask, lots: clamp(Math.round(q.lots), 1, LIMIT.lots) }; }
+export function fit(board, move, q, most = LIMIT.lots) { const far = half(move * 1.5); let bid = clamp(half(q.bid), board - far, board + far), ask = clamp(half(q.ask), board - far, board + far); if (ask - bid < .5) ask = bid + .5; return { bid, ask, lots: clamp(Math.round(q.lots), 1, most) }; }
 /**
  * Marks for a price, by craft alone: nothing here looks at what the price did next.
  *   size (40%):  bought or sold, you must still be inside safeSize. Under two fifths of the room you have is a bit shy, so half marks.
@@ -92,15 +109,15 @@ export function cast(day, seed, goes) {
 }
 /** What changes on later goes: the help goes first, then the calm (a clock), then some of the money. */
 export const rung = goes => ({ help: goes === 0, clock: goes >= 2 ? 45 : 0, stake: goes >= 3 ? 80000 : 100000 });
-const KEPT = ['account', 'pos', 'i', 'borrowed', 'closed', 'moved'];
+const KEPT = ['account', 'pos', 'i', 'borrowed', 'closed', 'moved', 'big', 'pad'];
 export const MONDAY = 20; // XP paid at Monday's bell on a first go, out of the 40 for seeing it through
 const WEIGHT = { rule: 1.5, gap: 1.2, quote: 1, night: .8, halt: .8, alive: 1.5 };
 
 /** from: a place kept with S.keep(), to carry on from. */
 export function createGo({ id = 'monday87', seed = 1, goes = 0, from = null } = {}) {
   const day = DAYS[id], R = rung(goes), beats = day.beats.filter(b => goes > 0 || !b.skipFirst), who = cast(day, seed, goes), marks = [], trades = [], path = [];
-  const S = { day, beats, rung: R, who, account: R.stake, pos: 0, i: 0, borrowed: 0, closed: 0, moved: 0, marks, trades, path };
-  if (from) { for (const k of KEPT) S[k] = from[k]; marks.push(...from.marks); trades.push(...from.trades); }
+  const S = { day, beats, rung: R, who, account: R.stake, pos: 0, i: 0, borrowed: 0, closed: 0, moved: 0, big: 0, pad: false, marks, trades, path }; // big: how often the size was far too big. pad: Vega holds the pad for the next price
+  if (from) { for (const k of KEPT) S[k] = from[k] ?? S[k]; marks.push(...from.marks); trades.push(...from.trades); }
   S.keep = () => ({ ...Object.fromEntries(KEPT.map(k => [k, S[k]])), marks: marks.map(m => ({ ...m })), trades: trades.map(m => ({ ...m })) });
   const price = () => lastPrice(day, S.i), margin = () => day.margin[day.ticks[S.i].day] || day.margin[day.ticks[1].day], move = () => worstHalfHour(day, S.i);
   S.view = () => ({ board: price(), pos: S.pos, account: S.account, margin: margin(), move: move() });
@@ -125,11 +142,17 @@ export function createGo({ id = 'monday87', seed = 1, goes = 0, from = null } = 
   const mark = (beat, kind, score, more = {}) => { marks.push({ beat: beat.id, kind, score, ...more }); };
   /** A customer has your price. They trade if it is close enough to the board, then the real next price arrives. */
   S.quote = (beat, q) => {
-    const v = S.view(), c = who[beat.id], j = judge(q, { ...v, sells: c.sells }), b = best(v), off = c.side > 0 ? q.ask - v.board : v.board - q.bid, yes = off <= c.reach * v.move + 1e-9, start = S.account;
-    if (yes) { const p = c.side > 0 ? q.ask : q.bid; S.account += edge(c.side, q.lots, p, v.board); trade(-c.side * q.lots, p, 'customer'); }
+    const v = S.view(), c = who[beat.id], hers = S.pad, j = judge(q, { ...v, sells: c.sells }), b = best(v), off = c.side > 0 ? q.ask - v.board : v.board - q.bid, yes = off <= c.reach * v.move + 1e-9, start = S.account;
+    // no deposit, no trade: the clerk lets through only what the account could put a deposit behind before the price moves
+    const lots = yes ? q.lots - Math.min(q.lots, Math.max(0, Math.abs(S.pos - c.side * q.lots) - Math.max(Math.abs(S.pos), Math.floor(S.account / v.margin)))) : q.lots, refused = q.lots - lots;
+    if (yes && lots) { const p = c.side > 0 ? q.ask : q.bid; S.account += edge(c.side, lots, p, v.board); trade(-c.side * lots, p, 'customer'); }
+    if (hers) { j.score -= Math.max(0, j.size - .5) * .4; j.size = Math.min(.5, j.size); j.why.size = `${q.lots}, but Vega chose the most.`; }
+    S.pad = false; if (j.size === 0) { S.big++; if (S.big >= 2) S.pad = true; }
     const held = S.pos, events = S.runTo(beat.to); mark(beat, 'quote', j.score, { size: j.size, width: j.width, lean: j.lean, closed: events.some(e => e.kind === 'closed') });
-    return { ...j, lots: q.lots, view: v, who: c, yes, off, price: c.side > 0 ? q.ask : q.bid, held, change: S.account - start - events.filter(e => e.kind === 'loan').reduce((a, e) => a + e.add, 0), next: price(), best: b, events };
+    return { ...j, lots, asked: q.lots, refused, view: v, who: c, yes, off, price: c.side > 0 ? q.ask : q.bid, held, change: S.account - start - events.filter(e => e.kind === 'loan').reduce((a, e) => a + e.add, 0), next: price(), best: b, events, hers, tooBig: j.size === 0, flip: worst(v, { ...q, lots }, c.side, price(), yes && lots > 0) };
   };
+  /** The most she lets you offer while she holds the pad. */
+  S.capped = () => { const v = S.view(); return Math.min(LIMIT.lots, best(v).lots); };
   /** Hand n contracts back to the pit, at OUT_COST points each. */
   S.handBack = n => { n = Math.min(Math.abs(S.pos), n); if (n <= 0) return 0; const cost = n * OUT_COST * POINT; S.account -= cost; trade(-Math.sign(S.pos) * n, price(), 'back'); return cost; };
   /** The most you could hold now and still live through one more bad half hour. */

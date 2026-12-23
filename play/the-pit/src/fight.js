@@ -168,6 +168,7 @@ export function createFightScreen(ctx, { rival = 'lenny', demo = false } = {}) {
     }
     u.clockOn = true; const late = await sent === 'late'; u.clockOn = false; u.open = false;
     const pulled = R.live ? await liveWindow() : false;
+    if (!late && F.check(u.bid, u.ask)) [u.bid, u.ask] = Number.isFinite(u.bid) && Number.isFinite(u.ask) ? F.fit(u.bid, u.ask) : F.opening(); // a key that slipped in after SEND
     const r = last = F.quote(u.bid, u.ask, { timedOut: late, pulled }); u.bid = r.bid; u.ask = r.ask;
     await exchange(r); st = F.state(); if (r.ko) return true;
     if (r.turned !== null) {

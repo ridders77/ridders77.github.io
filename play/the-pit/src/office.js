@@ -29,6 +29,7 @@ import * as P from './props.js';
 import { make, who } from './cast.js';
 import { text, ticket, tape, key, dark, rect, bubble, wrap, width, C } from './hud.js';
 import * as R from './office-rules.js';
+import { createDay } from './day.js';
 
 const GOLD = ['#fff6d8', '#ffd45a', '#ff9a3a'],
   LETTERS = 46,
@@ -37,7 +38,8 @@ const GOLD = ['#fff6d8', '#ffd45a', '#ff9a3a'],
   num = x => R.show(x, 2);
 // MENU: the whole panel, the bull and the fish along the top, the two choices on paper along the bottom
 const WIDE = { from: [-0.9, 2.9, 10.6], to: [-0.75, 0.62, 0], fov: 33 },
-  CLOSE = { from: [0, 2.15, 6.6], to: [0, 1.28, 0], fov: 30 };
+  CLOSE = { from: [0, 2.15, 6.6], to: [0, 1.28, 0], fov: 30 },
+  DAY = { from: [0, 2.15, 6.6], to: [0, 1.13, 0], fov: 30 };
 export const LINES = {
   get VOICE() {
     return VOICE;
@@ -111,8 +113,9 @@ const VOICE = {
   },
 };
 const MENU = [
-  { id: 'full', name: 'THE FINAL ROUND', line: 'Sums, a market, then talk me through it. About 10 minutes.' },
+  { id: 'full', name: 'THE FINAL ROUND', line: 'Sums, a market, talk me through it. 10 minutes.' },
   { id: 'quick', name: 'QUICK CHAT', line: 'One of the three, about 5 minutes.' },
+  { id: 'day', name: 'THE FULL DAY', line: 'A whole day at another firm. 5 rounds, 20 minutes.' },
 ];
 const ROUNDS = { sums: 'SUMS UNDER FIRE', market: 'THE MARKET', talk: 'TALK ME THROUGH IT' },
   ORDER = ['sums', 'market', 'talk'];
@@ -175,16 +178,16 @@ const city = () => {
   return t;
 };
 const fish = c => group(limb([-0.1, 0, 0], [0.12, 0, 0], 0.09, 0.03, mat(c, { glow: 0.7 }), 6), limb([0.1, 0, 0], [0.22, 0, 0], 0.02, 0.09, mat(c, { glow: 0.7 }), 4));
-const wallClock = () =>
+export const wallClock = (s = '2:07') =>
   tex(64, 24, x => {
     x.fillStyle = '#12060c';
     x.fillRect(0, 0, 64, 24);
     x.fillStyle = '#ff4a5a';
     x.font = '16px "Press Start 2P"';
     x.textAlign = 'center';
-    x.fillText('2:07', 32, 20);
+    x.fillText(s, 32, 20, 60);
   });
-function chair(col, h = 0.55, back = 1.1) {
+export function chair(col, h = 0.55, back = 1.1) {
   return OL(
     group(
       box(0.7, 0.12, 0.6, col, 0, h, 0),
@@ -263,6 +266,7 @@ const put3 = (x, y, z, r, s, c) => {
   return m;
 };
 
+/** args.day: a firm's id. Then the room is theirs, and day.js runs the five rounds with the rounds, the bar and the panel below. */
 export function createOffice(ctx, args = {}) {
   const { sfx } = ctx,
     scene = new THREE.Scene(),
@@ -271,17 +275,19 @@ export function createOffice(ctx, args = {}) {
     u = R.rng(ctx.seed);
   scene.fog = new THREE.Fog('#0d1024', 11, 24);
   const key1 = sun('#cfe0ff', 1.5, [-3, 8, 8], [0, 1, 0], 7, 1024);
-  scene.add(buildRoom());
+  let day = null; // day.js, once everything it needs exists
+  if (!args.day) scene.add(buildRoom());
   scene.add(
     new THREE.HemisphereLight('#5a78c8', '#3a2418', 1.25),
     key1,
     point('#4fd8e8', 12, 0, 1.6, 1.9),
     point('#ffa040', 9, 0, 2.6, 2.1),
     point('#5a8cff', 26, -5, 3.2, -1.6),
-    rain(110, [-9, 9, 0, 7, -5.2, -3.9]),
     pool(0, 1.09, 0.8, 2.2, '#ffe2a0', 0.3),
     specks(24, [-4, 4, 0.8, 4, -2, 3], ['#bfe8ff', '#ffe9b0'], 0.025, 0.5),
   );
+  const wet = rain(110, [-9, 9, 0, 7, -5.2, -3.9]);
+  scene.add(wet);
   const water = plane(2.1, 1.1, new THREE.MeshBasicMaterial({ color: '#2a9ac8', transparent: true, opacity: 0.55 }), 3.75, 1.55, -2.5),
     shoal = ['#ff8a3a', '#ffcf4a', '#ff5a7a', '#ff8a3a'].map((c, i) => {
       const f = bake(fish(c));
@@ -291,6 +297,7 @@ export function createOffice(ctx, args = {}) {
     });
   water.castShadow = water.receiveShadow = false;
   scene.add(water);
+  if (args.day) for (const o of [water, ...shoal]) o.visible = false;
   // on the menu they sit in the dark; they lean into the light when you sit down
   const faces = SEATS.map(X => spot('#ffd8a0', 26, [X * 0.8, 5.4, 2.6], [X, 1.7, -0.5], 0.32));
   scene.add(...faces);
@@ -301,7 +308,8 @@ export function createOffice(ctx, args = {}) {
   you.root.rotation.y = Math.PI;
   you.root.scale.setScalar(0.86);
   scene.add(you.root);
-  scene.add(at(chair('#ffb627', 0.5, 0.42), 0.35, 0, 2.78, Math.PI, 0.72));
+  const stool = at(chair('#ffb627', 0.5, 0.42), 0.35, 0, 2.78, Math.PI, 0.72);
+  scene.add(stool);
 
   // ---------- memory
   const memory = () => ({ level: 1, plays: 0, offers: 0, last: [], talks: [], games: [], ...ctx.save.data.rooms.office });
@@ -317,12 +325,14 @@ export function createOffice(ctx, args = {}) {
       free(p.chair);
     }); // gone from the scene, so nobody else will tidy them up
     team = keys.map((k, i) => {
-      const p = make(k, { pose: 'sit' }),
-        s = p.recipe.scale || 1;
-      p.root.position.set(SEATS[i], 0.32 + (1 - s) * 1.5, -0.45);
-      p.root.rotation.y = -SEATS[i] * 0.09;
+      const p = k.build ? k.build() : make(k, { pose: 'sit' }), // a person from another firm brings their own maker
+        s = p.recipe.scale || 1,
+        X = SEATS[keys.length > 1 ? i : 1];
+      p.seat = X;
+      p.root.position.set(X, 0.32 + (1 - s) * 1.5, -0.45);
+      p.root.rotation.y = -X * 0.09;
       p.nodBeat = 0.25;
-      p.chair = at(chair('#2a3158', 0.75, 1.5), SEATS[i], 0.1, -0.75);
+      p.chair = at(chair('#2a3158', 0.75, 1.5), X, 0.1, -0.75);
       scene.add(p.root, p.chair);
       return p;
     });
@@ -386,7 +396,9 @@ export function createOffice(ctx, args = {}) {
     shownNerve = 0.8,
     log = null,
     over = false;
-  function feel(d) {
+  /** On a full day the bar only moves for the clock and the biscuits (told: true), so that it never gives a mark away. */
+  function feel(d, told = false) {
+    if (day?.on && !told) return;
     nerve = clamp(nerve + d);
     log.low = Math.min(log.low, nerve);
     if (d < 0) {
@@ -395,7 +407,7 @@ export function createOffice(ctx, args = {}) {
     }
     if (nerve > 0) return;
     log.breaks++;
-    over = log.breaks > 1;
+    over = log.breaks > 1 && !day?.on;
     nerve = 0.4;
   }
   /** When the bar runs out: once, a glass of water. Twice, home time. */
@@ -503,8 +515,8 @@ export function createOffice(ctx, args = {}) {
   /** Three wooden name plates along the front of the desk. */
   function plates(x) {
     team.forEach((p, i) => {
-      const [a] = project(camera, SEATS[i], 1, -0.2),
-        full = who(p.key).name;
+      const [a] = project(camera, p.seat, 1, -0.2),
+        full = p.label || who(p.key).name;
       tape(x, full.startsWith('DR.') ? 'DR. POLLY' : full, a, TOP_Y - 11, {
         align: 'center',
         h: 11,
@@ -529,12 +541,12 @@ export function createOffice(ctx, args = {}) {
       if (Number.isNaN(v)) return sfx('whiff', { vol: 0.4 });
       sfx('jab', { vol: 0.5 });
       if (me.first) return hold(v, right);
-      if (!R.pushes(u, right)) return settle(v);
+      if (day?.on ? u() > 0.25 : !R.pushes(u, right)) return settle(v);
       me.first = { v, right, s: me.s };
       me.phase = 'push';
       me.left = Math.max(me.left, 9);
       say(asker, one(WHY_SURE));
-      team[asker].face('sly', 3);
+      (team[asker] || team[0]).face('sly', 3);
       sfx('move');
     };
     /** After a push. Holding a right answer, or mending a wrong one, is worth 1. Dropping a right one is worth 0. */
@@ -613,9 +625,10 @@ export function createOffice(ctx, args = {}) {
   const spoken = (q, v) => (q.prob ? `${R.show(q.answer, 3)}` : num(v ?? q.answer));
 
   // ---------- 1. SUMS UNDER FIRE
-  function sums(n, end) {
-    const set = R.sumSet(memory().level, newSeed(), n);
-    let i = -1,
+  // x: a full day's version. x.set the questions, x.from where to start, x.done(i, result) writes it down, and nobody says if it was right.
+  function sums(n, end, x) {
+    const set = x?.set || R.sumSet(memory().level, newSeed(), n);
+    let i = (x?.from || 0) - 1,
       a = null,
       res = null,
       age = 0;
@@ -624,9 +637,11 @@ export function createOffice(ctx, args = {}) {
       res = null;
       age = 0;
       sfx('paper');
-      const seatOf = i % 3;
+      const seatOf = x ? 0 : i % 3;
       if (!talk || !talk.hold) hush();
       a = answer(set[i], set[i].secs, seatOf, r => judged(r, seatOf));
+      if (x?.left) a.left = Math.min(a.left, x.left);
+      if (x) x.left = 0;
       team[seatOf].play(
         [
           ['point', 0.2],
@@ -637,9 +652,14 @@ export function createOffice(ctx, args = {}) {
     };
     function judged(r, k) {
       const q = set[i],
-        v = voice(k);
+        v = x ? null : voice(k);
       res = r;
       age = 0;
+      if (x) {
+        if (r.late) feel(-0.2, true);
+        sfx(r.late ? 'bell' : 'jab', { vol: 0.5 });
+        return x.done(i, r);
+      }
       log.sums.push({ right: r.right, used: r.used });
       if (!r.first) feel(r.right ? 0.05 : r.late ? -0.15 : -0.1);
       sfx(r.right ? 'hook' : r.late ? 'bell' : 'whiff', { vol: 0.7 });
@@ -653,8 +673,12 @@ export function createOffice(ctx, args = {}) {
           q.why,
         );
     }
+    const x1 = x;
     const me = {
       id: 'sums',
+      get left() {
+        return res ? 0 : a?.left;
+      },
       get state() {
         return { q: set[i], i, a, res };
       },
@@ -667,12 +691,12 @@ export function createOffice(ctx, args = {}) {
       update(dt) {
         if (!res) return a?.update(dt);
         age += dt;
-        if (age > (res.right ? 1.5 : 2.6) && !talk?.hold) checkNerve(next);
+        if (age > (x ? 0.9 : res.right ? 1.5 : 2.6) && !talk?.hold) checkNerve(next);
       },
       draw(x) {
         const q = set[Math.max(0, i)];
         if (!a) return;
-        paper(x, ROUNDS.sums, `${i + 1} OF ${set.length}`);
+        paper(x, x1 ? x1.title || 'NUMBERS' : ROUNDS.sums, `${i + 1} OF ${set.length}`);
         clock(x, a.left, a.secs);
         const huge = width(q.q, 'big') * 2 < 372;
         if (huge) text(x, q.q, 14, TOP_Y + 38, { f: 'big', scale: 2, col: C.ink });
@@ -680,7 +704,7 @@ export function createOffice(ctx, args = {}) {
         const Y = Math.max(y + 1, 146);
         field(x, a.s, 14, Y, 130, !res && a.phase === 'type', 26);
         if (q.prob && !res) text(x, 'FRACTION, DECIMAL OR PERCENT', 152, Y + 17, { col: '#7a5a3a' });
-        if (res) text(x, res.right ? 'CORRECT' : `IT'S ${spoken(q)}`, 154, Y + 19, { f: 'big', col: res.right ? '#1a7a4c' : '#b01f36' });
+        if (res) text(x, x1 ? (res.late ? 'TIME' : 'NOTED') : res.right ? 'CORRECT' : `IT'S ${spoken(q)}`, 154, Y + 19, { f: 'big', col: x1 ? '#7a5a3a' : res.right ? '#1a7a4c' : '#b01f36' });
         if (res && age > 0.3) chips(x, [['ENTER', 'NEXT', () => me.confirm()]]);
         else if (!res) a.chips(x);
       },
@@ -689,11 +713,13 @@ export function createOffice(ctx, args = {}) {
   }
 
   // ---------- 2. THE MARKET
-  function market(games, end) {
+  // x: a full day's version, with a size and a named client. x.r the market, x.judge, x.done(i, quote, what happened)
+  function market(games, end, x) {
     let r,
       i,
       bid,
       ask,
+      lots = '',
       on,
       left,
       phase,
@@ -703,13 +729,15 @@ export function createOffice(ctx, args = {}) {
       secs,
       went = 0,
       pushed;
-    const held = () => -fills.reduce((t, x) => t + x.side, 0),
+    const FIELDS = x ? 3 : 2,
+      x1 = x;
+    const held = () => 0 - fills.reduce((t, f) => t + f.side * (f.lots || 1), 0),
       st = () => r.stages[i];
     function begin() {
-      r = R.marketRound(memory().level, newSeed(), memory().games);
+      r = x?.r || R.marketRound(memory().level, newSeed(), memory().games);
       keep({ games: [r.id, ...memory().games].slice(0, 2) });
-      fills = [];
-      i = -1;
+      fills = x?.fills || [];
+      i = (x?.from || 0) - 1;
       went++;
       stage();
     }
@@ -717,18 +745,20 @@ export function createOffice(ctx, args = {}) {
       i++;
       if (over) return end();
       if (i >= r.stages.length) return reveal();
-      bid = ask = '';
+      bid = ask = lots = '';
       on = 0;
       phase = 'quote';
       age = 0;
       did = null;
       pushed = null;
-      secs = left = 58 - 4 * memory().level + (i ? 0 : 15);
+      secs = left = x ? 62 + (i ? 0 : 18) : 58 - 4 * memory().level + (i ? 0 : 15);
+      if (x?.left) left = Math.min(left, x.left);
+      if (x) x.left = 0;
       sfx(st().ruled && !r.stages[i - 1].ruled ? 'bell' : 'paper');
       hush();
       say(
         i % 3,
-        i === 0 ? 'Make me a market.' : st().ruled && !r.stages[i - 1].ruled ? "Let's change something. New price, please." : 'Now what?',
+        x ? x.ask(i) : i === 0 ? 'Make me a market.' : st().ruled && !r.stages[i - 1].ruled ? "Let's change something. New price, please." : 'Now what?',
       );
     };
     const vals = () => [bid, ask].map(R.readNumber);
@@ -748,6 +778,11 @@ export function createOffice(ctx, args = {}) {
         on = 1;
         return say(i % 3, 'Your ask has to be above your bid.');
       }
+      if (x && !(Number(lots) >= 1)) {
+        if (on === 2) say(0, 'How many lots? 1 to 5.');
+        on = 2;
+        return sfx('select', { vol: 0.5 });
+      }
       if (k - b > st().limit) {
         sfx('whiff');
         shake = 0.3;
@@ -757,13 +792,13 @@ export function createOffice(ctx, args = {}) {
         return say(i % 3, `Too wide. I said ${st().limit} at most.`);
       }
       sfx('jab', { vol: 0.5 });
-      const j = R.judgeQuote(st().c, b, k, { q: held(), was: st().was, limit: st().limit });
+      const j = x ? { score: 0 } : R.judgeQuote(st().c, b, k, { q: held(), was: st().was, limit: st().limit });
       if (!pushed?.b && u() < 0.3) {
         pushed = { ...pushed, b, k, good: j.score >= 0.65, score: j.score };
         phase = 'push';
         left = Math.max(left, 12);
         say((i + 1) % 3, one(DOUBT));
-        team[(i + 1) % 3].face('sly', 3);
+        (team[(i + 1) % 3] || team[0]).face('sly', 3);
         return;
       }
       if (pushed?.b != null) sure(b, k, j);
@@ -771,12 +806,26 @@ export function createOffice(ctx, args = {}) {
     }
     /** After a push: keeping a good price, or a move that makes it better, is a hold. */
     function sure(b, k, j) {
+      if (x) return;
       const same = b === pushed.b && k === pushed.k,
         m = pushed.good ? (j.score >= pushed.score - 0.1 ? 1 : 0) : same ? 0.3 : j.score > pushed.score ? 1 : 0.4;
       log.holds.push(m);
       feel(m === 1 ? 0.08 : m ? -0.02 : -0.12);
     }
     function deal(b, k, j) {
+      if (x) {
+        const n = Number(lots),
+          t = x.trade(i, b, k, n);
+        did = t;
+        phase = 'done';
+        age = 0;
+        x.done(i, { bid: b, ask: k, lots: n }, t, held());
+        if (t.side) fills.push({ side: t.side, lots: t.lots, price: t.side > 0 ? k : b });
+        sfx(t.side ? 'stamp' : 'move');
+        say(0, t.side > 0 ? `They buy ${t.lots} at ${num(k)}.` : t.side < 0 ? `They sell you ${t.lots} at ${num(b)}.` : 'They say no, thank you.');
+        if (t.side) pop(t.side > 0 ? `SOLD ${t.lots}` : `BOUGHT ${t.lots}`, 330, 90, t.side > 0 ? '#ff9a6a' : '#8bd4ff');
+        return;
+      }
       const q = held(),
         t = R.trade(r, i, b, k),
         by = (i + (t.peeked ? 2 : 0)) % 3,
@@ -807,6 +856,15 @@ export function createOffice(ctx, args = {}) {
       if (t.side) pop(t.side > 0 ? `SOLD ${num(k)}` : `BOUGHT ${num(b)}`, 300, 176, t.side > 0 ? '#ff9a6a' : '#8bd4ff');
     }
     function none() {
+      if (x) {
+        feel(-0.25, true);
+        did = { side: 0 };
+        phase = 'done';
+        age = 0;
+        sfx('bell');
+        say(0, 'And they have rung off.');
+        return x.done(i, null, null, held());
+      }
       log.quotes.push({ score: 0, update: 0, news: i > 0 });
       feel(-0.15);
       did = { side: 0 };
@@ -825,7 +883,11 @@ export function createOffice(ctx, args = {}) {
     function reveal() {
       phase = 'end';
       age = 0;
-      const pnl = R.settle(fills, r.final);
+      const pnl = x ? x.settle(fills) : R.settle(fills, r.final);
+      if (x) {
+        sfx('paper');
+        return say(0, x.last(pnl));
+      }
       log.pnl += pnl;
       sfx(pnl >= 0 ? 'combo' : 'heavy');
       react(
@@ -836,8 +898,12 @@ export function createOffice(ctx, args = {}) {
     }
     const nudge = d => {
       const [b, k] = vals(),
-        v = on ? k : b,
-        z = Number.isNaN(v) ? Math.round(on && !Number.isNaN(b) ? b + 1 : 0) : v + d;
+        v = on ? k : b;
+      if (on === 2) {
+        lots = String(clamp((Number(lots) || 0) + Math.sign(d), 1, 5));
+        return sfx('move', { vol: 0.6 });
+      }
+      const z = Number.isNaN(v) ? Math.round(on && !Number.isNaN(b) ? b + 1 : 0) : v + d;
       if (on) ask = String(z);
       else bid = String(z);
       sfx('move', { vol: 0.6 });
@@ -845,7 +911,10 @@ export function createOffice(ctx, args = {}) {
     const me = {
       id: 'market',
       get state() {
-        return { r, i, phase, bid, ask, on, fills, did, held: r && held() };
+        return { r, i, phase, bid, ask, lots, on, fills, did, held: r && held() };
+      },
+      get left() {
+        return phase === 'quote' || phase === 'push' ? left : 0;
       },
       start: begin,
       confirm() {
@@ -853,9 +922,13 @@ export function createOffice(ctx, args = {}) {
           bid = String(pushed.b);
           ask = String(pushed.k);
           sfx('stamp', { vol: 0.5 });
-          const j = R.judgeQuote(st().c, pushed.b, pushed.k, { q: held(), was: st().was, limit: st().limit });
+          const j = x ? null : R.judgeQuote(st().c, pushed.b, pushed.k, { q: held(), was: st().was, limit: st().limit });
           sure(pushed.b, pushed.k, j);
           return deal(pushed.b, pushed.k, j);
+        }
+        if (phase === 'quote' && x && on < 2 && !Number.isNaN(vals()[on])) {
+          on++;
+          return sfx('select', { vol: 0.5 });
         }
         if (phase === 'quote') return send();
         if (age < 0.3) return;
@@ -871,12 +944,26 @@ export function createOffice(ctx, args = {}) {
         }
         if (phase !== 'quote') return true;
         if (/^(Tab|ArrowLeft|ArrowRight)$/.test(c)) {
-          on = 1 - on;
+          on = (on + (c === 'ArrowLeft' ? FIELDS - 1 : 1)) % FIELDS;
           sfx('move');
           return true;
         }
         if (c === 'ArrowUp' || c === 'ArrowDown') {
           nudge(c === 'ArrowUp' ? 0.5 : -0.5);
+          return true;
+        }
+        if (on === 2) {
+          const n = charOf(c);
+          if (c === 'Backspace') {
+            if (lots) lots = '';
+            else on = 1;
+          } else if (/^[1-5]$/.test(n)) {
+            lots = n;
+            sfx('tick', { vol: 0.5, pitch: 1.2 });
+          } else {
+            sfx('whiff', { vol: 0.3 });
+            if (n) say(0, 'Between 1 and 5 lots, please.');
+          }
           return true;
         }
         if (c === 'Backspace' && on && !ask) {
@@ -890,7 +977,7 @@ export function createOffice(ctx, args = {}) {
       update(dt) {
         age += dt;
         if (phase !== 'quote' && phase !== 'push') {
-          if (phase === 'done' && age > 3.4 && !talk?.hold) checkNerve(stage);
+          if (phase === 'done' && age > (x ? 2.6 : 3.4) && !talk?.hold) checkNerve(stage);
           return;
         }
         const was = Math.ceil(left);
@@ -905,7 +992,7 @@ export function createOffice(ctx, args = {}) {
         if (!r) return;
         const last = phase === 'end',
           g = r.stages[Math.min(i, r.stages.length - 1)];
-        paper(x, `${ROUNDS.market}: ${r.name}`, last ? 'ALL IS SHOWN' : `PRICE ${i + 1} OF ${r.stages.length}`);
+        paper(x, `${x1 ? 'MAKE ME A MARKET' : ROUNDS.market}: ${r.name}`, last ? 'ALL IS SHOWN' : `PRICE ${i + 1} OF ${r.stages.length}`);
         if (!last) clock(x, left, secs);
         const y = last ? TOP_Y + 25 : lines(x, i === 0 ? r.stages[0].say : g.say, 14, TOP_Y + 23, 232);
         if (last) lines(x, `The number is ${r.final}. Every lot settles there.`, 14, TOP_Y + 23, 232);
@@ -930,23 +1017,26 @@ export function createOffice(ctx, args = {}) {
         });
         // the right side: your price and your book
         const q = held(),
-          cash = fills.map(f => `${f.side > 0 ? 'SOLD' : 'BOUGHT'} ${num(f.price)}`);
+          cash = fills.map(f => `${f.side > 0 ? 'SOLD' : 'BOUGHT'} ${x1 ? `${f.lots} AT ` : ''}${num(f.price)}`);
         rect(x, 'rgba(120,90,40,.2)', 252, TOP_Y + 14, 1, 86);
         if (last) {
-          const pnl = R.settle(fills, r.final);
+          const pnl = x1 ? x1.settle(fills) : R.settle(fills, r.final);
           text(x, 'YOUR PROFIT', 260, 128, { col: '#7a5a3a' });
           text(x, `${pnl > 0 ? '+' : ''}${num(pnl)}`, 260, 150, { f: 'big', col: pnl >= 0 ? '#1a7a4c' : '#b01f36' });
-          cash.slice(0, 5).forEach((s, k) => text(x, s, 330, 128 + k * 13, { col: C.ink }));
+          if (x1 && q) cash.push(`${q > 0 ? 'HELD' : 'OWED'} ${Math.abs(q)}: -${num(x1.fee * q * q)}`);
+          const cashX = Math.min(324, 389 - Math.max(0, ...cash.map(s => width(s, 'cap'))));
+          cash.slice(0, 6).forEach((s, k) => text(x, s, cashX, 128 + k * 12, { col: x1 && q && k === cash.length - 1 ? '#b01f36' : C.ink }));
           return void chips(x, [['ENTER', went < games && !over ? 'ANOTHER ONE' : 'NEXT', () => me.confirm()]]);
         }
-        ['BID', 'ASK'].forEach((s, k) => {
-          const X = 258 + k * 67;
-          text(x, `${s}: ${k ? 'I SELL' : 'I BUY'}`, X, TOP_Y + 24, { col: '#7a5a3a' });
-          field(x, k ? ask : bid, X, TOP_Y + 28, 63, phase === 'quote' && on === k, 24);
+        ['BID', 'ASK', 'LOTS'].slice(0, FIELDS).forEach((s, k) => {
+          const X = 258 + k * (x1 ? 50 : 67),
+            wide = x1 ? (k < 2 ? 48 : 31) : 63;
+          text(x, x1 ? s : `${s}: ${k ? 'I SELL' : 'I BUY'}`, X, TOP_Y + 24, { col: '#7a5a3a' });
+          field(x, [bid, ask, lots][k], X, TOP_Y + 28, wide, phase === 'quote' && on === k, 24);
           hot.push({
             x: X,
             y: TOP_Y + 16,
-            w: 63,
+            w: wide,
             h: 38,
             act() {
               if (phase === 'quote') {
@@ -956,9 +1046,12 @@ export function createOffice(ctx, args = {}) {
             },
           });
         });
-        text(x, `${g.limit} WIDE AT MOST`, 258, 163, { col: '#7a5a3a' });
-        text(x, q ? `YOU HOLD ${q > 0 ? '+' + q : q}` : 'YOU HOLD NOTHING', 258, 177, { col: q ? '#b01f36' : C.ink });
-        text(x, cash.slice(-2).join('  ') || 'NO TRADES YET', 258, 191, { col: '#7a5a3a' });
+        if (x1) x1.side(x, g, q, fills);
+        else {
+          text(x, `${g.limit} WIDE AT MOST`, 258, 163, { col: '#7a5a3a' });
+          text(x, q ? `YOU HOLD ${q > 0 ? '+' + q : q}` : 'YOU HOLD NOTHING', 258, 177, { col: q ? '#b01f36' : C.ink });
+          text(x, cash.slice(-2).join('  ') || 'NO TRADES YET', 258, 191, { col: '#7a5a3a' });
+        }
         if (phase === 'push')
           chips(x, [
             ['ENTER', 'KEEP MY PRICE', () => me.confirm()],
@@ -968,9 +1061,9 @@ export function createOffice(ctx, args = {}) {
         else
           chips(x, [
             ['0-9', ''],
-            ['TAB', 'BID OR ASK', () => me.press('Tab')],
-            ['UP DOWN', 'HALF A POINT'],
-            ['ENTER', on ? 'SHOW PRICE' : 'NEXT', () => me.confirm()],
+            ['TAB', x1 ? 'NEXT BOX' : 'BID OR ASK', () => me.press('Tab')],
+            ['UP DOWN', on === 2 ? 'ONE LOT' : 'HALF A POINT'],
+            ['ENTER', on === FIELDS - 1 ? 'SHOW PRICE' : 'NEXT', () => me.confirm()],
           ]);
       },
     };
@@ -978,8 +1071,9 @@ export function createOffice(ctx, args = {}) {
   }
 
   // ---------- 3. TALK ME THROUGH IT
-  function talkRound(n, end) {
-    const set = R.talkSet(memory().level, newSeed(), n, memory().talks);
+  // x: a full day's version. One problem, one thing to say at each step, a fifth question after the twist, and only a nod for an answer.
+  function talkRound(n, end, x) {
+    const set = x ? [x.p] : R.talkSet(memory().level, newSeed(), n, memory().talks);
     keep({ talks: [...set.map(p => p.id), ...memory().talks].slice(0, 9) });
     let i = -1,
       step,
@@ -993,11 +1087,14 @@ export function createOffice(ctx, args = {}) {
       age = 0,
       res,
       lead = 0;
-    const secs = 62 - 4 * memory().level;
+    const secs = x ? 45 : 62 - 4 * memory().level,
+      x1 = x,
+      said = () => (step === 4 ? 2 : step), // which list of things to say
+      picking = () => step < 2 || step === 4;
     const next = () => {
       if (++i >= set.length || over) return end();
       p = set[i];
-      step = 0;
+      step = x?.from || 0;
       lead = i % 3;
       mark = { first: 0, bound: 0, number: 0, twist: 0 };
       log.talk.push(mark);
@@ -1011,10 +1108,11 @@ export function createOffice(ctx, args = {}) {
       cur = -1; // nothing chosen yet, so mashing Enter through the talk cannot answer
 
       gone = new Set();
-      if (step < 2) {
+      if (picking()) {
         phase = 'pick';
-        left = secs;
-        say(step ? (lead + 1) % 3 : lead, p.steps[step].ask);
+        left = x?.left ? Math.min(secs, x.left) : secs;
+        if (x) x.left = 0;
+        say(step ? (lead + 1) % 3 : lead, p.steps[said()].ask);
         return;
       }
       phase = 'number';
@@ -1022,10 +1120,19 @@ export function createOffice(ctx, args = {}) {
         k = step === 2 ? lead : (lead + 2) % 3;
       if (step === 3) sfx('bell', { vol: 0.5 });
       say(k, step === 2 ? 'Go on then. A number.' : "Let's change it a bit.");
-      a = answer(q, 88 - 5 * memory().level, k, r => judged(q, r, k));
+      a = answer(q, x ? 80 : 88 - 5 * memory().level, k, r => judged(q, r, k));
+      if (x?.left) a.left = Math.min(a.left, x.left);
+      if (x) x.left = 0;
     }
     function choose(k) {
-      if (phase !== 'pick' || gone.has(k) || k >= p.steps[step].picks.length) return;
+      if (phase !== 'pick' || gone.has(k) || k >= p.steps[said()].picks.length) return;
+      if (x) {
+        cur = k;
+        phase = 'picked';
+        age = 0;
+        sfx('jab', { vol: 0.5 });
+        return x.done(step, p.steps[said()].picks[k]);
+      }
       const [, line, ok] = p.steps[step].picks[k],
         who1 = step ? (lead + 1) % 3 : lead,
         part = step ? 'bound' : 'first';
@@ -1056,8 +1163,13 @@ export function createOffice(ctx, args = {}) {
       react(who1, false, line);
     }
     function late() {
-      feel(-0.12);
+      feel(-0.12, true);
       sfx('bell');
+      if (x) {
+        phase = 'picked';
+        age = 0;
+        return x.done(step, null);
+      }
       const k = p.steps[step].picks.findIndex(z => z[2]);
       cur = k;
       phase = 'picked';
@@ -1068,6 +1180,10 @@ export function createOffice(ctx, args = {}) {
       res = r;
       phase = 'said';
       age = 0;
+      if (x) {
+        sfx(r.late ? 'bell' : 'jab', { vol: 0.5 });
+        return x.done(step, r);
+      }
       mark[step === 2 ? 'number' : 'twist'] = r.right ? 1 : 0;
       if (!r.first) feel(r.right ? 0.1 : -0.1);
       sfx(r.right ? 'heavy' : 'whiff');
@@ -1078,7 +1194,7 @@ export function createOffice(ctx, args = {}) {
     }
     const on = () => {
         step++;
-        if (step > 3) next();
+        if (step > (x ? 4 : 3)) next();
         else open();
       },
       grid = k => [12 + (k % 2) * 191, TOP_Y + 55 + Math.floor(k / 2) * 23];
@@ -1086,6 +1202,9 @@ export function createOffice(ctx, args = {}) {
       id: 'talk',
       get state() {
         return { p, step, phase, a, cur, gone, mark, i };
+      },
+      get left() {
+        return phase === 'pick' ? left : phase === 'number' ? a?.left : 0;
       },
       start: next,
       choose,
@@ -1097,7 +1216,7 @@ export function createOffice(ctx, args = {}) {
       press(c, rep) {
         if (phase === 'number') return a.press(c);
         if (phase !== 'pick') return true;
-        const m = p.steps[step].picks.length,
+        const m = p.steps[said()].picks.length,
           d = /^(?:Digit|Numpad)([1-4])$/.exec(c),
           mv = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, ArrowUp: -2, KeyW: -2, ArrowDown: 2, KeyS: 2 }[c];
         if (d && !rep) choose(d[1] - 1);
@@ -1120,26 +1239,26 @@ export function createOffice(ctx, args = {}) {
           if (left <= 0) late();
           return;
         }
-        if (age > (phase === 'picked' ? 3.2 : res?.right ? 2.6 : 4) && !talk?.hold) checkNerve(on);
+        if (age > (x ? 1.6 : phase === 'picked' ? 3.2 : res?.right ? 2.6 : 4) && !talk?.hold) checkNerve(on);
       },
       draw(x) {
         if (!p) return;
         paper(
           x,
           `${ROUNDS.talk}: ${p.title}`,
-          `${i + 1} OF ${set.length}: ${['FIRST STEP', 'SANITY CHECK', 'THE NUMBER', 'THE TWIST'][step]}`,
+          `${x1 ? `${step + 1} OF 5` : `${i + 1} OF ${set.length}`}: ${['FIRST STEP', 'SANITY CHECK', 'THE NUMBER', 'THE TWIST', 'ONE MORE'][step]}`,
         );
         if (phase === 'pick') clock(x, left, secs);
         else if (phase === 'number') clock(x, a.left, a.secs);
         lines(x, p.q, 13, TOP_Y + 22, 374);
         if (phase === 'pick' || phase === 'picked')
-          p.steps[step].picks.forEach(([s, , ok], k) => {
+          p.steps[said()].picks.forEach(([s, , ok], k) => {
             const [X, Y] = grid(k),
               sel = k === cur && phase === 'pick',
               out = gone.has(k),
-              won = phase === 'picked' && ok;
-            rect(x, sel ? '#d8324a' : won ? '#1f8a56' : '#8c7a58', X, Y, 187, 22);
-            rect(x, won ? '#c8f0d0' : out ? '#cfc0a0' : sel ? '#fff6dc' : '#fffaf0', X + 1.5, Y + 1.5, 184, 19);
+              won = phase === 'picked' && (x1 ? k === cur : ok);
+            rect(x, sel ? '#d8324a' : won ? (x1 ? '#7a5a3a' : '#1f8a56') : '#8c7a58', X, Y, 187, 22);
+            rect(x, won ? (x1 ? '#ffe9b0' : '#c8f0d0') : out ? '#cfc0a0' : sel ? '#fff6dc' : '#fffaf0', X + 1.5, Y + 1.5, 184, 19);
             rect(x, out ? '#8c7a58' : C.ink, X + 1.5, Y + 1.5, 11, 19);
             text(x, String(k + 1), X + 4, Y + 15, { col: '#ffcf4a' });
             const rows = wrap(s, 168, 'cap').slice(0, 2);
@@ -1152,12 +1271,12 @@ export function createOffice(ctx, args = {}) {
           lines(x, q.ask, 13, TOP_Y + 66, 230, '#8a2030');
           field(x, a.s, 252, TOP_Y + 58, 134, phase === 'number' && a.phase === 'type', 25);
           if (res)
-            text(x, res.right ? 'CORRECT' : `IT'S ${spoken(q)}`, 252, TOP_Y + 97, { col: res.right ? '#1a7a4c' : '#b01f36', f: 'big' });
+            text(x, x1 ? (res.late ? 'TIME' : 'NOTED') : res.right ? 'CORRECT' : `IT'S ${spoken(q)}`, 252, TOP_Y + 97, { col: x1 ? '#7a5a3a' : res.right ? '#1a7a4c' : '#b01f36', f: 'big' });
           else text(x, q.prob ? 'A CHANCE' : 'TWO PLACES IS PLENTY', 252, TOP_Y + 95, { col: '#7a5a3a' });
         }
         if (phase === 'pick')
           chips(x, [
-            [`1-${p.steps[step].picks.length}`, 'SAY IT'],
+            [`1-${p.steps[said()].picks.length}`, 'SAY IT'],
             ['ARROWS', 'CHOOSE'],
             ['ENTER', 'SAY THIS ONE', () => me.confirm()],
           ]);
@@ -1404,12 +1523,13 @@ export function createOffice(ctx, args = {}) {
   }
 
   // ---------- the menu
-  let menuAt = args.at === 'quick' ? 1 : 0;
+  let menuAt = Math.max(0, MENU.findIndex(m => m.id === args.at));
   const menu = {
     id: 'menu',
     update() {},
     confirm() {
       sfx('confirm');
+      if (menuAt === 2) return setAct(day.board());
       begin(MENU[menuAt].id, ORDER[quick]);
     },
     back() {
@@ -1418,19 +1538,18 @@ export function createOffice(ctx, args = {}) {
       return true;
     },
     press(c) {
-      if (/^(Arrow(Up|Down)|Key[WS])$/.test(c)) {
-        menuAt = 1 - menuAt;
-        sfx('move');
-        return true;
-      }
       const d = { ArrowLeft: 2, KeyA: 2, ArrowRight: 1, KeyD: 1 }[c];
       if (d) {
-        if (menuAt) quick = (quick + d) % 3; // from the first card, a side key only moves across
-        menuAt = 1;
+        menuAt = (menuAt + d) % 3;
         sfx('move');
         return true;
       }
-      const n = /^(?:Digit|Numpad)([12])$/.exec(c);
+      if (/^(Arrow(Up|Down)|Key[WS])$/.test(c)) {
+        if (menuAt === 1) quick = (quick + (/Up|W/.test(c) ? 2 : 1)) % 3; // which of the three chats
+        sfx('move');
+        return true;
+      }
+      const n = /^(?:Digit|Numpad)([123])$/.exec(c);
       if (n) {
         menuAt = n[1] - 1;
         menu.confirm();
@@ -1442,46 +1561,48 @@ export function createOffice(ctx, args = {}) {
       text(x, 'THE OFFICE', 8, 24, { f: 'big', col: GOLD, out: '#141030' });
       MENU.forEach((m, i) => {
         const sel = i === menuAt,
-          X = 6 + i * 197,
-          Y = sel ? 141 : 145,
-          h = 53;
-        if (sel) rect(x, '#ffcf4a', X - 2, Y - 2, 195, h + 4);
-        ticket(x, X, Y, 191, h, { head: `${i + 1}  ${m.name}`, headCol: sel ? '#a8263a' : '#3a3f6a' });
-        wrap(m.line, 180)
-          .slice(0, 2)
-          .forEach((l, k) => text(x, l, X + 6, Y + 24 + k * 11, { f: 'txt', col: C.ink }));
-        if (i) {
-          tape(x, ROUNDS[ORDER[quick]], X + 95, Y + 38, { align: 'center', col: '#ffcf4a', h: 12 });
-          text(x, '<', X + 14, Y + 47, { col: '#a8263a' });
-          text(x, '>', X + 173, Y + 47, { col: '#a8263a' });
-        } else {
-          text(x, `PANEL LEVEL ${mem.level} OF ${R.TOP}`, X + 6, Y + 47, { col: '#8a5a2a' });
-          text(x, mem.best ? `BEST ${mem.best}` : 'NOT TRIED YET', X + 185, Y + 47, { align: 'right', col: '#8a5a2a' });
+          X = 5 + i * 131.5,
+          Y = sel ? 128 : 132,
+          h = 68;
+        if (sel) rect(x, '#ffcf4a', X - 2, Y - 2, 131, h + 4);
+        ticket(x, X, Y, 127, h, { head: `${i + 1}  ${m.name}`, headCol: sel ? '#a8263a' : i === 2 ? '#23624a' : '#3a3f6a' });
+        wrap(m.line, 117)
+          .slice(0, 3)
+          .forEach((l, k) => text(x, l, X + 6, Y + 23 + k * 11, { f: 'txt', col: C.ink }));
+        if (i === 1) {
+          tape(x, ROUNDS[ORDER[quick]], X + 63.5, Y + 51, { align: 'center', col: '#ffcf4a', h: 12 });
+        } else if (i === 2) text(x, day.status(), X + 6, Y + 62, { col: '#1a6a4a' });
+        else {
+          text(x, `LEVEL ${mem.level} OF ${R.TOP}`, X + 6, Y + 62, { col: '#8a5a2a' });
+          text(x, mem.best ? `BEST ${mem.best}` : 'NEW', X + 121, Y + 62, { align: 'right', col: '#8a5a2a' });
         }
         hot.push({
           x: X,
           y: Y,
-          w: 191,
+          w: 127,
           h,
-          act: a => {
+          act: (a, b) => {
             if (menuAt !== i) {
               menuAt = i;
               return sfx('move');
             }
-            if (i && a < X + 40) return menu.press('ArrowLeft');
-            if (i && a > X + 151) return menu.press('ArrowRight');
+            if (i === 1 && b > Y + 48) return menu.press('ArrowDown');
             menu.confirm();
           },
         });
       });
       if (mem.offers) tape(x, `OFFERS: ${mem.offers}`, 392, 8, { align: 'right', col: '#8bff9a' });
       chips(x, [
-        ['UP DOWN', 'CARD'],
-        ['LEFT RIGHT', 'WHICH CHAT'],
-        ['ENTER', 'SIT DOWN', () => menu.confirm()],
+        ['LEFT RIGHT', 'CARD'],
+        ...(menuAt === 1 ? [['UP DOWN', 'WHICH CHAT']] : []),
+        ['ENTER', menuAt === 2 ? 'SEE THE FIRMS' : 'SIT DOWN', () => menu.confirm()],
         ['Q', 'LEAVE', () => menu.back()],
       ]);
     },
+  };
+  const setAct = a => {
+    act = a;
+    return a;
   };
   function toMenu() {
     act = menu;
@@ -1496,8 +1617,8 @@ export function createOffice(ctx, args = {}) {
     wantFrom = new THREE.Vector3(),
     wantTo = new THREE.Vector3();
   function frame(dt) {
-    const v = act === menu || act === letter ? WIDE : CLOSE,
-      k = dt ? 1 - Math.exp(-4 * dt) : 0;
+    const v = act.view || (act === menu || act === letter ? WIDE : day.on ? DAY : CLOSE),
+      k = v.cut ? 1 : dt ? 1 - Math.exp(-4 * dt) : 0;
     from.lerp(wantFrom.set(...v.from), k);
     to.lerp(wantTo.set(...v.to), k);
     camera.fov = lerp(camera.fov, v.fov, k);
@@ -1523,6 +1644,15 @@ export function createOffice(ctx, args = {}) {
     get team() {
       return team.map(p => p.key);
     },
+    get day() {
+      return day;
+    },
+    get keys() {
+      return day.on ? ['LEAVE NOW, AND THIS CHAIR WAITS FOR YOU UNTIL 5 IN THE MORNING.', 'IT NEVER COUNTS AS A REJECTION. TOMORROW YOU START A FRESH DAY.'] : undefined;
+    },
+    leave() {
+      day.leave();
+    },
     get nerve() {
       return nerve;
     },
@@ -1546,7 +1676,7 @@ export function createOffice(ctx, args = {}) {
       shownNerve = lerp(shownNerve, nerve, 1 - Math.exp(-6 * dt));
       scr.grade.flash = flash;
       lit = lerp(lit, act === menu ? 0.12 : 1, 1 - Math.exp(-3 * dt));
-      key1.children[0].intensity = 0.35 + 1.15 * lit;
+      key1.children[0].intensity = (0.35 + 1.15 * lit) * (day.on ? day.sun : 1);
       faces.forEach(f => (f.children[0].intensity = 30 * lit));
       shoal.forEach(f => {
         const k = f.userData.k,
@@ -1554,7 +1684,8 @@ export function createOffice(ctx, args = {}) {
         f.position.set(3.75 + Math.sin(a) * 0.8, 1.35 + k * 0.14 + Math.sin(t + k) * 0.05, -2.42);
         f.rotation.y = Math.cos(a) > 0 ? Math.PI : 0;
       });
-      scr.grade.vignette = lerp(0.62, 0.34, act === menu || act === letter ? 1 : shownNerve);
+      scr.grade.vignette = lerp(0.62, 0.34, act === menu || act === letter || act.bare ? 1 : shownNerve);
+      day.update(dt, t, beat);
       if (talk) {
         const a = talk.n;
         talk.n = Math.min(talk.line.length, a + dt * LETTERS);
@@ -1574,10 +1705,11 @@ export function createOffice(ctx, args = {}) {
     },
     draw(x) {
       hot.length = 0;
-      const inside = act !== menu && act !== letter;
+      const inside = act !== menu && act !== letter && !act.bare;
       if (inside) {
         plates(x);
         nerveBar(x);
+        day.wall(x);
       }
       act.draw(x);
       drawTalk(x);
@@ -1589,8 +1721,28 @@ export function createOffice(ctx, args = {}) {
         text(x, p.s, p.x, p.y - 20 * (1 - Math.exp(-4 * p.t)), { f: 'big', scale: p.scale, col: p.col, align: 'center', out: '#120c1c' });
     },
   };
-  seat(R.panel(newSeed(), []));
+  // what day.js may use: the panel, the bar, the typing and the three rounds. Nothing in there is written twice.
+  day = createDay({
+    ctx, scene, camera, hot, you, stool, key1, wet,
+    grade: scr.grade,
+    rounds: { sums, market, talk: talkRound },
+    say, script, hush, answer, chips, paper, lines, field, clock, seat, setAct, toMenu, newSeed, pop,
+    checkNerve,
+    feel: d => feel(d, true),
+    keep, memory,
+    get team() { return team; },
+    get act() { return act; },
+    get talk() { return talk; },
+    get nerve() { return nerve; },
+    fresh(v = 0.8) { // a new day, or one you came back to: a clean slate for the bar
+      nerve = shownNerve = v;
+      over = false;
+      log = { sums: [], quotes: [], talk: [], holds: [], low: 0.8, breaks: 0, told: 0, pnl: 0, faults: {}, topics: [], wrong: [] };
+    },
+  }, args.day);
+  if (!args.day) seat(R.panel(newSeed(), []));
   act = menu;
+  if (args.day) day.begin();
   if (args.start) begin(args.start === 'full' ? 'full' : 'quick', args.start);
   return scr;
 }

@@ -42,7 +42,7 @@ export const SCREENS = {
   basement: { make: createBasement, music: 'basement', many: true, rain: .08, leave: 'BACK UPSTAIRS', keys: ['THE KEYS ARE ALONG THE BOTTOM'] },
   floor: { make: createFloor, music: 'floor', many: true, leave: 'LEAVE THE FLOOR', keys: ['THE KEYS ARE ALONG THE BOTTOM'] },
   notebook: { make: createNotebook, leave: 'CLOSE THE NOTEBOOK', keys: ['LEFT RIGHT: TURN THE PAGE'] },
-  crash: { make: createCrash, music: 'crash', many: true, leave: 'TAKE THE JACKET OFF', keys: ['W S: BID     UP DOWN: ASK     A D: HOW MANY', 'THE OTHER KEYS ARE ALONG THE BOTTOM'] },
+  crash: { make: createCrash, music: 'crash', many: true, leave: 'TAKE THE JACKET OFF', keys: ['W S: BID     UP DOWN: ASK     A D: HOW MANY', '1998: LEFT RIGHT, HOW MUCH TO HOLD'] },
   detective: { make: createDetective, music: 'detective', many: true, rain: .14, leave: 'WALK OUT', keys: ['THE KEYS ARE ALONG THE BOTTOM'] },
   corner: { make: createCorner, music: 'corner', many: true, leave: 'LEAVE THE CORNER', keys: ['W S: BID     UP DOWN: ASK     LEFT RIGHT: BOTH', 'NO CLOCK. TAKE YOUR TIME'] },
   desk: { make: createDesk, leave: 'LEAVE YOUR DESK', keys: ['LEFT RIGHT: TURN     UP DOWN: LOOK     ENTER: OPEN'] },

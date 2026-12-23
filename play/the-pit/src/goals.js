@@ -182,6 +182,7 @@ const wins = (d, k) => (k ? d.wins?.[k] || 0 : sum(d.wins)), losses = d => sum(d
 const beaten = d => size(d.wins), goals = d => room(d, 'goals'), shop = d => room(d, 'vending'), grades = d => Object.values(d.best || {});
 const T = (id, name, line, test, secret = false) => ({ id, name, line, test, secret });
 const skillCup = (k, name) => T('skill-' + k, name, `${SKILL_NAMES[k][0].toLowerCase()} at 60 or more`, d => skill(d, k) >= 60);
+const offers = d => Object.keys(room(d, 'office').day?.offers || {}).length;
 export const TROPHIES = [
   T('signed', 'NAME ON THE DOOR', 'Meet Vega', d => !!d.met?.vega),
   T('first', 'FIRST BLOOD, MOSTLY HIS', 'Win a fight', d => wins(d) >= 1),
@@ -223,6 +224,8 @@ export const TROPHIES = [
   T('loafer', 'BAIT', 'Visit the roof with a loaf on your head', d => !!room(d, 'roof').loaf, true),
   T('unlucky', 'STATISTICALLY DUE', 'Lose 13 fights. That is not how it works', d => losses(d) >= 13, true),
   T('broke', 'FULLY INVESTED', 'Own 5 things and exactly no coins', d => d.coins === 0 && size(shop(d).own) >= 5, true),
+  T('day1', 'STARTS ON MONDAY', 'Get an offer on a Full Day', d => offers(d) >= 1),
+  T('day3', 'THREE DESKS, ONE CHAIR', 'Get an offer from all three firms', d => offers(d) >= 3),
 ];
 const playRooms = d => Object.keys(d.rooms || {}).filter(k => !['goals', 'vending', 'film', 'notebook', 'versions', 'ring'].includes(k)).length;
 const safe = (t, d) => { try { return !!t.test(d); } catch { return false; } };
@@ -235,6 +238,8 @@ export const DRILL_NAMES = { fair: 'FAIR', wide: 'WIDE OR TIGHT', lean: 'LEAN', 
 const RACK = ['THE UMBRELLA', 'SHADOW SHAPES', 'PARITY PADS', "WHAT'S IT WORTH", 'THE TIGHTROPE', 'THE AUDIT'];
 /** { screen, args, go }: go is a short instruction such as "Vega's corner: LEAN". d: the save. */
 export function trainAt(d, k) {
+  // a letter from a Full Day in the last three nights says exactly what to practise, so it goes first
+  const day = room(d, 'office').day, plan = day?.letters?.[0]?.night >= addDays(nightOf(), -3) && day.plan?.find(p => p.skill === k); if (plan) return { screen: plan.screen, args: plan.args, go: plan.go };
   if (k === 'market') {
     const c = room(d, 'corner'), four = ['fair', 'wide', 'lean', 'follow'], level = id => c[id]?.level || 0, leak = DRILL_FOR[room(d, 'fight').leak];
     // first whatever cost most in the last fight, then a drill never tried, then the lowest one; good at all four: put it together

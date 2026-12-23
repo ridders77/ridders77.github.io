@@ -644,6 +644,37 @@ const CRATE = {
     }
     return map;
   },
+  // 1998 and the interview day -----------------------------------------------------------------------------
+  *kickT(r) { return [0, 1].map((i) => kick(r, { f0: 172 + i * 5, f1: 55, tau: 0.026, len: 0.46, click: 0.34, drv: 2.1 })); }, // slow and heavy: the pitch takes its time coming down
+  *reel(r) { // a string section off a worn tape: a few players, a rounded top, coarse levels, the reel a little out of true
+    const map = {}, rate = SR / 2;
+    for (const m of [48, 54, 60, 66, 72, 78]) {
+      const f = hz(m), x = make(3.7, rate);
+      for (const d of [-0.0042, 0.0004, 0.0038]) { const o = r() * 6, v = 4.7 + r() * 0.8; add(x, saw(3.7, (t) => f * (1 + d + 0.0022 * Math.sin(TAU * 0.6 * t + 1) + 0.0018 * Math.sin(TAU * v * t + o) * clamp((t - 0.2) * 3, 0, 1)), rate, r()), 0.4, 0, rate); yield; }
+      add(x, filt(noise(3.7, r, rate), 'bp', 2100, 0.8, 0, rate), 0.05, 0, rate); // bow hair
+      filt(x, 'lp', 1500 + f * 1.6, 0.6, 0, rate); filt(x, 'hp', 150, 0.7, 0, rate); filt(x, 'pk', 850, 1, 2.5, rate); yield;
+      shape(x, (t) => Math.min(1, t / 0.028) * (0.8 + 0.2 * Math.min(1, t / 0.5)), rate);
+      map[m] = tidy(grit(norm(x, 0.75), 34000, 10), 0.002, 0.25, rate); map[m].rate = rate; yield;
+    }
+    return map;
+  },
+  *box() { // a music box in a drawer: a steel tooth let go, a small knock from the wood, not quite steady
+    const map = {}, rate = SR / 2;
+    for (const m of [73, 78, 83, 88]) {
+      const f = hz(m), d = 0.62 * 2 ** ((78 - m) / 26);
+      const x = gen(1.9, (t) => { const w = TAU * f * (t + 0.00012 * Math.sin(TAU * 1.1 * t)); return Math.min(1, t / 0.0012) * (Math.sin(w) * Math.exp(-t / d) + 0.24 * Math.sin(w * 2.003) * Math.exp(-t / (d * 0.4)) + 0.2 * Math.sin(w * 5.42) * Math.exp(-t / 0.045)); }, rate);
+      add(x, shape(gen(0.05, (t) => Math.sin(TAU * 410 * t), rate), (t) => Math.exp(-t / 0.008), rate), 0.22, 0, rate);
+      map[m] = tidy(norm(x, 0.72), 0.0006, 0.25, rate); map[m].rate = rate; yield;
+    }
+    return map;
+  },
+  *snap(r) { // thumb and middle finger: a small slap in the palm, and the hand around it
+    return [0, 1, 2].map((i) => {
+      const x = shape(filt(noise(0.12, r), 'bp', 1750 + i * 120, 2.2), (t) => Math.exp(-t / 0.013)); norm(x, 1);
+      add(x, hiss(r, 0.02, 2900, 1, 0.0025), 0.45); add(x, hiss(r, 0.05, 900 + i * 40, 2, 0.01), 0.4); add(x, hiss(r, 0.012, 2300, 1, 0.003), 0.25, 0); // skin first, then air
+      return tidy(grit(norm(room(x, { mix: 0.22, time: 0.35, tail: 0.12 }), 0.75), 28000, 12), 0.0003, 0.04);
+    });
+  },
 };
 
 // ---------------------------------------------------------------------------------------------------
@@ -1034,6 +1065,35 @@ const FX = {
     }
     return o;
   } },
+  // the interview day, and the tower ---------------------------------------------------------------------
+  offer: { gain: 0.42, send: 0.26, duck: [0.45, 1.5], *build() { // good news: up through E flat, and somebody lets the chord ring
+    const x = make(2.2), ep = (m, sec, d) => gen(sec, (t) => { const w = TAU * hz(m) * t; return Math.min(1, t / 0.003, (sec - t) / 0.12) * (Math.sin(w + (0.75 * Math.exp(-t / 0.3) + 0.12) * Math.sin(w)) * Math.exp(-t / d) + 0.1 * Math.sin(w * 6.98) * Math.exp(-t / 0.05)); });
+    [58, 63, 67, 70, 74].forEach((m, i) => add(x, ep(m, 0.7, 0.24), 0.42 + i * 0.03, i * 0.088)); yield;
+    for (const [m, g] of [[39, 0.5], [51, 0.4], [58, 0.3], [67, 0.34], [70, 0.3], [74, 0.34], [77, 0.42]]) { add(x, ep(m, 1.66, m < 55 ? 0.8 : 0.62), g, 0.5 + (m > 60 ? (m - 60) * 0.0016 : 0)); yield; }
+    [82, 86, 89].forEach((m, i) => add(x, shape(gen(0.6, (t) => Math.sin(TAU * hz(m) * t)), pluck(0.002, 0.16)), 0.08, 0.72 + i * 0.088));
+    return [tidy(norm(grit(norm(x, 1), 30000, 12), 0.9), 0.001, 0.25)];
+  } },
+  reject: { gain: 0.42, send: 0.2, duck: [0.4, 1.5], *build(r) { // a door closed by someone who means well, then one low major chord
+    const x = make(2.6); add(x, shape(filt(noise(0.4, r), 'bp', 420, 0.7), (t) => bump(t, 0.2, 0.09)), 0.35); // air
+    add(x, thump(0.35, 118, 64, 0.03, 0.06, 1.3), 0.6, 0.3); add(x, hiss(r, 0.1, 340, 0.8, 0.025, 0.003), 0.4, 0.3); add(x, hiss(r, 0.03, 1500, 1.8, 0.006), 0.16, 0.36); yield; // the latch, quietly
+    for (const [m, g] of [[44, 0.6], [51, 0.42], [56, 0.3], [60, 0.34], [67, 0.24]]) { // A flat, with its seventh on top
+      const f = hz(m); add(x, gen(1.95, (t) => { let s = 0; for (let n = 1; n < 6; n++) s += Math.exp(-t * (1.1 + n * 0.8)) * Math.sin(TAU * f * n * t) / n ** 1.8; return s * Math.min(1, t / 0.012, (1.95 - t) / 0.4); }), g, 0.6 + (m - 44) * 0.0012); yield;
+    }
+    return [tidy(norm(filt(x, 'lp', 3000), 0.88), 0.004, 0.3)];
+  } },
+  creak: { gain: 0.36, send: 0.2, spread: 0.08, *build(r) { // something tall leans, thinks about it, and leans back. Wood and card slipping a little at a time
+    const o = [];
+    for (let v = 0; v < 2; v++) {
+      const x = make(2.1);
+      for (const [at, d, f, up, g] of [[0.02, 0.85, 21 + v * 3, 15, 1], [1.02, 0.95, 31 + v * 2, -13, 0.75]]) {
+        const c = saw(d, (t) => f + up * Math.sin((Math.PI * 0.5 * t) / d) + 3 * Math.sin(TAU * 5 * t + v) + 1.5 * Math.sin(TAU * 13 * t), SR, r()), lo = filt(c.slice(), 'bp', 235 + v * 20, 3), mid = filt(c.slice(), 'bp', 520 + v * 35, 5);
+        filt(c, 'bp', 930 + v * 60, 6); add(add(c, lo, 1.1), mid, 0.9); shape(c, (t) => Math.sin(Math.PI * clamp(t / d, 0, 1)) ** 1.4); add(x, norm(c, 1), g, at); yield;
+      }
+      for (const at of [0.8, 0.9, 1.88]) add(x, hiss(r, 0.05, 700 + r() * 500, 2, 0.008), 0.14, at); // a box or two shifting
+      o.push(tidy(norm(filt(x, 'lp', 3000), 0.85), 0.004, 0.08)); yield;
+    }
+    return o;
+  } },
 };
 
 // ---------------------------------------------------------------------------------------------------
@@ -1346,6 +1406,14 @@ const turn = (q, inst, v = 0.75) => q.pick([[[13, 0.4], [14, 0.7], [15, 0.9]], [
 const open = (c) => { const v = [...c.v]; for (let i = 0; i < v.length - 1; i++) if (v[i + 1] - v[i] === 1) { v.push(v.splice(i, 1)[0] + 12); break; } return v.sort((a, b) => a - b); };
 /** Scale steps that stay clear of a held chord: over minor ninths and suspended chords the third becomes the fourth. minor: false for the bass. */
 const easy = (c, cells, minor = true) => { const t = (c.third - c.root + 12) % 12; return cells.map(([s, d, ...r]) => [s, ((d % 7) + 7) % 7 === 2 && (t === 5 || (minor && t === 3)) ? d + 1 : d, ...r]); };
+/** A held chord with nothing a semitone from itself or from the notes sung over it, in the same octave or the next. */
+const under = (c, sung = []) => {
+  const v = open(c), rub = (a, z) => Math.abs(a - z) === 1 || Math.abs(a - z) === 13;
+  for (let i = 0; i < v.length; i++) for (let j = 0; j < v.length; j++) if (v[j] - v[i] === 13) { v[i] += 12; v[j] -= 12; } // a ninth under its third: swap their octaves
+  return v.sort((a, z) => a - z).filter((m) => !sung.some((s) => rub(m, s)));
+};
+/** The notes that figure() would play for these cells. */
+const inScale = (c, cells, lo) => { const base = lo + ((((c.root - lo) % 12) + 12) % 12); return cells.map(([, d]) => base + c.deg[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)); };
 
 const ROOMS = {
   // A minor. An eighties drum machine in a basement gym: the kick is tuned to the key.
@@ -1713,6 +1781,77 @@ const ROOMS = {
       if (sec === 'B') { if (b.id === (q.odd ? 'B2' : 'B')) tune(q, 'vibes', 'vibes', this.song, 0.85); else if (b.i % 2) q.chord('vibes', 2, 10, 0.5, q.c.h, 'vibes'); }
     },
   },
+  // Two for round eleven -----------------------------------------------------------------------------------
+  // F minor. A trading floor in 1998 as the lights come on outside: strings off an old tape, cut and played again, a music box, a kick
+  // that takes its time. intensity() builds a tower on it: a second clock, lower strings, a bass an octave down, high strings, more hands.
+  crash98: {
+    bpm: 89, swing: 0.58, trim: 0.75, crackle: 0.2, layered: true, air: [9000, 12500],
+    fades: { // lane: [intensity where it starts to move, where it is done, level before, level after]
+      clock: [0.2, 0.45, 0, 1], cello: [0.3, 0.6, 0, 1], low: [0.4, 0.7, 0, 1], high: [0.6, 0.9, 0, 1], stack: [0.7, 1, 0, 1], bass: [0.4, 0.8, 1, 0.8], box: [0.5, 1, 1, 0.85] },
+    form: [['A', 'F:m9a F:m9a Db:maj9L G:half Ab:maj9 Eb:sus Db:maj9L C:alt'], ['A2', 'F:m9a F:m9a Db:maj9L G:half Ab:maj9 Eb:sus Db:maj9L C:alt'], ['B', 'Bb:m9 Bb:m9 Gb:maj9L Gb:maj9L Ab:maj9 Eb:13 G:half C:alt'],
+      ['C', 'F:m9a Gb:maj9L Db:maj9L C:sus'], ['A3', 'F:m9a F:m9a Db:maj9L G:half Ab:maj9 Eb:sus Db:maj9L C:alt'], ['B2', 'Bb:m9 Bb:m9 Gb:maj9L Gb:maj9L Ab:maj9 Eb:13 G:half C:alt']],
+    kit: ['kickT', 'snareF', 'ghost', 'rim', 'hatC', 'hatO', 'relay', 'clap', 'tom', 'bass', 'sub', 'reel', 'box', 'crackle'],
+    lanes: { kick: [0.49, 0, 0], snare: [0.5, 0.02, 0.07, 0, 5600], hat: [0.8, 0.2, 0.02, 0, 7500], bass: [0.58, 0, 0, 1], chop: [0.31, -0.12, 0.16, 1, 2600], box: [0.17, 0.25, 0.4, 1, 4200], song: [0.24, 0.12, 0.3, 1, 2400],
+      clock: [1.5, -0.35, 0.12], cello: [0.3, -0.25, 0.2, 1, 1500], low: [0.34, 0, 0, 1], high: [0.13, 0.3, 0.45, 1, 2800], stack: [0.36, 0.1, 0.12] },
+    teeth: [[[0, 84, 2], [3, 80, 1.6], [5, 79, 2.5], [8, 75, 2], [11, 77, 4]], [[3, 80, 1.6], [5, 82, 2], [8, 79, 5]], [[0, 84, 2], [3, 80, 1.6], [5, 79, 2.5], [8, 77, 2], [11, 75, 4]], [[3, 77, 1.6], [5, 82, 2], [8, 73, 5]],
+      [[0, 87, 2], [3, 84, 1.6], [5, 82, 2.5], [8, 79, 2], [11, 80, 4]], [[3, 80, 1.6], [5, 77, 2], [8, 82, 5]], [[0, 84, 2], [3, 77, 1.6], [5, 80, 2.5], [8, 79, 2], [11, 75, 4]], [[3, 73, 1.6], [5, 76, 2], [8, 79, 3], [12, 84, 3]]],
+    alone: [[[0, 84, 2], [3, 80, 1.6], [5, 79, 2.5], [8, 75, 2], [11, 77, 4]], [[3, 80, 1.6], [5, 82, 2], [8, 78, 5]], [[0, 84, 2], [3, 80, 1.6], [5, 79, 2.5], [8, 77, 2], [11, 75, 4]], [[3, 79, 1.6], [5, 77, 2], [8, 72, 6]]],
+    song: [[[0, 73, 7], [8, 72, 3], [12, 70, 3]], [[0, 68, 10]], [[0, 73, 5], [6, 75, 1.6], [8, 77, 7]], [[4, 75, 3], [8, 70, 7]], [[0, 72, 7], [8, 75, 7]], [[0, 73, 3], [4, 72, 3], [8, 67, 7]], [[0, 70, 7], [8, 73, 7]], [[0, 72, 5], [6, 70, 1.6], [8, 67, 6]]],
+    cuts: [[[0, 5.6, 1], [6, 3.6, 0.8], [10, 5.6, 0.9]], [[0, 9.6, 1], [10, 2.6, 0.8], [13, 2.6, 0.7]], [[0, 5.6, 1], [6, 3.6, 0.8], [10, 5.6, 0.9]], [[0, 2.6, 0.9], [3, 6.6, 1], [10, 5.6, 0.9]]], // the same second of tape, let go and caught again
+    play(q) {
+      const { b, sec, last, c } = q, brk = sec === 'C', home = c.root === 36 ? 36 : 39, k = b.i % 4;
+      // the altered chord has a flat sixth on top, so its fifth stays out of the low parts; under a major seventh the fifth leads on, not the seventh
+      const feet = (cells) => cells.map(([s, d, ...x]) => [s, c.deg[2] === 4 && c.deg[1] === 1 && (d === 4 || d === -3) ? 0 : c.deg[6] === 11 && d === -1 ? -3 : d, ...x]);
+      // the music box plays every other bar under people talking, all of it the second time, and is alone in the middle
+      const full = b.id === 'A2' || (b.id === 'A3' && q.odd), table = brk ? this.alone : this.teeth, box = brk || full || (sec === 'A' && b.i % 2 === 0) ? table[b.i % table.length] : [], sings = b.id === (q.odd ? 'B2' : 'B');
+      const mids = under(c, [...box, ...(sings ? this.song[b.i] : [])].map((e) => e[1]));
+      if (!brk) { kicks(q, 'kickT', [[[0, 1], [10, 0.88]], [[0, 1], [7, 0.6], [11, 0.82]], [[0, 1], [10, 0.88]], [[0, 1], [3, 0.58], [9, 0.85]]]); back(q, 'snareF', 0.92); ghosts(q, b.id === 'A' ? 0.4 : 0.8); hats(q, { hi: 0.56, lo: 0.36, open: 0.2, off: b.id === 'A' ? 0.08 : 0.22 }); if (last) turn(q, 'snareF', 0.55); }
+      else { q.hit('kick', 'kickT', 0, 0.9); q.hit('snare', 'rim', 12, 0.42); for (let s = 0; s < 16; s += 4) q.hit('hat', 'hatC', s, 0.32); }
+      figure(q, 'bass', 'bass', feet(brk ? [[0, 0, 11]] : [[[0, 0, 5.4], [6, 0, 1.4, 0.7], [10, 4, 4.5, 0.85]], [[0, 0, 6.4], [7, 0, 2.6, 0.75], [11, -1, 3.4, 0.8]], [[0, 0, 5.4], [6, 0, 1.4, 0.7], [10, -3, 4.5, 0.85]], [[0, 0, 2.6], [3, 0, 5, 0.8], [9, 4, 3, 0.85], [13, -1, 2, 0.7]]][(b.i + q.cyc) % 4]), home, 0.9);
+      if (sec === 'B' || brk) q.chord('reel', 0, 15.4, 0.72, mids, 'chop'); else this.cuts[(b.i + (q.odd ? 2 : 0)) % 4].forEach(([s, l, a]) => q.chord('reel', s, l, a * 0.78, mids, 'chop'));
+      if (box.length) tune(q, 'box', 'box', table, full || brk ? 0.85 : 0.62);
+      if (sings) tune(q, 'song', 'reel', this.song, 0.75); else if (sec === 'B') figure(q, 'box', 'box', easy(c, b.i % 2 ? [[4, 4, 1.6], [7, 1, 5]] : [[0, 4, 1.6], [3, 0, 1.6], [6, 4, 6]]), 72, 0.55);
+      // the storeys
+      [0, 3, 6, 8, 11, 14].forEach((s, k) => q.hit('clock', 'relay', s, (k % 3 ? 0.32 : 0.5) * (0.9 + q.rng() * 0.15), { take: k % 3 }));
+      figure(q, 'cello', 'reel', feet(b.i % 2 ? [[0, 0, 7.4], [8, 4, 7.4, 0.9]] : [[0, 0, 15.4]]), home, 0.8);
+      figure(q, 'low', 'sub', feet(brk ? [[0, 0, 13]] : b.i % 2 ? [[0, 0, 9.4], [11, 0, 3.4, 0.8]] : [[0, 0, 9.4], [10, 0, 5, 0.85]]), 29, 0.9);
+      const sky = under({ v: close([c.fifth % 12, c.third % 12, c.root % 12], 72) }, [...mids, ...box.map((e) => e[1]), ...(sings ? this.song[b.i].map((e) => e[1]) : [])]); if (sky.length) q.note('high', 'reel', 0, sky[k % sky.length], 15.4, 0.75);
+      if (!brk) { back(q, 'clap', 0.6); for (let s = 0; s < 16; s += 4) q.hit('stack', 'tom', s, s ? 0.3 : 0.5, { take: 1 }); }
+    },
+  },
+  // E flat major. One whole interview day: the first coffee, a clean electric piano, somebody clicking their fingers in the lift. Over the
+  // day (intensity) the walk slows to a stroll, the snare lands half as often, the light goes warm, and the piano stops trying to impress.
+  day: {
+    bpm: 93, swing: 0.61, trim: 0.78, crackle: 0.09, layered: true, air: [15000, 5200],
+    fades: {
+      snap: [0.2, 0.45, 1, 0], skip: [0.3, 0.48, 1, 0], snare: [0.42, 0.58, 1, 0], lead: [0.45, 0.72, 1, 0], comp: [0.5, 0.75, 1, 0], walk: [0.5, 0.65, 1, 0], hat: [0.4, 0.75, 1, 0.3],
+      hold: [0.25, 0.55, 0, 1], stroll: [0.42, 0.57, 0, 1], half: [0.5, 0.65, 0, 1], dusk: [0.7, 0.88, 0, 1] },
+    form: [['A', 'Eb:maj9 C:m9 Ab:maj9L Bb:sus G:m7p C:m9 F:m9 Bb:13'], ['A2', 'Eb:maj9 C:m9 Ab:maj9L Bb:sus G:m7p C:m9 F:m9 Bb:13'], ['B', 'Ab:maj9L Ab:maj9L G:m7p C:m9 F:m9 Db:13 Eb:maj9 Bb:sus'],
+      ['A3', 'Eb:maj9 C:m9 Ab:maj9L Bb:sus G:m7p C:m9 F:m9 Bb:13'], ['C', 'Ab:maj9L Db:13 Eb:maj9 C:m9 F:m9 G:m7p C:m9 Bb:sus'], ['B2', 'Ab:maj9L Ab:maj9L G:m7p C:m9 F:m9 Db:13 Eb:maj9 Bb:sus']],
+    kit: ['kickH', 'snareH', 'ghost', 'rim', 'hatC', 'hatO', 'snap', 'bass', 'keys', 'felt', 'velvet', 'crackle'],
+    lanes: { kick: [0.51, 0, 0], skip: [0.51, 0, 0], snare: [0.56, 0.03, 0.05, 0, 6500], hat: [0.85, 0.2, 0.02, 0, 8500], snap: [0.42, -0.28, 0.2], walk: [0.54, 0, 0, 1], comp: [0.19, -0.14, 0.12, 1, 3800], lead: [0.26, 0.14, 0.22, 1, 4200],
+      stroll: [0.85, 0, 0, 1], half: [1, 0.03, 0.14, 0, 3200], hold: [0.17, -0.08, 0.2, 1, 1700], dusk: [0.3, 0.2, 0.4, 1, 2200] },
+    head: [[[2, 70, 1], [3, 74, 2], [6, 72, 1.6], [8, 67, 5]], [[6, 67, 0.9], [7, 70, 0.9], [8, 74, 1.6], [10, 72, 4]], [[2, 70, 1], [3, 75, 2], [6, 74, 1.6], [8, 72, 5]], [[8, 70, 1.6], [10, 68, 1.6], [12, 65, 3]],
+      [[2, 70, 1], [3, 74, 2], [6, 77, 1.6], [8, 74, 5]], [[6, 75, 0.9], [7, 74, 0.9], [8, 70, 1.6], [10, 67, 4]], [[2, 68, 1], [3, 72, 2], [6, 75, 1.6], [8, 79, 5]], [[4, 77, 1.6], [6, 74, 1.6], [8, 72, 1.6], [10, 70, 5]]],
+    song: [[[0, 75, 5], [6, 79, 1.6], [8, 77, 6]], [[6, 74, 1.6], [8, 72, 6]], [[0, 74, 5], [6, 77, 1.6], [8, 70, 6]], [[6, 72, 1.6], [8, 75, 6]], [[0, 72, 5], [6, 75, 1.6], [8, 80, 6]], [[6, 77, 1.6], [8, 75, 3], [12, 73, 3]], [[0, 74, 5], [6, 70, 1.6], [8, 67, 6]], [[6, 68, 1.6], [8, 70, 6]]],
+    steps: [[[0, 0, 3.3], [4, 2, 3.1, 0.85], [8, 4, 3.3, 0.93], [12, 5, 3.1, 0.82]], [[0, 0, 3.3], [4, 1, 3.1, 0.85], [8, 4, 3.3, 0.93], [12, 2, 2.4, 0.8], [15, 1, 0.8, 0.5]], [[0, 0, 3.3], [4, 4, 2.6, 0.85], [7, 4, 0.8, 0.5], [8, 2, 3.3, 0.93], [12, 1, 3.1, 0.82]]],
+    play(q) {
+      const { b, sec, last, c } = q, brk = sec === 'C', small = b.id === 'A' || b.id === 'A3' && !q.odd || brk; // small: the parts to talk over
+      q.hit('kick', 'kickH', 0, 0.92); if (!brk) [[[10, 0.72]], [[7, 0.5], [10, 0.7]], [[10, 0.72]], [[6, 0.5], [11, 0.68]]][b.i % 4].forEach(([s, v]) => q.hit('skip', 'kickH', s, v));
+      if (brk) back(q, 'rim', 0.5); else { back(q, 'snareH', 0.78); if (b.id !== 'A') ghosts(q, 0.6, 0.17); if (last) turn(q, 'snareH', 0.45); }
+      hats(q, { hi: 0.5, lo: 0.34, open: brk ? 0 : 0.25, off: 0.12 }); [4, 12].forEach((s) => q.hit('snap', 'snap', s, brk ? 0.8 : 0.62, { late: 0.004 })); if (b.i % 4 === 3) q.hit('snap', 'snap', 14, 0.4);
+      figure(q, 'walk', 'bass', this.steps[(b.i + q.cyc + (sec === 'B' ? 1 : 0)) % 3].map(([s, d, ...x]) => [s, d === 5 && c.deg[6] !== 11 ? 6 : d === 1 && c.deg[2] === 3 ? 3 : d === 1 && c.deg[1] === 1 ? 2 : d, ...x]), 32, 0.9); // no foot on a sixth against a flat seventh, or a second against a minor third
+      const cells = b.id === 'A2' || (b.id === 'A3' && q.odd) ? this.head[b.i] : b.id === (q.odd ? 'B2' : 'B') ? this.song[b.i] : null;
+      const fill = !cells && (b.i % 4 === 3 || (sec === 'B' && b.i % 2)) ? easy(c, q.pick([[[8, 4, 1.6], [10, 1, 4]], [[6, 0, 0.9], [7, 1, 0.9], [8, 4, 5]], [[10, 6, 1.6], [12, 4, 3]]])) : [], late = b.i % 2 ? [] : easy(c, q.pick([[[4, 4, 3], [8, 1, 7]], [[6, 0, 1.6], [8, 4, 7]], [[2, 4, 5], [8, 0, 7]]]));
+      comp(q, 'keys', small ? [[[2, 5, 0.62]], [[0, 3, 0.62], [7, 5, 0.5]], [[3, 7, 0.6]]] : [[[0, 5, 0.75], [7, 1.2, 0.5], [10, 4, 0.6]], [[2, 1.2, 0.55], [3, 6, 0.7], [11, 3, 0.5]], [[0, 3, 0.72], [6, 7, 0.62]]], 1, 'comp', under(c, cells ? cells.map((e) => e[1]) : inScale(c, fill, 63)));
+      if (cells) tune(q, 'lead', 'keys', sec === 'A' ? this.head : this.song, 0.72); else figure(q, 'lead', 'keys', fill, 63, 0.55);
+      // the evening
+      figure(q, 'stroll', 'bass', b.i % 2 ? [[0, 0, 7.4], [8, 4, 7, 0.8]] : [[0, 0, 10], [12, 4, 3.4, 0.7]], 32, 0.9);
+      q.hit('half', 'snareH', 8, 0.66, { late: 0.012 }); if (b.i % 2) q.hit('half', 'rim', 14, 0.22);
+      q.chord('velvet', 0, 15.2, 0.6, under(c, inScale(c, late, 62)), 'hold');
+      figure(q, 'dusk', 'felt', late, 62, 0.65);
+    },
+  },
   // Tapes for the hall -------------------------------------------------------------------------------
   // 1: B flat. Vibes and an upright, collar up, walking home past the club.
   'tape-1': {
@@ -1919,7 +2058,7 @@ function createDesk(ctx, crate) {
 // ---------------------------------------------------------------------------------------------------
 // One playing tune
 // ---------------------------------------------------------------------------------------------------
-const RELEASE = { bass: 0.035, sub: 0.03, tri8: 0.015, horn: 0.03, brass: 0.03, clav: 0.015, pizz: 0.04, lead8: 0.018, organ: 0.03, velvet: 0.09, pulse: 0.03, flute: 0.045, glock: 0.25, vibes: 0.16, felt: 0.16, slab: 0.012, poly: 0.045, ringer: 0.05 }; // seconds, the rest 0.07
+const RELEASE = { bass: 0.035, sub: 0.03, tri8: 0.015, horn: 0.03, brass: 0.03, clav: 0.015, pizz: 0.04, lead8: 0.018, organ: 0.03, velvet: 0.09, pulse: 0.03, flute: 0.045, glock: 0.25, vibes: 0.16, felt: 0.16, slab: 0.012, poly: 0.045, ringer: 0.05, reel: 0.05, box: 0.22 }; // seconds, the rest 0.07
 function createTrack(desk, crate, name, t0, { fadeIn = 0, intensity = 0.3, firstBar = 0 } = {}) {
   const { ctx, G } = desk, F = FORM[name], barLen = 240 / F.bpm;
   const live = new Set(), layers = {}, faders = [], lanes = {}, begin = Math.max(0, t0);
@@ -2163,7 +2302,8 @@ export function createAudio({ prerender = true } = {}) {
       tape = next; const on = wanted ? wanted.name : track && !track.stopped && track.name;
       if (on === was) api.music('hall', { fade: 0.8 });
     }),
-    /** 0 calm .. 1 last seconds. Only tunes marked layered listen: fight, boss, floor, basement, and crash, which empties out instead of filling up.
+    /** 0 calm .. 1 last seconds. Only tunes marked layered listen: fight, boss, floor, basement, crash98 (each step adds a storey),
+     *  crash, which empties out instead of filling up, and day, which goes from a fresh morning (0) to a tired evening (1).
      *  The value is kept between tunes, so a room that uses it should set it on the way in. */
     intensity: guard((x) => { level = clamp(Number(x) || 0, 0, 1); if (track) track.setIntensity(level, ctx.currentTime); }),
 
