@@ -3,6 +3,7 @@ import { createRenderer, free, project, W, H, clamp, lerp } from './kit.js';
 import { FINE, text, tape, key, dark, rect, bubble, wrap, width, ticket, bar, C } from './hud.js';
 import { createHall, NPCS, CORNER } from './hall.js';
 import { createTitle } from './title.js';
+import { RECRUITER, LABEL, putLabel, wholeGame } from './recruiter.js';
 import { SCREENS, whyShut } from './screens.js';
 import { createAudio } from './audio.js';
 import { createSave, reward } from './save.js';
@@ -35,7 +36,7 @@ const GOLD = ['#fffbe0', '#ffe06a', '#ff9a3a'], RAIN = .35;
  */
 const FAT = 640;
 function fit() {
-  const d = devicePixelRatio || 1, room = Math.min(innerWidth / W, innerHeight / H) * d;
+  const d = devicePixelRatio || 1, room = Math.min(innerWidth / W, (innerHeight - LABEL) / H) * d;
   const wide = Math.max(1, Math.floor(room * W)), dot = Math.max(1, Math.round(wide / FAT));
   const w = Math.max(320, Math.floor(wide / dot / 16) * 16), h = w * 9 / 16; // 16 at a time keeps both sides whole
   R.size(w, h);
@@ -187,6 +188,7 @@ function closeScreen() {
 const SHOPS = ['vending', 'notebook']; // you may come back from these dressed differently
 function backToHall() {
   const music = screen?.spec.music, from = screen?.name, back = trial; trial = null;
+  if (RECRUITER) { promotion = false; return from === 'bestbits' ? wholeGame() : openScreen('bestbits'); }
   if (back && from !== 'versions' && !promotion) { if (music) audio.music('hall', { fade: 1.5 }); return openScreen('versions', back); }
   closeScreen(); menu = null; mode = 'hall';
   if (music) audio.music('hall', { fade: 1.5 });
@@ -537,7 +539,7 @@ function loop(ms) {
   const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; if (pit.run) tick(dt);
 }
 
-setVolume(); playTape(); buildHall(); buildTitle(); $('wait').remove(); requestAnimationFrame(loop);
+setVolume(); playTape(); buildHall(); if (RECRUITER) { putLabel(() => openScreen('bestbits')); makeScreen('bestbits', {}); fadeTo = 0; } else buildTitle(); $('wait').remove(); requestAnimationFrame(loop);
 save.sync().then(changed => {
   if (!changed) return;
   setVolume(); playTape(); shownXp = save.data.xp;

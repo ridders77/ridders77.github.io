@@ -1,5 +1,6 @@
 // One small save. This browser keeps a copy; the artifact's private database keeps the one that follows you between devices.
 // Whatever is found there is repaired before use: a damaged save must never stop the game or lose the wins that can still be read.
+import { RECRUITER, VISITOR } from './recruiter.js';
 const KEY = 'the-pit-save', JOBS = 7, GRADES = 'SABCD';
 export const SKILLS = ['market', 'mental', 'prob', 'options', 'stats', 'bets'];
 
@@ -58,8 +59,8 @@ function merge(newer, older) {
   };
 }
 
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }; // no storage here: play on
-const write = data => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* fine */ } };
+const read = () => { if (RECRUITER) return structuredClone(VISITOR); try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }; // no storage here: play on
+const write = data => { if (RECRUITER) return; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* fine */ } };
 
 export function createSave() {
   let data = repair(read()), doc = null, timer = 0;

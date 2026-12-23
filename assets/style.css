@@ -63,6 +63,7 @@ h3 { font-size: 27px; line-height: 1.1; font-weight: 700; font-stretch: 105%; }
   background: var(--ink); color: #fff; font-weight: 650; text-decoration: none;
 }
 .button.light { background: #fff; color: var(--ink); }
+.button.line { background: none; box-shadow: inset 0 0 0 2px #fff; color: #fff; }
 .button:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .foot {

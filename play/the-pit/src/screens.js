@@ -21,6 +21,7 @@ import { createBasement } from './basement.js';
 import { createFloor } from './floor.js';
 import { createDesk } from './desk.js';
 import { createCorner } from './corner.js';
+import { RECRUITER, createBestBits } from './recruiter.js';
 import { createCrash } from './crash.js';
 import { createDetective } from './detective.js';
 import { LADDER } from './cast.js';
@@ -46,6 +47,7 @@ export const SCREENS = {
   detective: { make: createDetective, music: 'detective', many: true, rain: .14, leave: 'WALK OUT', keys: ['THE KEYS ARE ALONG THE BOTTOM'] },
   corner: { make: createCorner, music: 'corner', many: true, leave: 'LEAVE THE CORNER', keys: ['W S: BID     UP DOWN: ASK     LEFT RIGHT: BOTH', 'NO CLOCK. TAKE YOUR TIME'] },
   desk: { make: createDesk, leave: 'LEAVE YOUR DESK', keys: ['LEFT RIGHT: TURN     UP DOWN: LOOK     ENTER: OPEN'] },
+  ...(RECRUITER && { bestbits: { make: createBestBits, music: 'title', rain: .35, leave: 'PLAY THE WHOLE GAME', keys: ['UP DOWN: CHOOSE     ENTER: PLAY'] } }),
 };
 
 /** Why a place in the hall (see PLACES in hall.js) is shut for this save, or null if you can walk in. */
