@@ -1,4 +1,4 @@
-// The eight robots: how each one is built, how they move, and what their faces do.
+// The ten robots, eight at a time: how each one is built, how they move, and what their faces do.
 import { THREE, V, paint, metal, glow, matte, mesh, rbox, box, cyl, ball, ring, cone, bar, spring, group, at, bake, screen, lit, lerp, clamp, soft } from './kit.js';
 
 const DARK = paint('#23262e', .5, .3), STEEL = metal('#aab4bf', .35), GOLD = metal('#ffc53d', .28), RUB = matte('#2b2d34');
@@ -12,19 +12,24 @@ export const CAST = {
   copycat: { name: 'Copycat', job: 'Copies the leader', col: '#ff5c9e', idea: 'Finds whoever is winning and does the same thing, bigger and later.', py: `def decide(market, me):\n    leader = market.leader\n    if leader is me: return Hold()\n    return Target(2 * leader.position)` },
   flip: { name: 'Flip', job: 'Pure luck', col: '#3a8bf0', idea: 'Flips a coin. It is here to check whether the clever ones are clever.', py: `def decide(market, me):\n    if market.tick % 60 == 0:\n        return Target(random.choice([+240, -240]))` },
   marty: { name: 'Marty', job: 'Doubles after losing', col: '#9a4be0', idea: 'Doubles the bet after every loss, because a win must be coming. Looks like a genius until the day it does not.', py: `def decide(market, me):\n    if lost_last_bet:\n        bet, side = bet * 2, -side\n    else:\n        bet = 120\n    return Target(side * bet)` },
+  zip: { name: 'Zip', job: 'Speed', col: '#9be22d', idea: 'Sees a sharp move and is in on it before anyone else, then out again three seconds later. All it needs is a screen that tells the truth.', py: `def decide(market, me):\n    run = market.mids[-1] - market.mids[-3]\n    if abs(run) > 0.5:\n        return Target(400 * np.sign(run))\n    if three_seconds_later: return Target(0)` },
+  wick: { name: 'Wick', job: 'Listens to orders', col: '#ff6aa9', idea: 'Never looks at the price. It counts who is buying and who is selling, and takes the other side of a rush, because rushes run out. The dark does not bother it.', py: `def decide(market, me):\n    rush = sum(market.crowd_buys[-40:])\n    if abs(rush) > 300:\n        return Target(-240 * np.sign(rush))` },
 };
-export const IDS = Object.keys(CAST);
+export const ALL = Object.keys(CAST);
+/** The eight playing now, in seat order. The array stays the same and what is in it changes: see cast() in main.js. */
+export const IDS = ALL.slice(0, 8);
 /** The bot you build. It borrows the colour of whoever it replaces, so every chart and tag still matches. */
 export const ROOKIE = { job: 'Your bot', idea: 'Built by you in the workshop.' };
 
 // ---------- faces: drawn on a little screen ----------
 const FACES = {
-  calm: ['dot', 'smile'], happy: ['arc', 'grin'], smug: ['half', 'smirk'], worry: ['tilt', 'wave'], panic: ['big', 'shout'], shock: ['ring', 'o'], sad: ['droop', 'frown'], dead: ['cross', 'flat'], rich: ['money', 'grin'], angry: ['fierce', 'frown'], focus: ['line', 'flat'], blink: ['line', 'smile'], talk: ['dot', 'o'], dizzy: ['spiral', 'wave'], wink: ['wink', 'smirk'],
+  calm: ['dot', 'smile'], happy: ['arc', 'grin'], smug: ['half', 'smirk'], worry: ['tilt', 'wave'], panic: ['big', 'shout'], shock: ['ring', 'o'], sad: ['droop', 'frown'], dead: ['cross', 'flat'], rich: ['money', 'grin'], angry: ['fierce', 'frown'], focus: ['line', 'flat'], blink: ['line', 'smile'], talk: ['dot', 'o'], dizzy: ['spiral', 'wave'], wink: ['wink', 'smirk'], off: ['off', ''],
 };
 function drawFace(x, w, h, name, col, shape) {
   x.clearRect(0, 0, w, h); x.fillStyle = '#0b1016'; x.beginPath(); shape === 'round' ? x.arc(w / 2, h / 2, h / 2 - 1, 0, 7) : x.roundRect(1, 1, w - 2, h - 2, 26); x.fill();
   x.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 4; i < h; i += 6) x.fillRect(12, i, w - 24, 2);
   const [eye, mouth] = FACES[name] || FACES.calm, y = h * .42, k = shape === 'round' ? .8 : 1; x.fillStyle = x.strokeStyle = col; x.lineWidth = 8; x.lineCap = x.lineJoin = 'round';
+  if (eye === 'off') { x.strokeStyle = '#6b7480'; x.lineWidth = 7; x.beginPath(); x.roundRect(w / 2 - 36, h / 2 - 20, 64, 40, 8); x.stroke(); x.fillStyle = '#6b7480'; x.fillRect(w / 2 + 32, h / 2 - 9, 9, 18); x.fillStyle = '#ff5a45'; x.fillRect(w / 2 - 28, h / 2 - 12, 10, 24); return; }
   for (const s of [-1, 1]) { const cx = w / 2 + s * 33 * k; x.save(); x.translate(cx, y); x.beginPath();
     const e = eye === 'wink' ? (s > 0 ? 'line' : 'half') : eye;
     if (e === 'dot') { x.roundRect(-9, -15, 18, 30, 9); x.fill(); }
@@ -92,6 +97,14 @@ const BUILD = {
   marty: { a: '#9345dc', b: '#ffc53d', dark: '#4c1d80', face: eyesOn(.54, .36, .305, .02), eye: '#ffe27a', w: 1.05,
     body: () => [rbox(.8, .66, .54, .14, '#9345dc', 0, .32, 0), rbox(.62, .3, .06, .05, GOLD, 0, .36, .26), rbox(.54, .22, .06, .03, '#fffaf0', 0, .36, .275), ...[-.18, 0, .18].map((x, i) => i === 1 ? rbox(.1, .13, .03, .02, '#ef3b3b', x, .36, .305) : ball(.055, i ? '#ef3b3b' : '#35b56a', x, .35, .3, [1, 1, .4])), rbox(.5, .08, .2, .03, GOLD, 0, .06, .26), cyl(.08, .08, .1, STEEL, .44, .36, 0, [0, 0, Math.PI / 2])],
     head: () => [rbox(.74, .54, .56, .14, '#9345dc', 0, 0, 0), rbox(.62, .44, .06, .1, DARK, 0, .02, .275), rbox(.8, .09, .62, .04, GOLD, 0, .28, 0), ...[-.27, -.09, .09, .27].map((x, i) => ball(.05, glow(i % 2 ? '#ff6ad0' : '#ffe27a', 1.1), x, .36, .22, 1, 10, 8)), cyl(.24, .24, .3, '#4c1d80', 0, .48, -.06, [0, 0, -.1]), cyl(.38, .38, .04, '#4c1d80', 0, .33, -.06, [0, 0, -.1]), cyl(.245, .245, .07, '#ff5a3c', .005, .38, -.06, [0, 0, -.1])] },
+  // a battery with a plug for a head
+  zip: { a: '#9be22d', b: '#f4ffe0', dark: '#3f6410', face: eyesOn(.6, .36, .40, -.03), eye: '#e8ff9a', w: .96, pose: 'ready',
+    body: () => [cyl(.33, .33, .5, '#23262e', 0, .34, 0, [0, 0, 0], [1.08, 1, .84], 26), cyl(.35, .35, .12, '#9be22d', 0, .07, 0, [0, 0, 0], [1.08, 1, .84], 26), cyl(.35, .35, .1, GOLD, 0, .6, 0, [0, 0, 0], [1.02, 1, .8], 26), ...[0, 1, 2].map(i => rbox(.36, .085, .05, .03, glow('#b9ff3d', 1.5), 0, .2 + i * .125, .27)), at(spring(.1, .5, 6, .028, '#9be22d', 70), 0, .06, -.36)],
+    head: () => [rbox(.8, .52, .62, .2, '#9be22d', 0, -.02, 0), rbox(.68, .42, .16, .1, DARK, 0, -.03, .31), rbox(.56, .2, .44, .08, '#f4ffe0', 0, .3, 0), ...[1, -1].map(s => rbox(.09, .4, .2, .03, metal('#e3c25a', .25), s * .16, .56, 0)), ...[1, -1].map(s => cyl(.045, .045, .1, DARK, s * .16, .66, 0, [Math.PI / 2, 0, 0], 1, 10))] },
+  // a paper lantern with two ear trumpets
+  wick: { a: '#ff6aa9', b: '#fff0d6', dark: '#7a2350', face: eyesOn(.5, .38, .47), eye: '#ffe9a8', slow: true, pose: 'fold',
+    body: () => [mesh(new THREE.CapsuleGeometry(.29, .28, 6, 18), '#7a2350', 0, .32, 0, [0, 0, 0], [1.1, 1, .88]), rbox(.12, .58, .05, .02, '#fff0d6', .0, .34, .26), ...[.2, .34, .48].map(y => ball(.032, GOLD, 0, y, .3, 1, 8, 6)), ring(.3, .05, '#ff6aa9', 0, .07, 0, [Math.PI / 2, 0, 0]), at(group(bar([0, 0, 0], [0, -.14, 0], .02, .02, GOLD, 6), cone(.06, .18, '#ff6aa9', 0, -.22, 0)), .3, .16, .2)],
+    head: () => [mesh(new THREE.SphereGeometry(.46, 28, 18), glow('#ff6aa9', .4), 0, 0, 0, [0, 0, 0], [1.02, .84, .96]), ...[-.24, -.12, 0, .12, .24].map(y => ring(.46 * Math.sqrt(1 - (y / .4) ** 2) + .004, .014, '#c93c7c', 0, y, 0, [Math.PI / 2, 0, 0], 30)), rbox(.6, .46, .12, .1, DARK, 0, 0, .4), cyl(.24, .28, .1, '#7a2350', 0, .38, 0), cyl(.26, .22, .09, '#7a2350', 0, -.37, 0), ring(.11, .025, GOLD, 0, .5, 0), ...[1, -1].map(s => group(bar([s * .42, .02, 0], [s * .58, .1, 0], .05, .05, GOLD, 8), mesh(new THREE.CylinderGeometry(.21, .05, .3, 18, 1, true), metal('#ffcf5a', .3), s * .68, .17, .03, [.15, 0, s * -1.05]), ring(.21, .025, GOLD, s * .81, .245, .05, [Math.PI / 2 + .15, s * -.52, 0], 20)))] },
 };
 
 // a learner: boxy, keen, and wearing an L plate
@@ -123,6 +136,8 @@ export function robot(id, seat = id) {
   let signs = null; if (id === 'penny') { signs = [1, -1].map((s, i) => { const p = screen(128, 80, (x, W, H, price = '') => { x.fillStyle = '#fff4dc'; x.fillRect(0, 0, W, H); x.fillStyle = i ? '#12855f' : '#d5382c'; x.fillRect(0, 0, W, 28); x.fillStyle = '#fff'; x.font = '900 27px "Barlow Condensed"'; x.textAlign = 'center'; x.fillText(i ? 'I BUY' : 'I SELL', W / 2, 23); x.fillStyle = '#1c2a33'; x.font = '900 48px "Barlow Condensed"'; x.fillText(price, W / 2, 71); }).redraw(); const k = group(rbox(.62, .42, .05, .03, '#1d6f66', 0, .42, 0), bar([0, 0, 0], [0, .24, 0], .025, .025, '#fff0d2')); bake(k); const f = new THREE.Mesh(new THREE.PlaneGeometry(.57, .37), lit(p.t, 1)); f.position.set(0, .42, .03); k.add(f); g.add(k); k.pic = p; return k; }); }
   let lever = null; if (id === 'marty') { lever = group(bar([0, 0, 0], [0, .42, 0], .03, .03, STEEL), ball(.08, '#ef3b3b', 0, .45, 0)); lever.position.set(.52, .36, 0); bake(lever); body.add(lever); }
 
+  let lamp = null; if (id === 'wick') { lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: '#ff9a7a', transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); lamp.scale.setScalar(3.4); head.add(lamp); }
+
   const base = B.pose || 'idle', me = { id, root, head, body, spin, col: c.col, height: 2.3, base };
   let cur = full(base), goal = full(base), speed = 9, queue = [], from = cur, seg = 0, look = 'calm', hold = 0, rest = 'calm', shown = '', blink = 2, turn = 0, spinV = 0, loop = null, loopT = 0, hop = 0, hopV = 0, sq = 0, sqV = 0, k0 = Math.random() * 9, talkT = 0, leverT = 0;
   const show = n => { if (n !== shown) { shown = n; sc.redraw(n); } }; show('calm');
@@ -147,6 +162,8 @@ export function robot(id, seat = id) {
     for (const A of legs) { const f = A.s > 0 ? P.fL : P.fR, H = a1.set(hx + A.s * .19 * w, hy - .02, 0), T = a2.set(f[0] * w, f[1] + .16, f[2] - .02), K = a3.copy(H).lerp(T, .5); K.z += .1 + Math.max(0, .74 - P.hip) * .8; K.x += A.s * .03; span(A.th, H, K, .3); span(A.sh, K, T, .3); A.foot.position.set(f[0] * w, f[1], f[2]); }
     if (signs) signs.forEach((q, i) => { q.position.copy(arms[i].hand.position); q.rotation.set(-.1, i ? .12 : -.12, i ? .06 : -.06); }); if (lever) { leverT = Math.max(0, leverT - dt); lever.rotation.x = Math.sin(clamp(leverT / .7) * Math.PI) * 1.5; }
   };
+  /** Wick's lantern: brighter when everything else is dark. */
+  me.glow = k => { if (lamp) lamp.material.opacity = .14 + k * .62; };
   me.headAt = (v = V()) => head.getWorldPosition(v); me.handAt = (v = V()) => arms[1].hand.getWorldPosition(v);
   me.update(0, 0); return me;
 }

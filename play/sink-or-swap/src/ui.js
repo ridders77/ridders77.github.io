@@ -1,12 +1,15 @@
 // The flat parts of the screen: standings, news, commentary, speech bubbles, the bot card and the sheets between matches.
-import { CAST, IDS } from './cast.js';
+import { CAST, IDS, ALL } from './cast.js';
 import { START, TICKS } from './engine.js'; import { icon, EVENTS } from './icons.js';
 const $ = id => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }, money = n => '$' + Math.round(n).toLocaleString('en-GB');
 export function createUI() {
   const U = { onPick: () => {}, backed: null, captions: true }, tags = {}, rows = {}, says = [], pops = []; let bannerT = 0, card = null, codeOpen = false;
-  for (const id of IDS) { const t = el('div', 'tag', CAST[id].name); t.style.setProperty('--c', CAST[id].col); $('tags').append(t); tags[id] = t; const li = el('li'), s = el('span'); li.style.setProperty('--c', CAST[id].col); const im = el('img'); im.alt = ''; const bar = el('u'); li.append(im, el('b', '', CAST[id].name), s, bar); li.onclick = () => U.onPick(id); $('table').append(li); rows[id] = { li, s, im, bar }; }
+  for (const id of ALL) { const t = el('div', 'tag', CAST[id].name); t.style.setProperty('--c', CAST[id].col); $('tags').append(t); tags[id] = t; const li = el('li'), s = el('span'); li.style.setProperty('--c', CAST[id].col); const im = el('img'); im.alt = ''; const bar = el('u'); li.append(im, el('b', '', CAST[id].name), s, bar); li.onclick = () => U.onPick(id); $('table').append(li); rows[id] = { li, s, im, bar }; }
   U.rename = (id, name) => { tags[id].textContent = name; rows[id].li.querySelector('b').textContent = name; };
-  let pics = {}; U.pics = p => { pics = p; for (const id of IDS) rows[id].im.src = p[id]; };
+  let pics = {}; U.pics = p => { pics = p; for (const id of ALL) if (p[id]) rows[id].im.src = p[id]; };
+  /** Only the eight playing now have a row and a name tag. */
+  U.seat = () => { for (const id of ALL) { rows[id].li.hidden = !IDS.includes(id); tags[id].style.display = 'none'; } };
+  U.off = (id, on) => { tags[id].classList.toggle('off', on); };
   const put = (e, x, y) => { e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; };
   U.standings = (m, lead) => { m.rank().forEach((b, i) => { const { li, s, bar } = rows[b.id], room = b.equity - m.line; li.style.order = i; bar.style.width = b.out ? 0 : Math.min(100, Math.max(0, room / 13)) + '%'; li.className = (b.out ? 'out' : b.id === lead ? 'lead' : room < 260 && !m.over ? 'risk' : '') + (b.id === U.backed ? ' me' : ''); const k = Math.abs(b.pos) < 5 ? '' : b.pos > 0 ? 'long' : 'short', key = b.out ? 'out' : money(b.equity) + k; if (li.dataset.k !== key) { li.dataset.k = key; s.textContent = b.out ? 'in the sea' : money(b.equity); if (!b.out) { const q = el('small', b.pos > 0 ? 'u' : 'd', k === 'long' ? '▲' : k === 'short' ? '▼' : '–'); q.title = k || 'holding nothing'; s.append(q); } } });
     if (card) { const b = m.by[card]; $('cq').textContent = b.out ? 'Bobbing about in a rubber ring.' : b.thought || 'Warming up.'; $('ce').textContent = money(b.equity); $('cp').textContent = Math.abs(b.pos) < 1 ? 'nothing' : `${b.pos > 0 ? 'long' : 'short'} ${Math.abs(b.pos)}`; $('cr').textContent = b.out ? 'out' : money(Math.max(0, b.equity - m.line)); } };

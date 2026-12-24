@@ -133,3 +133,13 @@ canvas.story{display:block;width:100%;height:clamp(170px,30vh,250px)}.moments{li
 .said{margin:10px 0 0;font-weight:700;white-space:pre-wrap;user-select:text}.said:empty{display:none}.load{margin-top:16px;border-top:1px solid #e6d8b8}.lab .small{font-size:14px}
 .pick{display:grid;place-items:center;min-height:48px;background:var(--ink);color:var(--paper);border-radius:7px;cursor:pointer;font:italic 800 19px/1.1 "Barlow Condensed";position:relative;padding:4px 14px}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.pick:focus-within{outline:3px solid var(--sun);outline-offset:2px}
 @media(max-width:700px){#lobby nav{gap:4px}#lobby nav button{padding:4px 9px;font-size:16px}.va button{flex:1}.va .to{flex:1 0 100%}}
+#banner.zap{--k:#b9ff3d}#banner.ghost{--k:#a56bff;--f:#fff}#banner.pool{--k:#12305a;--f:#7ff0ff}#feed .zap{--k:#b9ff3d}#feed .ghost{--k:#a56bff}#feed .pool{--k:#22e0ff}
+#table li[hidden]{display:none}.tag.off{filter:grayscale(1) brightness(.75)}.tag.off::after{content:' no power';font-weight:600;opacity:.9}
+
+/* Website copy: on phones the browser's own bars take up to a quarter of the screen, so keep the Watch button in view. */
+@media(max-width:700px),(max-width:1000px) and (max-height:480px){.lb-tabs{flex-wrap:nowrap;gap:4px}#lobby .lb-tabs button{flex:1 1 auto;flex-direction:column;justify-content:center;align-items:center;gap:0;min-height:44px;padding:2px 4px 4px;font-size:15px;line-height:1.1;white-space:nowrap}.lb-tabs small{font-size:11px;padding:0}}
+@media(max-width:700px) and (max-height:740px) and (max-aspect-ratio:23/20){#lobby header p{display:none}#lobby{gap:6px;background:linear-gradient(rgba(16,36,44,.45),transparent 16%,rgba(16,36,44,.6) 34%,rgba(16,36,44,.9) 62%)}.lb-info dl{display:none}.lb-row{margin-top:7px}}
+@media(max-width:700px) and (max-height:620px) and (max-aspect-ratio:23/20){#lobby h1{font-size:32px}.lb-info h2{font-size:36px}.lb-info p{font-size:14px;line-height:1.25}.lb-track button{height:62px}.lb-go .go{min-height:48px;font-size:21px}#lobby{padding-top:calc(8px + var(--t));padding-bottom:calc(8px + var(--b))}}
+@media(max-width:1000px) and (max-height:480px) and (min-aspect-ratio:23/20){#lobby h1{font-size:30px}.lb-info .job{display:none}.lb-info h2{font-size:30px}.lb-info p{max-width:none}.lb-pick{width:260px}.lb-track button{height:52px}}
+@media(max-width:350px){#lobby h1{font-size:25px;line-height:44px}#lobby .lb-tabs button{font-size:13px;padding:2px 2px 4px}.lb-tabs small{font-size:10px}}
+@media(max-width:720px) and (min-aspect-ratio:23/20){#lobby{gap:3px 14px;padding-top:6px;padding-bottom:6px}.lb-info p{font-size:13px;line-height:1.2}}

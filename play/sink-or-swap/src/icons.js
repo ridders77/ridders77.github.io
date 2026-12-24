@@ -14,6 +14,11 @@ const P = {
   offer: '<path d="M2 6h20v12H2z"/><path d="M5 10h8M5 14h5M15.500 14l1.500 1.500 3-4" stroke="var(--i,#10242c)" stroke-width="1.900" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   index: '<path d="M2 13c3 1 5 0 7-2-3-1-3.500-7 1-7.500 2.500-.3 4 1 4.300 3l3.200 1-3 1.500c-.2 1.500 0 2 2 2.500 3 .8 4.500 2 4.500 4 0 3-3 5-8.500 5C6 20.500 2.500 18 2 13z"/><circle cx="11.500" cy="6.800" r="1.100" fill="var(--i,#10242c)"/>',
   erupt: '<path d="M1 22L8 11h8l7 11z"/><path d="M12 8V2M8 8L5.500 4M16 8l2.500-4" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" fill="none"/><path d="M10 11l1 4 1.500-1.500L14 17v-6" fill="var(--i,#10242c)"/>',
+  flicker: '<path d="M8 3v5M16 3v5" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/><path d="M5 8h14v4c0 3.500-2.500 5.500-5 6v4h-4v-4c-2.500-.5-5-2.500-5-6z"/><path d="M13 9l-3.500 4H12l-1 3 3.500-4H12z" fill="var(--i,#10242c)"/>',
+  ghost: '<path d="M4 22V10c0-10 16-10 16 0v12l-2.700-2.500L14.700 22 12 19.500 9.300 22l-2.600-2.500z"/><circle cx="9" cy="10" r="1.700" fill="var(--i,#10242c)"/><circle cx="15" cy="10" r="1.700" fill="var(--i,#10242c)"/>',
+  pool: '<path d="M8 14V5h7v4h-3v5z"/><path d="M1 17c3 0 3-2 5.500-2s2.500 2 5.500 2 3-2 5.500-2 2.500 2 5.500 2M1 21.500c3 0 3-2 5.500-2s2.500 2 5.500 2 3-2 5.500-2 2.500 2 5.500 2" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>',
+  unplug: '<path d="M3 21l4-4M14 4l-3 3M20 10l-3 3" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/><path d="M9 6l9 9c-3 4-7 4.500-10 1.500S5 9 9 6z"/><path d="M19 2l3 3M22 2l-3 3" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
+  grid: '<path d="M3 22V9l6-3v16zM11 22V3l6 3v16zM19 22V11l3 1v10z"/><path d="M2 2l20 20" stroke="var(--i,#10242c)" stroke-width="4"/><path d="M2 2l20 20" stroke="currentColor" stroke-width="2"/>',
   trophy: '<path d="M6 3h12v2h4c0 5-2 7-5 7-1 2-2 3-4 3v3h4v3H7v-3h4v-3c-2 0-3-1-4-3-3 0-5-2-5-7h4z"/>',
   sound: '<path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
   mute: '<path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>',
@@ -22,4 +27,4 @@ const P = {
 };
 export const icon = (name, cls = '') => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ic ' + cls); s.setAttribute('fill', 'currentColor'); s.innerHTML = P[name] || P.unknown; return s; };
 /** What each event is called, everywhere it appears. */
-export const EVENTS = { crate: 'News drop', whale: 'Whale', blackout: 'Blackout', crash: 'Crash', rumour: 'Rumour', finger: 'Fat finger', rate: 'Rate decision', freeze: 'Trading halt', squeeze: 'The squeeze', bubble: 'Bubble', surge: 'Margin surge', offer: 'Takeover bid', index: 'Index day', erupt: 'Eruption' };
+export const EVENTS = { crate: 'News drop', whale: 'Whale', blackout: 'Blackout', crash: 'Crash', rumour: 'Rumour', finger: 'Fat finger', rate: 'Rate decision', freeze: 'Trading halt', squeeze: 'The squeeze', bubble: 'Bubble', surge: 'Margin surge', offer: 'Takeover bid', index: 'Index day', erupt: 'Eruption', flicker: 'Brownout', ghost: 'Ghost price', pool: 'Dark pool', unplug: 'Unplugged', grid: 'Total blackout' };

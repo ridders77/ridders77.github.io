@@ -1,5 +1,5 @@
 // The seasons: six matches each, what happens in them, how they look, and how points are scored.
-import { rng } from './engine.js';
+import { rng } from './engine.js'; import { CLASSIC, CAST4 } from './bots.js';
 export const POINTS = [10, 7, 5, 4, 3, 2, 1, 0];
 export const SEASONS = [
   { n: 1, name: 'High Tide', tag: 'Season 1', blurb: 'Summer at the harbour.', base: 5789, matches: [
@@ -26,8 +26,20 @@ export const SEASONS = [
     { name: 'Pressure', look: 'ash', blurb: 'A bubble, a surge and a gull with a theory.', events: [['rumour', .14], ['bubble', .34], ['surge', .62]] },
     { name: 'The Eruption', look: 'inferno', blurb: 'Season finale. The ground is trading too.', events: [['index', .12], ['offer', .32], ['erupt', .6]] },
   ] },
+  { n: 4, name: 'Blackout', tag: 'Season 4', blurb: 'The city is running out of power.', base: 15228, city: true, cast: CAST4, matches: [
+    { name: 'Loose Wire', look: 'arcade', blurb: 'The screens keep stopping. The market does not.', events: [['flicker', .24], ['crate', .6]] },
+    { name: 'Ghost in the Screen', look: 'drizzle', blurb: 'The price on the screen is wrong. Who checks?', events: [['ghost', .22], ['crate', .46], ['ghost', .72]] },
+    { name: 'Low Battery', look: 'haze', blurb: 'Something furry is taking the plugs out.', events: [['unplug', .18], ['blackout', .44], ['unplug', .72]] },
+    { name: 'The Dark Pool', look: 'midnight', blurb: 'The biggest trade of the day is happening where nobody can see it.', events: [['pool', .2], ['flicker', .46], ['pool', .74]] },
+    { name: 'Rolling Cuts', look: 'downpour', blurb: 'On, off, on, wrong, on, off.', events: [['blackout', .16], ['ghost', .4], ['flicker', .66]] },
+    { name: 'Total Darkness', look: 'lastlight', blurb: 'Season finale. Somebody has found the big plug.', events: [['pool', .12], ['unplug', .34], ['grid', .58]] },
+  ] },
 ];
 export const season = n => SEASONS.find(s => s.n === n) || SEASONS[0];
+/** The eight bots of season n, in seat order. */
+export const castOf = n => season(n).cast || CLASSIC;
+/** Who has this bot's seat in season n: the bot itself, or whoever is there while it is away. */
+export const seatIn = (n, id) => castOf(n).includes(id) ? id : castOf(n)[Math.max(CLASSIC.indexOf(id), CAST4.indexOf(id))];
 /** When things happen in match i. The seed shifts each event a little, so no two runs line up. */
 export const scriptFor = (i, seed, n = 1) => { const R = rng(seed ^ 0x77aa); return season(n).matches[i].events.map(([type, k]) => ({ type, at: Math.round((k + (R() - .5) * .05) * 640) })); };
 /** The first run of each season was picked from hundreds of candidates for being fun to watch. Reruns (run 2, 3, ...) are whatever comes. */

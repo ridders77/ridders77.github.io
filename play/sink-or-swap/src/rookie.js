@@ -1,6 +1,5 @@
 // The bot you build with sliders: its settings, its brain, the same rule as Python, and the test bench.
-import { makeBots, NAMES } from './bots.js'; import { createMatch } from './engine.js'; import { SEASONS, scriptFor } from './season.js';
-const IDS = Object.keys(NAMES);
+import { makeBots, CLASSIC as IDS } from './bots.js'; import { createMatch } from './engine.js'; import { SEASONS, scriptFor, castOf, seatIn } from './season.js';
 const clamp = (x, a = -1, b = 1) => Math.min(b, Math.max(a, x)), num = (x, a, b, z) => Number.isFinite(x) ? clamp(x, a, b) : z;
 /** key, label, lowest, highest, step, and what the two ends mean. */
 export const DIALS = [
@@ -44,7 +43,7 @@ export function brain(id, c, R) {
   } };
 }
 /** The usual eight, with yours in somebody's seat. */
-export const lineupWith = (c, seed, rng, mind = null) => { const minds = makeBots(rng(seed ^ 0x2545f491)), i = minds.findIndex(b => b.id === c.seat); minds[i] = mind || brain(c.seat, c, rng(seed ^ 0x1b873593)); return minds; };
+export const lineupWith = (c, seed, rng, mind = null, n = 1) => { const minds = makeBots(rng(seed ^ 0x2545f491), castOf(n)), id = seatIn(n, c.seat), i = minds.findIndex(b => b.id === id); minds[i] = mind || brain(id, c, rng(seed ^ 0x1b873593)); return minds; };
 
 /** The same rule as a file you can run beside arena.py. A test checks that both play identical matches. */
 export function python(c) {
@@ -87,7 +86,7 @@ export function readMatch(text) {
 /** A mind that does what the saved match says, tick by tick. */
 export function tape(rec) {
   const at = new Map(rec.acts.map(a => [a[0], a]));
-  return { id: rec.seat, decide({ t }) {
+  return { id: seatIn(rec.n, rec.seat), decide({ t }) {
     const a = at.get(t); if (!a) return {};
     if (a.length === 5) return { quote: { bid: a[1], ask: a[2], bidQty: a[3], askQty: a[4] }, thought: `My code says buy at $${a[1].toFixed(2)}, sell at $${a[2].toFixed(2)}.` };
     return { trade: a[1], thought: `My code says ${a[1] > 0 ? 'buy' : 'sell'} ${Math.abs(a[1])}.` };
@@ -98,7 +97,8 @@ export function tape(rec) {
 export function range(k, n) { const z = 1.96, p = k / n, d = 1 + z * z / n, m = (p + z * z / (2 * n)) / d, w = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [Math.max(0, m - w), Math.min(1, m + w)]; }
 /** Play n matches as fast as possible, a few at a time so the page stays alive. Same base, same markets. */
 export async function bench(c, base, n, rng, tell = () => {}, alive = () => true) {
-  const kinds = SEASONS.flatMap(s => s.matches.map((_, i) => [s.n, i])), sum = Object.fromEntries(IDS.map(i => [i, { win: 0, out: 0, pl: 0, place: 0 }])); let clock = performance.now();
+  const kinds = SEASONS.filter(s => !s.cast).flatMap(                          // the seasons with the usual eight, so that scores stay comparable
+    s => s.matches.map((_, i) => [s.n, i])), sum = Object.fromEntries(IDS.map(i => [i, { win: 0, out: 0, pl: 0, place: 0 }])); let clock = performance.now();
   for (let j = 0; j < n; j++) {
     const seed = base + j * 17, [s, i] = kinds[j % kinds.length], m = createMatch({ seed, script: scriptFor(i, seed, s), bots: lineupWith(c, seed, rng) }); while (!m.over) m.step();
     for (const b of m.bots) { const q = sum[b.id]; q.win += b.place === 1; q.out += !!b.out; q.pl += b.equity - 10000; q.place += b.place; }

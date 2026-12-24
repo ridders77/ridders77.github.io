@@ -2,7 +2,7 @@
 import { THREE, V, paint, metal, glow, mesh, rbox, box, cyl, ball, ring, cone, bar, group, at, bake, add, soft, lerp, clamp, smooth } from './kit.js';
 const NAVY = paint('#27507a', .45), BELLY = paint('#dbe9ee', .6), GOLD = metal('#ffc53d', .25), WOOD = paint('#c98d52', .8), DARKW = paint('#8d5a30', .85);
 
-import { createWinter } from './winter.js'; import { createVolcano } from './volcano.js';
+import { createWinter } from './winter.js'; import { createVolcano } from './volcano.js'; import { createCity } from './city.js';
 export function createFx(W) {
   const s = W.scene, F = {}, tmp = V(), dm = new THREE.Object3D(), C = new THREE.Color();
   // ---------- loose bits: one instanced mesh, up to 600 ----------
@@ -26,11 +26,11 @@ export function createFx(W) {
     const parts = [hull, bel, ...[0, 1, 2, 3].map(i => mesh(new THREE.TorusGeometry(1.2 - Math.abs(i - 1.5) * .06, .025, 5, 18, 1.5), paint('#b9ccd6', .7), 0, -.17, 1.55 - i * .32, [0, 0, -2.32])), ...[1, -1].map(k => group(ball(.17, paint('#fff', .4), k * 1.27, .12, 1.75, [.5, 1, 1], 12, 10), ball(.115, paint('#0c1118', .2), k * 1.33, .12, 1.8, [.5, 1, 1], 12, 10), ball(.04, glow('#fff', 1), k * 1.39, .18, 1.84, 1, 8, 6), mesh(new THREE.SphereGeometry(.7, 14, 8), NAVY, k * 1.55, -.55, .55, [0, k * .5, k * -.5], [1.15, .14, .5]))), ring(.25, .04, GOLD, -1.38, .12, 1.78, [0, -1.35, 0], 20), bar([-1.38, -.1, 1.7], [-1.25, -.8, 1.2], .014, .014, GOLD, 4), ...[1, -1].map(k => cone(.24, .46, paint('#ef3b3b', .6), k * .24, -1.02, 2.0, [0, 0, k * 1.57], 1, 10)), ball(.13, paint('#ef3b3b', .6), 0, -1.02, 2.04)]; body.add(bake(group(parts))); }
   const fl = bake(group(...[1, -1].map(k => mesh(new THREE.SphereGeometry(.8, 14, 8), NAVY, k * .62, 0, -.32, [0, k * .5, 0], [1.1, .12, .48])))); fl.position.z = -3.2; body.add(fl); wh.add(body); wh.visible = false; s.add(wh); let wa = null; const shadow = new THREE.Mesh(new THREE.PlaneGeometry(9, 4), new THREE.MeshBasicMaterial({ color: '#032a40', map: soft(), transparent: true, opacity: 0, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 2; s.add(shadow);
   F.whale = (phase, side = 1) => { wa = { phase, t: 0, side, wet: false, out: false }; }; F.whalePos = V(0, 0, 9); F.whaleHere = () => !!wa;
-  F.clear = () => { live.length = 0; dr = null; wa = null; drone.visible = wh.visible = am.visible = false; shadow.material.opacity = 0; bolts.forEach(b => { b.on = b.m.visible = false; }); ar.t = 9; N.clear(); H.clear(); };
+  F.clear = () => { live.length = 0; dr = null; wa = null; drone.visible = wh.visible = am.visible = false; shadow.material.opacity = 0; bolts.forEach(b => { b.on = b.m.visible = false; }); ar.t = 9; N.clear(); H.clear(); C4.clear(); };
 
   const coreAt = V(); F.coreAt = () => coreAt.set(0, W.core.position.y + W.orb.position.y * .82, W.core.position.z);
-  const N = F.N = createWinter(W, F), H = F.H = createVolcano(W, F);
-  F.update = (dt, t) => { N.update(dt, t); H.update(dt, t);
+  const N = F.N = createWinter(W, F), H = F.H = createVolcano(W, F), C4 = F.C = createCity(W, F);
+  F.update = (dt, t) => { N.update(dt, t); H.update(dt, t); C4.update(dt, t);
     for (let i = live.length - 1; i >= 0; i--) { const q = live[i]; q.t += dt; if (q.t > q.life || q.p.y < W.tide - .3) { live.splice(i, 1); continue; } q.v.y -= q.g * dt; q.v.multiplyScalar(Math.exp(-q.drag * dt)); q.p.addScaledVector(q.v, dt); }
     bits.count = live.length; live.forEach((q, i) => { const k = q.s * smooth((q.life - q.t) * 4); dm.position.copy(q.p); dm.rotation.set(q.r + t * 5, q.r * 2 + t * 3, 0); dm.scale.set(k, q.thin ? k * .12 : k, k); dm.updateMatrix(); bits.setMatrixAt(i, dm.matrix); bits.setColorAt(i, C.set(q.c)); }); bits.instanceMatrix.needsUpdate = true; if (bits.instanceColor) bits.instanceColor.needsUpdate = true;
     const c = F.coreAt(); for (const b of bolts) if (b.on) { b.t += dt / .38; const k = Math.min(1, b.t), e = k * k * (2 - k), p = b.m.position, h = 1.5 + b.k; tmp.copy(p); p.lerpVectors(b.from, c, e); p.y += Math.sin(e * Math.PI) * h; if (b.t > dt * 4) b.m.lookAt(tmp), b.m.rotateX(Math.PI / 2); if (k >= 1) { b.on = b.m.visible = false; W.hitCore(b.side, .25 + b.k); F.burst(c, 5 + b.k * 9 | 0, b.side > 0 ? ['#2be39a', '#d6ffec'] : ['#ff5a45', '#ffe0da'], { speed: 3.4, up: b.side * 3 + 1, size: .09, life: .6, g: 5 }); b.then?.(); } }
