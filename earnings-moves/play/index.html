@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is that jump priced right? | Ridley Dawrant</title>
+<meta name="description" content="An options trading game with play money. Twenty invented companies are about to report: is the jump priced too small, about right or too big?">
+<link rel="canonical" href="https://ridders77.github.io/earnings-moves/play/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/earnings-moves/play/">
+<meta property="og:title" content="Is that jump priced right? | Ridley Dawrant">
+<meta property="og:description" content="An options trading game with play money. Twenty invented companies are about to report: is the jump priced too small, about right or too big?">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css?v=d489c902">
+<style>
+:root { color-scheme: light; }
+[hidden] { display: none !important; }
+.intro { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 20px 24px; }
+.intro h1 { font-size: clamp(36px, 4.6vw, 64px); line-height: .98; }
+.intro p { max-width: 60em; font-size: 18px; }
+.ask { padding: 16px var(--side) 18px; }
+.ask > div:first-child { display: flex; flex-wrap: wrap; gap: 4px 28px; justify-content: space-between; font-size: 16px; font-variant-numeric: tabular-nums; }
+.round { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px 72px; align-items: end; padding-top: 12px; }
+.round h2 { font-size: clamp(28px, 3.2vw, 46px); }
+.round p { font-size: 17px; line-height: 1.4; }
+#news { padding-top: 10px; font-weight: 650; min-height: calc(4.2em + 10px); }
+.priced { display: flex; gap: 14px; align-items: center; padding-top: 8px; }
+.priced b { font-size: clamp(48px, 5.4vw, 76px); line-height: .9; font-weight: 750; font-stretch: 110%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.priced span { max-width: 13em; font-size: 16px; line-height: 1.3; font-weight: 600; }
+.past { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: clamp(4px, .8vw, 10px); height: 190px; margin: 24px 0 0; padding: 0; list-style: none; }
+.past li { position: relative; height: 100%; }
+.past i { position: absolute; left: 0; right: 0; bottom: 0; background: #a9a9a9; }
+.past b { position: absolute; left: -4px; right: -4px; bottom: 4px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.past .now i { background: var(--ink); }
+.past .wait { box-shadow: inset 0 0 0 2px var(--ink); }
+.past .now b { color: #fff; }
+.past .wait b { bottom: auto; top: 50%; margin-top: -18px; font-size: 26px; line-height: 36px; }
+.past em { position: absolute; left: 0; right: 0; height: 3px; margin-bottom: -1.5px; background: var(--ink); }
+.key { display: flex; justify-content: space-between; gap: 16px; padding-top: 8px; font-size: 15px; line-height: 1.3; }
+.calls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.calls button { display: flex; flex-direction: column; gap: 6px; padding: clamp(16px, 1.8vw, 26px) clamp(10px, 3vw, 48px); border: 0; text-align: left; touch-action: manipulation; }
+.calls button:first-child { padding-left: var(--side); }
+.calls button:disabled { opacity: 1; }
+.calls .mid { background: #dcdcdc; }
+.calls button.not { background: #ececec; color: #5c5c62; }
+.calls button:focus-visible { outline-offset: -8px; }
+.calls strong { font-size: clamp(23px, 3.6vw, 50px); line-height: 1; font-weight: 750; font-stretch: 108%; letter-spacing: -.02em; }
+.calls span { font-size: clamp(14px, 1.2vw, 17px); line-height: 1.3; font-weight: 550; }
+.say { padding: 18px var(--side) 0; flex-wrap: nowrap; }
+.say p { min-height: 2.8em; max-width: 52em; font-size: 18px; }
+.say button { flex: none; min-width: 116px; }
+.strip { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: clamp(2px, .4vw, 6px); padding: 16px var(--side) 0; margin: 0; list-style: none; }
+.strip li { display: grid; place-items: center; height: 34px; background: var(--grey); font-size: 16px; font-weight: 750; }
+.strip .small { background: var(--buy); color: #fff; } .strip .big { background: var(--sell); color: #fff; } .strip .right { background: #c4c4c4; }
+.strip .now { box-shadow: inset 0 0 0 3px var(--ink); }
+.under { display: flex; flex-wrap: wrap; gap: 4px 28px; justify-content: space-between; padding: 8px var(--side) 28px; font-size: 15px; }
+.link { padding: 8px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
+.money .row { grid-template-columns: clamp(128px, 21vw, 290px) minmax(0, 1fr) clamp(76px, 9vw, 120px); }
+.money .you { font-weight: 750; }
+.toggle { align-items: center; padding-bottom: 20px; }
+.toggle span { padding-right: 8px; font-weight: 600; }
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 24px 80px; padding-top: 36px; }
+.verdict p { padding-top: 8px; }
+.again { padding-top: 32px; }
+.again button { border: 0; }
+details { padding-top: 28px; }
+summary { padding: 8px 0; font-weight: 650; cursor: pointer; }
+summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px 9px 0; text-align: right; vertical-align: top; border-bottom: 1px solid #cfcfcf; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 15px; font-weight: 650; }
+td small { display: block; font-size: 14px; }
+.y { color: var(--buy); } .n { color: var(--sell); }
+.wide-gap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 40px 80px; align-items: start; }
+@media (max-width: 600px) {
+  body { font-size: 17px; }
+  .intro p, .round p { font-size: 16px; }
+  #cash { flex: 1 0 100%; min-height: 3.1em; }
+  .past { height: 130px; } .past b { font-size: 12px; }
+  .calls button, .calls button:first-child { padding-inline: 12px; }
+  .strip { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .say { gap: 14px; } .say p { flex: 1 1 0; min-height: 8.4em; font-size: 16px; } .say button { padding: 0 16px; min-width: 92px; }
+  .money .row { gap: 10px; font-size: 15px; } .row b { font-size: 17px; }
+  .again button { width: 100%; justify-content: center; }
+  table { font-size: 14px; } th { font-size: 13px; } th, td { padding-right: 6px; } td small { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../../games/">Games</a>
+<a href="../../#projects" aria-current="page">Projects</a>
+<a href="../../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="intro">
+<h1>Is that jump priced right?</h1>
+<p>Shares jump when a company reports its results, and options put a price on that jump beforehand. Here are twenty invented companies about to report. Compare the jump that's priced in with their last eight, allow for the news, and make your call. Each trade is $100 of options and costs $20 to make.</p>
+</section>
+
+<section class="ask grey">
+<div><span id="where"></span><b id="cash"></b></div>
+<div class="round">
+<div>
+<h2 id="who" tabindex="-1" style="outline:0"></h2>
+<p id="what"></p>
+<p id="news"></p>
+<div class="priced"><b id="priced"></b><span>is the jump options are pricing in, up or down</span></div>
+</div>
+<div>
+<ol class="past" id="past"></ol>
+<div class="key"><span>Last eight jumps, oldest first. The line is the priced-in jump.</span><span style="white-space:nowrap">This time</span></div>
+</div>
+</div>
+</section>
+<section class="quotes calls" aria-label="Your call on the priced-in jump">
+<button class="buy" id="small"><strong>Too small</strong><span>Buy: you gain if it jumps further</span></button>
+<button class="mid" id="right"><strong>About right</strong><span>Don't trade, pay nothing</span></button>
+<button class="sell" id="big"><strong>Too big</strong><span>Sell: you gain if it jumps less</span></button>
+</section>
+<div class="say"><p id="say" role="status"></p><button id="next">Next</button></div>
+<ol class="strip" id="strip" aria-label="Your calls so far"></ol>
+<div class="under"><span><b class="y">Blue</b> is too small, <b>grey</b> about right, <b class="n">red</b> too big. ✓ is a right call and ✕ a wrong one, whatever the shares did.</span><button class="link" id="end">Stop here and see how I did</button></div>
+
+<section class="band grey" id="result" hidden>
+<div class="split"><div><h2 id="rh" tabindex="-1" style="outline:0"></h2><p id="rs" style="padding-top:12px"></p></div></div>
+<h3 style="padding-bottom:14px">What each approach makes on average</h3>
+<div class="toggle" id="costs" role="group" aria-label="Cost of each trade"><span>If a trade cost</span></div>
+<div class="rows money" id="money"></div>
+<p id="mnote" style="padding-top:18px;max-width:42em"></p>
+<div class="verdict"><div><h3>What you did</h3><p id="v1"></p></div><div><h3>What to try next</h3><p id="v2"></p></div></div>
+<div class="again"><button class="button" id="fresh">Play twenty new rounds</button></div>
+<details><summary>See every round</summary><table><thead><tr><th>Company</th><th>Priced in</th><th>Average</th><th>Moved</th><th>After costs</th></tr></thead><tbody id="list"></tbody></table></details>
+</section>
+
+<section class="band" id="study" hidden>
+<div class="verdict" style="padding-top:0">
+<div><h2>Being right wasn't enough</h2><p style="padding-top:12px">When a price here is wrong, the right trade makes $20 on average. Making the trade also costs $20. So someone who judged every price perfectly would only break even, and anyone who trades at a fair price, or on the wrong side, loses money on average.</p><p>I set the two equal on purpose. If a gap were wider than the cost of trading it, traders could keep taking it until it shrank. A gap smaller than the cost can just sit there.</p></div>
+<div><h2>What about real options?</h2><p style="padding-top:12px">My study asks the same two questions about large US companies: is the jump priced correctly, and could you make money when it isn't? The numbers there are real, and the pricing question has a twist this game leaves out.</p><p><a href="../../earnings-moves/">Read what I found.</a></p></div>
+</div>
+</section>
+
+<section class="band grey">
+<div class="wide-gap">
+<div class="stack">
+<h2>Everything here is made up</h2>
+<p>That goes for every company, price, jump and line of news. The pattern is invented too. None of it comes from real market data or from my study's figures.</p>
+<p>This is play money. The page was written with Claude Code, an AI coding assistant, under my direction.</p>
+</div>
+<div class="stack">
+<h3>The rules behind it</h3>
+<p>About a third of the prices are fair. For the rest, the jump you should expect on average is 20% bigger or 20% smaller than the one priced in. Past jumps vary around their usual size, so eight of them are a guide and not an answer. News makes the average jump a third bigger or a quarter smaller.</p>
+<p>The options are a call and a put bought together, expiring straight after the report, so they pay the size of the jump in either direction. Real jumps can be far wilder than these, which makes selling options riskier than it looks here.</p>
+</div>
+</div>
+</section>
+<script src="engine.js"></script>
+<script src="companies.js"></script>
+<script src="play.js"></script>
+</main>
+<footer class="foot buy">
+<p><a href="../../earnings-moves/">Back to the study</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
