@@ -438,8 +438,8 @@ function drawProgress(x) {
   rect(x, '#8f5a14', X + 5, Y + 3, 5, 7); rect(x, '#8f5a14', X + 4, Y + 4, 7, 5); // a coin
   rect(x, '#ffcf4a', X + 5, Y + 4, 5, 5); rect(x, '#fff2b0', X + 6, Y + 5, 1, 3);
   text(x, coins, X + 14, Y + 10, { col: '#ffe9b0' }); bar(x, 393 - 44, Y + 4, 39, part, '#ffb627');
-  if (next?.wins && !gain && !toasts.length && wins()) text(x, goal() === 'vega' ? 'VEGA WANTS A WORD' : 'NEXT JOB: BEAT LENNY AGAIN', 8, Y + 24, { col: '#ffe06a', out: '#2a1030' });
-  if (next?.beat && !gain && !toasts.length && d.xp >= next.xp) text(x, 'NEXT JOB: BEAT THE WHALE', 8, Y + 24, { col: '#ffe06a', out: '#2a1030' });
+  if (next?.wins && !gain && !chat && !toasts.length && wins()) text(x, goal() === 'vega' ? 'VEGA WANTS A WORD' : 'NEXT JOB: BEAT LENNY AGAIN', 8, Y + 24, { col: '#ffe06a', out: '#2a1030' });
+  if (next?.beat && !gain && !chat && !toasts.length && d.xp >= next.xp) text(x, 'NEXT JOB: BEAT THE WHALE', 8, Y + 24, { col: '#ffe06a', out: '#2a1030' });
   if (!gain) return;
   const up = clamp(gain.t / .3) * 4, s = `+${gain.xp} XP${gain.coins > 0 ? `  +${gain.coins}` : ''}`;
   text(x, s, 391, Y + 28 - up, { align: 'right', col: '#ffe06a', out: '#2a1030' });

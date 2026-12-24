@@ -883,7 +883,7 @@ export function createOptions(ctx, args = {}) {
         view: beamView, pose: 'cheer' }] },
     { name: 'THE AUDIT', sub: 'One case, start to finish', game: auditGame, lesson: [
       { say: 'Somebody got one line of our book wrong. Work the option out from nothing: payoff, floor, tree, parity, hedge. Then we open the book. I brought three helmets.', pose: 'cheer',
-        view: x => { ticket(x, B.x + 27, 46, 200, 96, { head: 'CASE FILE', headCol: '#5a4a2a', perf: 'lr' }); ['No interest. The share moves by fair coin flips.', 'Each answer goes on your sheet. The next one needs it.', 'No clock. Paper is fine. Three mistakes and it goes back in the drawer.'].reduce((y, l) => para(x, l, B.x + 40, y, 178, C.ink, 11) + 5, 72); } }] },
+        view: x => { ticket(x, B.x + 27, 34, 200, 114, { head: 'CASE FILE', headCol: '#5a4a2a', perf: 'lr' }); ['No interest. The share moves by fair coin flips.', 'Each answer goes on your sheet. The next one needs it.', 'No clock. Paper is fine. Three mistakes and it goes back in the drawer.'].reduce((y, l) => para(x, l, B.x + 40, y, 178, C.ink, 11) + 4, 58); } }] },
   ];
 
   // ---------- starting and finishing a station
