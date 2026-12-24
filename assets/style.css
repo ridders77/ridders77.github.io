@@ -200,6 +200,14 @@ i.sell, .bar i.sell { background: var(--sell); }
 @media (min-width: 1000px) { .showcase { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
 /* The Pit needs a keyboard: `keyboard` shows where there is a mouse or trackpad, `touch` where there isn't. The game itself uses the same test. */
 .touch { display: none; }
+.film { position: relative; }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--ink); }
+.film button { position: absolute; top: 12px; right: 12px; display: flex; gap: 12px; align-items: center; min-height: 44px; padding: 0 16px; border: 0; background: var(--ink); color: #fff; font-size: 16px; font-weight: 650; }
+.film button[hidden] { display: none; }
+.film .still { top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%); min-height: 60px; padding: 0 24px; font-size: 19px; white-space: nowrap; }
+.film button:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.film i { border: 9px solid transparent; border-left: 15px solid; border-right: 0; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media not all and (any-pointer: fine) { .keyboard { display: none; } p.touch { display: block; } .links.touch { display: flex; } }
 
 /* Games and About */

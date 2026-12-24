@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=d489c902">
+<link rel="stylesheet" href="assets/style.css?v=2a5008c2">
 <script type="module" src="assets/dice.js"></script>
 </head>
 <body>
@@ -38,12 +38,17 @@
 </section>
 
 <section class="showcase ink" aria-label="The Pit">
-<a class="shot" href="games/"><img src="assets/pit-fight.jpg" width="1600" height="900" alt="The Pit: two pixel-art boxers in a ring beside a pad showing a bid of 9.5 and an ask of 11.5"></a>
+<div class="film">
+<video id="film" src="assets/pit-trailer.mp4" poster="assets/pit-trailer.jpg" width="1280" height="720" controls muted playsinline preload="none" aria-label="Trailer for The Pit, one minute, music only" aria-describedby="film-words"></video>
+<button type="button" id="film-sound" hidden><i aria-hidden="true"></i><span></span></button>
+<p class="unseen" id="film-words">Seven cartoon characters line up under the words Choose your character. Each one is a job in the game, shown beside a clip of playing it: an Intern in a first fight, an Analyst on options and a backtest that lies, a Junior Trader reading the order book, a Trader doing final-round maths, a Senior Trader making markets in the 2010 Flash Crash, a Head of Desk on the day oil went below zero, and a Partner knocking out the boss.</p>
+</div>
+<script type="module" src="assets/trailer.js"></script>
 <div class="stack">
 <h2 class="big">I made a game for practising trading interviews</h2>
 <p>In The Pit, you win fights by quoting good prices. You can also trade through Black Monday and GameStop, catch backtests that lie, and sit a full interview day. The ideas and direction are mine, and the code was written with Claude.</p>
-<div class="links keyboard"><a class="button light" href="play/the-pit/?recruiter">Play in recruiter mode</a><a class="button line" href="games/">See the games</a></div>
-<p class="small keyboard">Recruiter mode goes straight to the best bits. Needs a keyboard.</p>
+<div class="links keyboard"><a class="button light" href="play/the-pit/?recruiter">Play recruiter mode</a><a class="button line" href="play/the-pit/">Play full game</a></div>
+<p class="small keyboard">Recruiter mode goes straight to the best bits. Both need a keyboard.</p>
 <p class="touch">The Pit needs a laptop and a keyboard. These two work on a phone.</p>
 <div class="links touch"><a class="button light" href="play/sink-or-swap/">Watch trading robots compete</a><a class="button line" href="#game">Play a one-minute dice game</a></div>
 </div>
