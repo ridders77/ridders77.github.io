@@ -207,6 +207,10 @@ i.sell, .bar i.sell { background: var(--sell); }
 .film .still { top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%); min-height: 60px; padding: 0 24px; font-size: 19px; white-space: nowrap; }
 .film button:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .film i { border: 9px solid transparent; border-left: 15px solid; border-right: 0; }
+.trailer { padding: clamp(12px, 2vw, 28px) var(--side) var(--gap); }
+.trailer .film { max-width: calc((100vh - 270px) * 16 / 9); min-width: min(100%, 560px); margin: 0 auto 28px; }
+.trailer h1 { font-size: clamp(38px, 4.4vw, 64px); line-height: .98; }
+@media (max-width: 600px) { .trailer { padding-top: 0; } .trailer .film { margin-inline: calc(-1 * var(--side)); } }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media not all and (any-pointer: fine) { .keyboard { display: none; } p.touch { display: block; } .links.touch { display: flex; } }
 
