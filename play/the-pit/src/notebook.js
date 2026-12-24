@@ -21,7 +21,7 @@ const HABITS = {
   whale: ['One huge order, cut into slices. Each one pushes fair by 1.', 'Water spout: more slices are coming. Get ahead of them.', 'Keep room for his next slice. A full book cannot trade.'],
 };
 const nameOf = k => who(k)?.name || RIVALS[k]?.name || `THE ${k.toUpperCase()}`;
-const RECORD = { arcade_net: 'NET ZERO: SCORE', arcade_stale: 'STALE: SCORE', arcade_phones: 'TWO PHONES: SCORE', roofCrumbs: 'ROOF: CRUMBS', day_zip: 'DAY AT ZIPWHISTLE', day_pon: 'DAY AT PONDERBY', day_bro: 'DAY AT BROLLYWICK', crash: 'BLACK MONDAY 1987', crash98: 'AUTUMN 1998', crash10: '6 MAY 2010', crash21: 'JANUARY 2021' };
+const RECORD = { arcade_net: 'NET ZERO: SCORE', arcade_stale: 'STALE: SCORE', arcade_phones: 'TWO PHONES: SCORE', roofCrumbs: 'ROOF: CRUMBS', day_zip: 'DAY AT ZIPWHISTLE', day_pon: 'DAY AT PONDERBY', day_bro: 'DAY AT BROLLYWICK', crash: 'BLACK MONDAY 1987', crash98: 'AUTUMN 1998', crash10: '6 MAY 2010', crash20: '20 APRIL 2020', crash21: 'JANUARY 2021' };
 const pretty = k => RECORD[k] || String(k).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[._-]+/g, ' ').trim();
 
 const SHORT = { market: 'MARKET', mental: 'SUMS', prob: 'CHANCE', options: 'OPTIONS', stats: 'STATS', bets: 'BETS' };

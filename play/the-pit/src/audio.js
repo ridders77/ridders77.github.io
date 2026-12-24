@@ -1925,6 +1925,32 @@ const ROOMS = {
       const falls = [...c.h].sort((x, y) => y - x); (brk ? [0, 8] : [0, 3, 6, 8, 11, 14]).forEach((s, k) => q.note('drop', 'pizz', s, falls[k % falls.length] + 12, 1.6, 0.75 - k * 0.05, { late: 0.004 }));
     },
   },
+  // One for round fourteen ----------------------------------------------------------------------------------
+  // C minor. A cellar with oil in it, April 2020: a slow, tired sea song on a blown keyboard, a dusty electric piano, a chain that clanks on the
+  // off-beat, and one drop that keeps falling. intensity() is how far the price has sunk: the chain comes in, the bass goes underwater, the drops hurry.
+  crash20: {
+    bpm: 82, swing: 0.63, trim: 0.84, crackle: 0.08, layered: true, air: [3600, 11500],
+    fades: { knock: [0.25, 0.55, 1, 0.3], snare: [0.2, 0.5, 0, 1], hat: [0.1, 0.45, 0.35, 1], bass: [0.55, 0.8, 1, 0.45], deep: [0.5, 0.8, 0, 1], clank: [0.3, 0.6, 0, 1], drip: [0.05, 0.3, 0.6, 1], hurry: [0.55, 0.85, 0, 1], keys: [0.6, 1, 1, 0.7] },
+    form: [['A', 'C:m9 Ab:maj9L F:m9 G:alt C:m9 Ab:maj9L D:half G:alt'], ['A2', 'C:m9 Ab:maj9L F:m9 G:alt C:m9 Ab:maj9L D:half G:alt'], ['B', 'F:m9 F:m9 Eb:maj9 Eb:maj9 Ab:maj9L Ab:maj9L D:half G:alt'],
+      ['C', 'C:m9 Ab:maj9L F:m9 G:alt'], ['A3', 'C:m9 Ab:maj9L F:m9 G:alt C:m9 Ab:maj9L D:half G:alt'], ['B2', 'F:m9 F:m9 Eb:maj9 Eb:maj9 Ab:maj9L Ab:maj9L D:half G:alt']],
+    kit: ['kickH', 'snareH', 'ghost', 'rim', 'hatC', 'chalk', 'bass', 'sub', 'dusty', 'blown', 'velvet', 'pizz', 'crackle'],
+    lanes: { kick: [0.52, 0, 0], snare: [0.56, 0.03, 0.08, 0, 4200], knock: [0.5, 0.1, 0.24], hat: [0.7, 0.2, 0.03, 0, 7500], clank: [0.4, -0.28, 0.18, 0, 3600], bass: [0.56, 0, 0, 1], deep: [0.36, 0, 0, 1],
+      keys: [0.27, -0.14, 0.26, 1, 2800], lead: [0.21, 0.15, 0.36, 1, 3400], pad: [0.1, 0.1, 0.3, 1, 1600], drip: [0.4, 0.32, 0.34, 1, 3800], hurry: [0.34, -0.3, 0.26, 1, 3600] },
+    // four short lines like a sea song: up a little, and always back down to where it began
+    head: [[[0, 79, 3], [4, 77, 1.6], [6, 75, 1.6], [8, 74, 5]], [[4, 72, 1.6], [6, 75, 1.6], [8, 79, 6]], [[0, 80, 3], [4, 79, 1.6], [6, 77, 1.6], [8, 75, 5]], [[6, 77, 1.6], [8, 75, 1.6], [10, 71, 5]], [[0, 79, 3], [4, 82, 1.6], [6, 79, 1.6], [8, 75, 5]], [[4, 75, 1.6], [6, 74, 1.6], [8, 72, 6]], [[0, 77, 3], [4, 75, 1.6], [6, 74, 1.6], [8, 72, 5]], [[6, 71, 1.6], [8, 74, 6]]],
+    play(q) {
+      const { b, sec, last, c } = q, brk = sec === 'C', alt = c.deg[2] === 4 && c.deg[1] === 1;
+      q.hit('kick', 'kickH', 0, 0.95); if (!brk) { [[[7, 0.7]], [[10, 0.75]], [[6, 0.6], [10, 0.75]], [[7, 0.7], [11, 0.55]]][b.i % 4].forEach(([s, v]) => { if (!(last && s > 10)) q.hit('kick', 'kickH', s, v); }); [4, 12].forEach((s) => { q.hit('snare', 'snareH', s, 0.82, { late: 0.01 }); q.hit('knock', 'rim', s, 0.55, { late: 0.006 }); }); ghosts(q, b.id === 'A' ? 0.3 : 0.6); } else q.hit('knock', 'rim', 12, 0.55);
+      for (let s = 0; s < 16; s += 2) q.hit('hat', 'hatC', s, (s % 4 ? 0.3 : 0.46) * (0.9 + q.rng() * 0.15), { take: s % 4 ? 0 : 1 });
+      (brk ? [[14, 0]] : [[2, 0], [3, 1], [10, 2], [11, 0]]).forEach(([s, take]) => q.hit('clank', 'chalk', s, 0.6 - take * 0.08, { take }));
+      const pats = alt ? [[[0, 'R', 7], [12, '>', 3, 0.8]]] : [[[0, 'R', 5], [6, 'R', 1.4, 0.7], [8, '5', 5, 0.85]], [[0, 'R', 7], [10, '5', 2, 0.8], [13, 'R', 1.6, 0.7]]]; q.bassLine(pats, brk ? 0.75 : 0.9);
+      q.note('deep', 'sub', 0, c.root + (c.root < 40 ? 12 : 0), brk ? 14 : 9, 0.85, {}); if (!brk) q.note('deep', 'sub', 10, c.root + (c.root < 40 ? 12 : 0), 4.5, 0.7, {});
+      comp(q, 'dusty', brk ? [[[0, 13, 0.7]]] : [[[2, 6, 0.72], [10, 4, 0.5]], [[0, 3, 0.7], [6, 7, 0.6]], [[2, 9, 0.68]]], 1);
+      if (sec === 'B' || brk) q.chord('velvet', 0, 15.5, 0.7, open(c), 'pad');
+      if (b.id === 'A' ? q.cyc % 2 === 0 : b.id === 'A2' || (b.id === 'A3' && q.odd)) tune(q, 'lead', 'blown', this.head, 0.76); else if (sec === 'B' && !alt) figure(q, 'lead', 'blown', b.i % 2 ? [[6, 4, 1.6], [8, 2, 5]] : [[0, 2, 3], [6, 4, 1.6], [8, 1, 5]], 65, 0.56);
+      const up = [...c.h].sort((x, y) => y - x); q.note('drip', 'pizz', [14, 6, 11, 3][b.i % 4], up[b.i % up.length] + 12, 2, 0.8, {}); if (!brk) [1, 4, 7, 10, 13].forEach((s, k) => q.note('hurry', 'pizz', s, up[k % up.length] + 12, 1.6, 0.7 - k * 0.06, { late: 0.004 }));
+    },
+  },
   // One for round twelve ------------------------------------------------------------------------------------
   // G sharp minor, written as A flat. A hall with nobody in it, January 2021, rain, and everyone at home on a bad line: felt piano, a stick on the
   // rim, somebody practising a blown keyboard in a kitchen. One long note goes up a step a bar for eight bars and starts again: the balloon.

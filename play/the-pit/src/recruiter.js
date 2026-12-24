@@ -8,7 +8,7 @@ export const RECRUITER = new URLSearchParams(location.search).has('recruiter');
 export const VISITOR = { v: 2, rank: 4, met: { vega: 1 } };
 export const wholeGame = () => { location.href = './'; };
 
-// Six fit. Autumn 1998 is left out, but it is still on Vega's hook, one step away from any of the other crash days.
+// Six fit. Autumn 1998 and negative oil are left out, but both are still on Vega's hook, one step away from any of the other crash days.
 // [name, what it is, what it is about, screen, its arguments]
 const PARTS = [
   ['BLACK MONDAY', 'Make prices through the crash of October 1987.', 'MARKET MAKING, ABOUT 5 MIN', 'crash', { day: 'monday87' }, '#d8327e'],
