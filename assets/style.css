@@ -232,3 +232,5 @@ i.sell, .bar i.sell { background: var(--sell); }
 @media (prefers-reduced-motion: no-preference) {
   .track i { transition: left .25s, width .25s; }
 }
+/* No blue flash at every tap on Android. */
+html { -webkit-tap-highlight-color: transparent; }
