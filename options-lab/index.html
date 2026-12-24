@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is an option worth? | Ridley Dawrant</title>
+<meta name="description" content="Move the share price, the time left and the volatility, and watch what happens to an option's price and its five Greeks.">
+<link rel="canonical" href="https://ridders77.github.io/options-lab/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/options-lab/">
+<meta property="og:title" content="What is an option worth? | Ridley Dawrant">
+<meta property="og:description" content="Move the share price, the time left and the volatility, and watch what happens to an option's price and its five Greeks.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=0349cac0">
+<style>
+:root { color-scheme: light; }
+[hidden] { display: none !important; }
+.intro { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 24px; }
+.intro h1 { font-size: clamp(36px, 4.6vw, 64px); line-height: .98; }
+.intro p { max-width: 54em; font-size: 18px; }
+.set { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 18px 40px; padding: 22px var(--side); }
+.set label { display: flex; justify-content: space-between; gap: 12px; font-weight: 650; font-size: 16px; }
+.set output { font-variant-numeric: tabular-nums; font-weight: 750; font-size: 19px; }
+.set input { width: 100%; height: 34px; margin: 0; accent-color: var(--ink); }
+.set p { font-size: 14px; line-height: 1.35; }
+.kind { display: flex; gap: 2px; }
+.kind button { flex: 1; min-height: 52px; border: 0; background: #fff; font-weight: 750; font-size: 18px; }
+.kind [value="call"][aria-pressed="true"] { background: var(--buy); color: #fff; }
+.kind [value="put"][aria-pressed="true"] { background: var(--sell); color: #fff; }
+.worth { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 20px 72px; padding: 26px var(--side); align-items: center; }
+.worth strong { display: block; font-size: clamp(64px, 10vw, 132px); line-height: .92; font-weight: 750; font-stretch: 112%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.split-bar { display: flex; height: 30px; margin: 10px 0; background: rgba(255,255,255,.22); }
+.split-bar i { display: block; height: 100%; }
+.split-bar i:first-child { background: #fff; }
+.split-bar i + i { background: repeating-linear-gradient(135deg, #fff 0 4px, transparent 4px 9px); }
+.worth p + p { padding-top: 10px; }
+.head { display: flex; flex-wrap: wrap; gap: 14px 40px; justify-content: space-between; align-items: flex-end; padding-bottom: 14px; }
+.head p { max-width: 46em; padding-top: 8px; }
+.plot svg { display: block; width: 100%; height: clamp(280px, 40vw, 440px); overflow: visible; touch-action: pan-y; cursor: ew-resize; }
+.plot svg text { font-size: 13px; fill: var(--ink); font-family: Archivo, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.plot.short svg { height: clamp(220px, 28vw, 320px); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15px; padding-top: 10px; }
+.legend span::before { content: ""; display: inline-block; width: 26px; margin-right: 8px; vertical-align: middle; border-top: 3px solid var(--c); border-top-style: var(--s, solid); }
+.greeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; padding-top: 16px; }
+.greek { display: flex; flex-direction: column; gap: 10px; background: #fff; padding: 20px; font-size: 16px; line-height: 1.4; }
+.greek h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 24px; }
+.greek h3 b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.greek .test { border-top: 2px solid var(--ink); padding-top: 10px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.greek button { align-self: flex-start; margin-top: auto; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); background: none; font-weight: 650; font-size: 15px; }
+.greek button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.try { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 40px 64px; padding-top: 24px; }
+.try article { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding-top: 14px; border-top: 3px solid var(--ink); }
+.try h3 { font-size: 21px; line-height: 1.25; }
+.try .guess { display: flex; flex-wrap: wrap; gap: 8px; }
+.try .guess button, .try .show { min-height: 46px; padding: 0 16px; border: 2px solid var(--ink); background: none; font-weight: 650; font-size: 16px; }
+.try .guess .right { background: var(--buy); border-color: var(--buy); color: #fff; opacity: 1; }
+.try .guess .wrong { background: var(--sell); border-color: var(--sell); color: #fff; opacity: 1; }
+.try .answer { font-size: 16px; }
+.words dt { font-weight: 750; padding-top: 14px; border-top: 1px solid var(--ink); }
+.words dd { margin: 4px 0 14px; max-width: 46em; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 0 56px; margin: 20px 0 0; }
+@media (max-width: 600px) { body { font-size: 17px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../games/" aria-current="page">Games</a>
+<a href="../#projects">Projects</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="intro">
+<h1>What is an option worth?</h1>
+<p>A <strong>call</strong> is the right, not the duty, to <strong>buy</strong> a share at a fixed price on a set date. A <strong>put</strong> is the right to <strong>sell</strong> it. The fixed price is the <strong>strike</strong> and the date is <strong>expiry</strong>. Move things below and watch what happens to the option's price.</p>
+</section>
+
+<section class="set grey" aria-label="The option and the market">
+<div><div class="kind" role="group" aria-label="Call or put"><button value="call">Call (buy)</button><button value="put">Put (sell)</button></div><p style="padding-top:8px" id="deal"></p></div>
+<div><label for="S">Share price <output id="oS"></output></label><input id="S" type="range" min="50" max="150" step="0.5"><p>What one share costs right now.</p></div>
+<div><label for="K">Strike <output id="oK"></output></label><input id="K" type="range" min="50" max="150" step="1"><p>The fixed price written into the option.</p></div>
+<div><label for="days">Days to expiry <output id="odays"></output></label><input id="days" type="range" min="0" max="365" step="1"><p>Time left for the share to move.</p></div>
+<div><label for="v">Volatility <output id="ov"></output></label><input id="v" type="range" min="5" max="100" step="1"><p>How much the share jumps about, as a typical % move over a year.</p></div>
+<div><label for="r">Interest rate <output id="or"></output></label><input id="r" type="range" min="0" max="10" step="0.25"><p>What cash earns. It matters least of all.</p></div>
+</section>
+
+<section class="worth" id="worth">
+<div><span>The option is worth</span><strong id="value"></strong><span id="shorthand"></span></div>
+<div>
+<div class="split-bar" aria-hidden="true"><i id="bi"></i><i id="bt"></i></div>
+<p id="parts"></p>
+<p id="even"></p>
+</div>
+</section>
+
+<section class="band">
+<div class="head">
+<div><h2 id="ph"></h2><p id="ps"></p></div>
+<div class="toggle" role="group" aria-label="What goes along the bottom" id="axis"><button value="S">Share price</button><button value="days">Days left</button><button value="v">Volatility</button></div>
+</div>
+<figure class="plot"><svg id="curve" role="img" aria-label="Option value chart. Drag across it, or use the sliders above."></svg></figure>
+<div class="legend" id="leg"></div>
+<p style="padding-top:12px"><button class="button" id="pin">Pin this curve to compare</button></p>
+</section>
+
+<section class="band grey">
+<h2>The Greeks</h2>
+<p style="padding-top:10px;max-width:50em">Each Greek answers one question: if one thing changes a little and nothing else does, how much does the option's price change? Each box then checks its own answer by repricing the option.</p>
+<div class="greeks" id="greeks"></div>
+<div style="padding-top:36px">
+<h3 id="gh"></h3>
+<p id="gs" style="padding:8px 0 12px;max-width:50em"></p>
+<figure class="plot short"><svg id="sub" role="img" aria-label="Chart of the chosen Greek against share price. Drag across it to move the share price."></svg></figure>
+<div class="legend" id="leg2"></div>
+</div>
+</section>
+
+<section class="band">
+<h2>Guess first, then look</h2>
+<p style="padding-top:10px;max-width:46em">Pick an answer before anything moves. The sliders then jump to the case so you can see it.</p>
+<div class="try" id="try"></div>
+</section>
+
+<section class="band grey">
+<h2>Words, and what this leaves out</h2>
+<dl class="words">
+<div><dt>In, at and out of the money</dt><dd>In the money: using the option now would gain you something. At the money: share price about equal to the strike. Out of the money: using it now would be pointless.</dd></div>
+<div><dt>Intrinsic value and time value</dt><dd>Intrinsic value is what you'd gain by using it now. Time value is the rest: what you pay for the chance that things get better, knowing your loss is capped if they get worse.</dd></div>
+<div><dt>Long and short</dt><dd>Everything on this page is for the person who <em>bought</em> the option (long). The seller (short) has every sign flipped: they collect theta, and a big move hurts them.</dd></div>
+<div><dt>The model</dt><dd>Black-Scholes. It assumes the share moves by random percentages with a volatility that never changes, you can trade for free at any moment, no dividends, and the option can only be used on the expiry date.</dd></div>
+<div><dt>Real markets</dt><dd>Prices there are not from this formula with one volatility. Traders run it backwards: take the market price, solve for the volatility that gives it (the <em>implied</em> volatility), and find it differs by strike and date.</dd></div>
+<div><dt>The numbers here</dt><dd>No market data. The formulas are tested against a textbook example, against repricing with tiny changes, and against a million simulated share prices.</dd></div>
+</dl>
+<p style="padding-top:18px;max-width:46em">This page was written with Claude Code, an AI coding assistant, under my direction.</p>
+</section>
+<script src="engine.js"></script>
+<script src="page.js"></script>
+</main>
+<footer class="foot buy">
+<p><a href="../games/">Back to the games</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
