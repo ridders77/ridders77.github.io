@@ -496,9 +496,14 @@ function drawMenu(x) {
   hints.forEach((s, i) => text(x, s, 200, 58 + h + i * 13, { align: 'center', col: '#d9cfee' }));
   if (!soundRunning()) text(x, 'NO SOUND YET. PRESS ANY KEY.', 200, 208, { align: 'center', col: '#ffcf4a' });
 }
-/** A room that never says which keys it uses gets the arrows, a button to press, and the number pad if you type in it. */
+/**
+ * A room that draws no keys for a moment (a result coming in, a sum on its way) keeps the number pad it had, so that it does not blink;
+ * after that there is one button to go on with. A room that never says which keys it uses gets the arrows and the pad as well.
+ */
+let lastKeys = { room: null, list: [], at: 0 };
 function plainKeys() {
-  if (TOUCH.list.length) return; if (['crash', 'detective', 'office', 'fight'].includes(screen.name)) return void TOUCH.list.push({}); // these four always say: nothing to press but the menu
+  const now = performance.now(); if (TOUCH.list.length) { lastKeys = { room: screen, list: TOUCH.list, at: now }; return; } if (['crash', 'detective', 'office', 'fight'].includes(screen.name)) return void TOUCH.list.push({}); // these four always say: nothing to press but the menu
+  if (lastKeys.room === screen) { if (now - lastKeys.at < 1500 && buttons.wantsPad(lastKeys.list)) TOUCH.list = lastKeys.list; else TOUCH.chip('ENTER', 'OK'); return; }
   if (/TYPE/.test(screen.spec.keys || '')) TOUCH.chip('0-9 . - /', ''); else { TOUCH.chip('LEFT RIGHT', ''); TOUCH.chip('UP DOWN', ''); } TOUCH.chip('ENTER', 'OK');
 }
 function drawOverlay(x) {

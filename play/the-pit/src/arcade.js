@@ -4,6 +4,7 @@ import { THREE, mat, box, plane, cyl, limb, ball, sun, point, specks, cam, proje
 import { make, summon } from './cast.js';
 import { neon, stool, crate } from './props.js';
 import { text, width, wrap, rect, dark, bar, key, C, FINE } from './hud.js';
+import { TOUCH } from './touch.js';
 import * as A from './arcade-rules.js';
 
 const { signed } = A, ORDER = ['net', 'stale', 'phones'], X = i => i * 1.74 - 2.5, SCREEN = [1.62, -.52]; // height and depth of a screen
@@ -47,6 +48,7 @@ function plate(x, X0, Y0, w, h, edge, fill = 'rgba(9,8,26,.86)') {
 const lit = (x, X0, Y0, r, col, a = .5) => { const g = x.createRadialGradient(X0, Y0, 0, X0, Y0, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = a; rect(x, g, X0 - r, Y0 - r, r * 2, r * 2); x.globalAlpha = 1; };
 /** Key chips with what they do, centred on X0. */
 function chips(x, list, X0, Y0, col = '#fff') {
+  if (TOUCH.on) return void list.forEach(([c, s]) => TOUCH.chip(c, s.replace('CATCH THE COFFEE', 'TRAY')));
   let k = Math.round(X0 - (list.reduce((a, [c, s]) => a + width(c) + 7 + 4 + width(s) + 10, 0) - 10) / 2);
   for (const [c, s] of list) { k += key(x, c, k, Y0) + 4; k += text(x, s, k, Y0 + 9, { col }) + 10; }
 }
@@ -585,7 +587,7 @@ function answerPad(x, g, ui, t) {
   if (pos) text(x, 'BOUGHT IS +, SOLD IS -', 200, 56, { col: GLASS, align: 'center' });
   else { text(x, 'THE MARK IS', 200, 56, { col: GLASS, align: 'center' }); text(x, g.mark, 200, 78, { f: 'big', scale: 2, col: '#e4f0c8', align: 'center' }); }
   rect(x, '#2c3a2c', 150, 88, 100, 32); text(x, ok ? signed(g.result.truth) : (g.entry || '') + cur, 200, 112 + bump, { f: 'big', scale: 2, col: ok ? '#fff' : '#e4f0c8', align: 'center' });
-  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '<'].forEach((c, i) => {
+  if (!TOUCH.on) ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '<'].forEach((c, i) => {
     const X0 = 135 + (i % 6) * 22, Y0 = 156 + Math.floor(i / 6) * 17; rect(x, SHADE, X0 + 1.5, Y0 + 1.5, 20, 15); rect(x, INK, X0, Y0, 20, 15); rect(x, '#3a4a3a', X0 + 1, Y0 + 1, 18, 1); text(x, c, X0 + 10, Y0 + 11, { col: '#e4f0c8', align: 'center' });
     ui.hot.push({ x: X0, y: Y0, w: 21, h: 16, act: () => g.type(c === '<' ? 'back' : c) });
   });
@@ -929,6 +931,7 @@ export function createArcade(ctx, { cab } = {}) {
   function drawLesson(x) {
     const s = c.lesson[lesson.i], full = lesson.n >= s.say.length; plate(x, 2, 195, 396, 29, '#6dffb0', '#0c1a1e'); art(x, DOTFACE, DOTPAL, 7, 199, 2);
     let left = lesson.n; wrap(s.say, 292).forEach((l, i) => { text(x, l.slice(0, Math.max(0, left)), 32, 207 + i * 11, { f: 'txt', col: '#fff' }); left -= l.length; });
+    if (TOUCH.on && full) chips(x, s.answer ? [['0-9 -', '']] : s.act ? c.keys.filter(([k]) => k !== 'Q') : []);
     if (!s.act && !s.answer || !full) { chips(x, [['ENTER', full ? 'NEXT' : 'SKIP']], 361, 198); hot.unshift({ x: 326, y: 196, w: 72, h: 14, act: confirm }); }
     else if (s.answer) { chips(x, [['ENTER', 'SEND']], 361, 198); hot.unshift({ x: 326, y: 196, w: 72, h: 14, act: confirm }); } else text(x, 'YOUR GO', 361, 207, { col: '#6dffb0', align: 'center' });
     chips(x, [['X', 'NO LESSON']], 361, 211); hot.unshift({ x: 326, y: 210, w: 72, h: 14, act: () => press('KeyX') });

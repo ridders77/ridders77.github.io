@@ -10,6 +10,7 @@ const ARROWS = { U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' }
 const CODES = { ENTER: 'Enter', SPACE: 'Space', TAB: 'Tab', BACKSPACE: 'Backspace', LEFT: ARROWS.L, RIGHT: ARROWS.R, UP: ARROWS.U, DOWN: ARROWS.D };
 const PAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'DEL'];
 const SIGNS = { '.': 'Period', '-': 'Minus', '/': 'Slash', DEL: 'Backspace' };
+const SAME = { '< >': 'LEFT RIGHT', 'W S': 'UP DOWN' };
 const codeOf = k => CODES[k] || SIGNS[k] || (/^\d$/.test(k) ? 'Digit' + k : /^[A-Z]$/.test(k) ? 'Key' + k : null);
 
 /** What the other files see. on: somebody is using their fingers. stick: how far the thumbstick is pushed, each way from -1 to 1. */
@@ -17,8 +18,8 @@ export const TOUCH = {
   on: false, stick: [0, 0], list: [], used: false,
   /** Forget what this picture asked for, ready for the next one. */
   clear() { TOUCH.list = []; },
-  /** A key and what it does. True if it became a button, so it need not be drawn. */
-  chip(k, label = '') { if (TOUCH.on) { TOUCH.list.push({ k: k === '< >' ? 'LEFT RIGHT' : String(k), label }); TOUCH.used = true; } return TOUCH.on; },
+  /** A key and what it does. True if it became a button, so it need not be drawn. side: 'left' for the left thumb. */
+  chip(k, label = '', side) { if (TOUCH.on) { TOUCH.list.push({ k: SAME[k] || String(k).replace(' - ', '-'), label: String(label), side }); TOUCH.used = true; } return TOUCH.on; },
   /** Two buttons for one number: less and more, or one way and the other. side: which strip it goes in. glyph: 'sign', 'updown' or 'sides'. */
   pair(label, less, more, { side = 'left', glyph = 'sign' } = {}) { if (TOUCH.on) { TOUCH.list.push({ pair: [less, more], label, side, glyph }); TOUCH.used = true; } return TOUCH.on; },
   stickOn() { if (TOUCH.on) TOUCH.list.push({ stick: true }); },
@@ -29,6 +30,13 @@ const WORDS = [
   [/PRESS ENTER|CLICK TO COME IN/, 'TAP TO COME IN'], [/NO SOUND YET\. PRESS ANY KEY\./, 'NO SOUND YET. TAP ANYWHERE.'], [/THERE\. ENTER/, 'THERE. SEND IT'],
   [/ENTER: SKIP/, 'TAP: SKIP'], [/ENTER: |SPACE: /, ''], [/(YOU ARE (IN|OUT)\.)  X: (IN|OUT)/, '$1'], [/X: PULL IT/, 'PULL IT!'], [/Then you press SPACE, and you are out\./, 'Then you press OUT, and you are out.'],
   [/When they agree again, come back\. SPACE again,/, 'When they agree again, come back. Same button,'], [/press SPACE when you cross it/, 'press the button when you cross it'],
+  // the trading floor's lessons
+  [/Press 2 to buy now,/, 'Tap BUY NOW,'], [/Press D to sell there\./, 'Tap ASK to sell.'], [/ENTER, and watch/, 'NEXT, and watch'], [/ENTER puts you/, 'NEXT puts you'], [/Press X to pull it\./, 'Tap PULL.'], [/ENTER to open\./, 'NEXT to open.'],
+  [/Press S to SELL/, 'Tap SELL'], [/Press ENTER to close/, 'Tap NEXT to close'], [/press ENTER to go/, 'tap BOTH to go'],
+  // the arcade's, the Glass Jaw's, and one line here and there. What is typed out letter by letter must not get longer.
+  [/PRESS UP TO SWAP IT WITH THE ONE IN YOUR POCKET\./, 'TAP POCKET TO SWAP IT.'], [/CHEAP: PRESS 2\./, 'CHEAP: TAP IT.'], [/TYPE IT, THEN ENTER\./, 'TYPE IT.'], [/then Enter, before/, 'then HIT, before'],
+  [/Press 1, 2, 3 or 4\. One key, no taking/, 'Tap one. No taking'], [/ S skips\./, ''], [/^S: SKIP$/, 'SKIP'], [/Flip it: that's ENTER\./, 'Flip it.'], [/ Same job, one more key: 1, 2 or 3\./, ' Same job.'], [/ENTER to hear/, 'Tap to hear'],
+  [/then Enter\./, 'then PUSH.'], [/then press Enter\./, 'then PUSH.'], [/ENTER lifts them up\./, 'Then lift them.'], [/Press ENTER and touch nothing\./, 'Leave it.'], [/SPACE takes it\./, 'Tap to take it.'], [/from me: SPACE\./, 'from me: tap.'], [/SPACE buys/, 'a tap buys'], [/: LEFT OR RIGHT$/, ''],
   [/Press ENTER, and watch/, 'Press the button, and watch'], [/ARROWS TO BROWSE, ENTER TO BUY\./, 'TAP ONE TO LOOK, TAP AGAIN TO BUY.'],
 ];
 const said = new Map();
@@ -43,6 +51,7 @@ const CSS = `
 .tc{position:absolute;z-index:3;box-sizing:border-box;margin:0;padding:0 2px;border:2px solid #6a5c8e;border-radius:10px;background:rgba(24,17,40,.92);color:#efe6ff;font:18px/1 "Jersey 20",monospace;letter-spacing:.3px;text-transform:uppercase;display:grid;place-items:center;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
 .tc.ok{background:#b3223c;border-color:#ffcf4a;color:#fff6e0;font-size:24px}
 .tc.small{background:rgba(24,17,40,.75);border-color:#4b4362;color:#cdbff2;font-size:16px}
+.tc.pick{background:#30433f;border-color:#8fb0a6;font-size:22px}
 .tc.num{font-size:28px;background:rgba(48,37,76,.95)}
 .tc.down{background:#ffcf4a;color:#2a1030;border-color:#fff2b0}
 .tc i{display:block;width:min(20px,60%);height:20px;background:currentColor}
@@ -126,7 +135,9 @@ export function createTouch({ press, release, wake }) {
       if (both || c.k === 'LEFT RIGHT') pairs.push({ pair: [ARROWS.L, ARROWS.R], label: c.label, side: 'left', glyph: 'sides' });
     }
     const top = f.top + G, menu = 38; out.push({ id: 't-quit', cls: 'small', code: 'KeyQ', label: quit?.label || (list.some(c => c.title) ? '' : 'MENU'), box: [right.x, top, right.w, menu] }); if (!out[0].label) out.pop();
-    const rest = chips.filter(c => c !== go && c !== quit && codeOf(c.k) && !(pads.length && (SIGNS[c.k] || c.k === 'BACKSPACE')));
+    const all = chips.filter(c => c !== go && c !== quit && codeOf(c.k) && !(pads.length && (SIGNS[c.k] || c.k === 'BACKSPACE'))), digit = c => /^\d$/.test(c.k);
+    const two = !pads.length && find('LEFT') && find('RIGHT'), mine = all.filter(c => c.side === 'left' && !pads.length); // two: one answer under each thumb. mine: extra buttons for the left thumb
+    const rest = all.filter(c => !mine.includes(c) && !(two && (c.k === 'LEFT' || c.k === 'RIGHT'))).sort((a, b) => (digit(a) && digit(b) ? b.k - a.k : 0)); // they stack from the bottom up, and 1 belongs on top
     if (pads.length) {
       const signs = ['-', '/'].filter(s => pads[0].k.slice(3).includes(s) || find(s)), cols = 3, extra = [...signs, ...rest], rows = extra.length > 1 ? 6 : 5;
       const y0 = top + menu + G, bw = (right.w - G * 2) / 3, bh = Math.min(62, (ends - y0 - G * (rows - 1)) / rows), y1 = ends - rows * bh - (rows - 1) * G, cell = (i, j, n = 1) => [right.x + i * (bw + G), y1 + j * (bh + G), bw * n + G * (n - 1), bh];
@@ -137,12 +148,14 @@ export function createTouch({ press, release, wake }) {
     if (list.some(c => c.stick)) { const d = Math.min(left.w, 132, f.h * .42); out.push({ id: 't-stick', kind: 'stick', box: [left.x + (left.w - d) / 2, ends - d - f.h * .06, d, d] }); }
     // right strip, from the bottom up: the big button, any others, then a pair that belongs to this thumb
     let y = ends; const big = Math.min(92, f.h * .27); if (go) { y -= big; out.push({ id: 't-ok', cls: 'ok', code: codeOf(go.k), label: go.label, box: [right.x, y, right.w, big] }); y -= G; }
-    const spare = y - (top + menu + G) - pairs.filter(q => q.side === 'right').length * 70, bh = Math.min(50, spare / Math.max(1, rest.length) - G); for (const c of rest) { y -= bh; out.push({ id: 't-x' + c.k, code: codeOf(c.k), label: c.label || c.k, box: [right.x, y, right.w, bh] }); y -= G; }
-    let yl = ends; for (const q of [...pairs].reverse()) {
+    let yl = ends; if (two) for (const [k, s] of [['LEFT', left], ['RIGHT', right]]) { const h = Math.min(74, f.h * .22), b = (s === left ? yl : y) - h; out.push({ id: 't-x' + k, cls: 'pick', code: codeOf(k), label: find(k).label || k, repeats: true, box: [s.x, b, s.w, h] }); if (s === left) yl = b - G; else y = b - G; }
+    const spare = y - (top + menu + G) - pairs.filter(q => q.side === 'right').length * 70, bh = Math.min(go ? 50 : 70, spare / Math.max(1, rest.length) - G); for (const c of rest) { y -= bh; out.push({ id: 't-x' + c.k, code: codeOf(c.k), label: c.label || c.k, box: [right.x, y, right.w, bh] }); y -= G; }
+    for (const q of [...pairs].reverse()) {
       const s = q.side === 'right' ? right : left, n = pairs.filter(o => o.side === q.side).length, bw = (s.w - G) / 2, tall = q.glyph === 'updown' && n < 3, h = tall ? Math.min(66, f.h * .2) : Math.min(54, (f.h - 30) / n - 24), all = (tall ? h * 2 + G : h) + (q.label ? 19 : 0); let b = q.side === 'right' ? y : yl; b -= all;
       if (q.label) out.push({ id: 't-l' + q.pair[0], kind: 'label', label: q.label, box: [s.x, b, s.w, 16] }); const y2 = b + (q.label ? 19 : 0), g = { sign: ['less', 'more'], updown: ['U', 'D'], sides: ['L', 'R'] }[q.glyph];
       q.pair.forEach((code, i) => out.push({ id: 't-' + code, code, glyph: g[i], repeats: true, box: tall ? [s.x, y2 + i * (h + G), s.w, h] : [s.x + i * (bw + G), y2, bw, h] })); b -= G + 2; if (q.side === 'right') y = b; else yl = b;
     }
+    for (const c of [...mine].reverse()) { yl -= 44; out.push({ id: 't-x' + c.k, code: codeOf(c.k), label: c.label || c.k, box: [left.x, yl, left.w, 44] }); yl -= G; }
     return out;
   }
   const wantsPad = list => list.some(c => /^0-9/.test(c.k || ''));
@@ -154,7 +167,7 @@ export function createTouch({ press, release, wake }) {
       const [x, y, w, h] = b.box; el.box = b.box; Object.assign(el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
       if (b.kind === 'stick') continue; if (b.kind !== 'label') { el.code = b.code; el.repeats = b.repeats; el.className = `tc ${b.cls || ''}${down.has(el) ? ' down' : ''}`; } else el.className = 'tl';
       if (b.glyph) { if (el.firstElementChild?.className !== b.glyph) { el.textContent = ''; el.appendChild(Object.assign(document.createElement('i'), { className: b.glyph })); } el.setAttribute('aria-label', b.code); }
-      else { if (el.textContent !== b.label) el.textContent = b.label; const longest = Math.max(...b.label.split(' ').map(s => s.length)), full = b.cls === 'ok' ? 24 : b.cls === 'num' ? 28 : 18; el.style.fontSize = Math.max(12, Math.min(full, (w - 12) / (Math.max(longest, b.kind === 'label' ? b.label.length : 0) * .43))) + 'px'; for (let n = parseFloat(el.style.fontSize); b.kind !== 'label' && n > 11 && el.scrollHeight > el.clientHeight + 1;) el.style.fontSize = (n -= 2) + 'px'; }
+      else { if (el.textContent !== b.label) el.textContent = b.label; const longest = Math.max(...b.label.split(' ').map(s => s.length)), full = b.cls === 'ok' ? 24 : b.cls === 'pick' ? 22 : b.cls === 'num' ? 28 : 18; el.style.fontSize = Math.max(b.kind === 'label' ? 12 : 10, Math.min(full, (w - 12) / (Math.max(longest, b.kind === 'label' ? b.label.length : 0) * .43))) + 'px'; for (let n = parseFloat(el.style.fontSize); b.kind !== 'label' && n > 9 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth);) el.style.fontSize = (n -= 1) + 'px'; }
     }
     for (const el of nodes.values()) { up(el); if (el.className === 'ts') TOUCH.stick = [0, 0]; el.remove(); } nodes = next;
   }

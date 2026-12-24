@@ -8,6 +8,7 @@ import * as P from './props.js';
 import { text, tape, ticket, rect, wrap, dark, width, key, die, C } from './hud.js';
 import { nightOf, dice } from './goals.js';
 import { chapter } from './story.js';
+import { TOUCH } from './touch.js';
 import { chatter, chip } from './vending.js';
 import { drillAt, limit, regulars, num, offerAt, twist, judgeOffer, chance, value, weigh } from './basement-rules.js';
 
@@ -246,7 +247,8 @@ export function createBasement(ctx) {
     for (let k = 0; k < 3; k++) { const on = k < 3 - down.length; disc(x, 330 + k * 22, 34, 8, '#120f1a'); disc(x, 330 + k * 22, 34, 6, on ? GOLD : '#4a2a2c'); if (!on) cap(x, 'X', 331 + k * 22, 38, RED); }
   }
   function buttons(x, mark) {
-    if (d.pad === 'num') { dark(x, 156, 138, 88, 28, GOLD, 1); big(x, typed || '?', 200, 160, 2, typed ? CHALK : '#6f8a82'); if (state === 'drill') { key(x, 'ENTER', 252, 146); cap(x, 'TYPE IT', 128, 155, DIM); } return; }
+    if (d.pad === 'num') { TOUCH.chip('0-9'); TOUCH.chip('ENTER', 'SAY IT'); } else d.opts.forEach((s, k) => TOUCH.chip(d.pad === 'three' ? String(k + 1) : k ? 'RIGHT' : 'LEFT', s));
+    if (d.pad === 'num') { dark(x, 156, 138, 88, 28, GOLD, 1); big(x, typed || '?', 200, 160, 2, typed ? CHALK : '#6f8a82'); if (state === 'drill') { if (!TOUCH.on) key(x, 'ENTER', 252, 146); cap(x, 'TYPE IT', 128, 155, DIM); } return; }
     const three = d.pad === 'three', w = three ? 62 : 94, step = three ? 65 : 98, X0 = 104; d.opts.forEach((s, k) => { const X = X0 + k * step, on = mark === k; slab(x, X, 134, w, three ? 38 : 34, on ? '#1f7a4c' : '#30433f', on ? GREEN : '#8fb0a6'); if (three) { key(x, String(k + 1), X + w / 2 - 6, 138); cap(x, s, X + w / 2, 164); } else { arrow(x, X + (k ? w - 18 : 4), 145, k ? 1 : -1); cap(x, s, X + w / 2 + (k ? -7 : 7), 155); } hot.push({ x: X, y: 134, w, h: 38, act: () => answer(k) }); });
   }
   const DRAW = {
@@ -254,7 +256,7 @@ export function createBasement(ctx) {
       const X = 206; board(x, X, 24, 187, 126); cap(x, 'THE LONG COUNT, TONIGHT', X + 93, 39, GOLD); const mine = tonight(), rows = [...crowd, { name: 'YOU', score: mine, me: 1 }].sort((a, b) => b.score - a.score || (a.me ? 1 : -1));
       cap(x, 'MR. BIDWELL', X + 12, 53, DIM, 'left'); rect(x, 'rgba(238,243,234,.3)', X + 146, 45, 26, 8); // he always rubs his out
       rows.forEach((r, q) => { const y = 66 + q * 13; if (r.me) rect(x, 'rgba(255,212,90,.18)', X + 7, y - 9, 173, 12); cap(x, r.name, X + 12, y, r.me ? GOLD : CHALK, 'left'); cap(x, r.me && !played() ? '-' : String(r.score), X + 172, y, r.me ? GOLD : CHALK, 'right'); });
-      cap(x, `YOUR BEST EVER: ${mem().best || 0}`, X + 93, 141, DIM); if (lesson) return hint(x);
+      cap(x, `YOUR BEST EVER: ${mem().best || 0}`, X + 93, 141, DIM); if (lesson) return hint(x); TOUCH.chip('UP DOWN', 'CHOOSE'); TOUCH.chip('ENTER', 'GO');
       [['1', 'THE LONG COUNT', '3 KNOCKDOWNS. NEW EVERY NIGHT'], ['2', 'EDGE OR WALK', 'TEN ODD GAMES. RIGHT PRICE?']].forEach(([k, name, sub], q) => { const Y = 156 + q * 27, on = pick === q; dark(x, X, Y, 187, 25, on ? GOLD : '#4b4362'); key(x, k, X + 5, Y + 6); cap(x, name, X + 22, Y + 11, on ? GOLD : '#fff', 'left'); text(x, sub, X + 22, Y + 21, { col: '#d9cfee' }); hot.push({ x: X, y: Y, w: 187, h: 25, act: () => { pick = q; START[q](); } }); });
     },
     card(x) {
@@ -270,7 +272,7 @@ export function createBasement(ctx) {
       chip(x, hot, 'ENTER', 'AGAIN', 134, 202, () => { if (state === 'out') begin(); }); chip(x, hot, 'B', 'THE BOARD', 212, 202, goHome); more = k < down.length ? k : 0; if (more || page) chip(x, hot, 'M', 'MORE', 308, 202, () => scr.press('KeyM'));
     },
     offer(x) { sheet(x); if (lesson) return hint(x); chip(x, hot, 'ENTER', `PAY ${num(o.ask)}`, 118, 200, () => act('take')); chip(x, hot, 'W', 'WALK', 208, 200, () => act('walk')); chip(x, hot, 'N', 'NAME A PRICE', 268, 200, () => scr.press('KeyN')); },
-    name(x) { sheet(x); dark(x, 187, 140, 100, 26, GOLD, 1); big(x, typed || '?', 237, 160, 2, typed ? CHALK : '#6f8a82'); cap(x, 'ONE TRY. HE SAYS YES OR NO.', 237, 180, C.ink); chip(x, hot, 'ENTER', 'SAY IT', 170, 200, submit); chip(x, hot, 'Q', 'BACK', 252, 200, () => scr.back()); },
+    name(x) { sheet(x); dark(x, 187, 140, 100, 26, GOLD, 1); big(x, typed || '?', 237, 160, 2, typed ? CHALK : '#6f8a82'); cap(x, 'ONE TRY. HE SAYS YES OR NO.', 237, 180, C.ink); TOUCH.chip('0-9'); chip(x, hot, 'ENTER', 'SAY IT', 170, 200, submit); chip(x, hot, 'Q', 'BACK', 252, 200, () => scr.back()); },
     roll(x) { sheet(x); },
     choose(x) { sheet(x); two(x, node.opts.map(q => q.label), choose); },
     twist(x) { sheet(x); ticket(x, 134, 132, 206, 58, { head: 'NEW RULE', headCol: '#c0572f' }); lines(x, tw.say.replace('New rule. ', ''), 142, 158, 190, C.ink); two(x, ['YES', 'NO'], k => twistAnswer(!k)); },
@@ -286,7 +288,7 @@ export function createBasement(ctx) {
     },
   };
   const hint = x => { chip(x, hot, 'ENTER', 'GO ON', 8, 204, () => talk.next()); };
-  const two = (x, labels, f) => { const w = labels.map(s => width(s) + 30), X = 237 - (w[0] + w[1] + 8) / 2; labels.forEach((s, k) => { const Y = 200, a = X + (k ? w[0] + 8 : 0); dark(x, a, Y, w[k], 18); arrow(x, a + 4, Y + 3, k ? 1 : -1); cap(x, s, a + 22, Y + 12, '#fff', 'left'); hot.push({ x: a, y: Y, w: w[k], h: 18, act: () => f(k) }); }); };
+  const two = (x, labels, f) => { if (TOUCH.on) return void labels.forEach((s, k) => TOUCH.chip(k ? 'RIGHT' : 'LEFT', s)); const w = labels.map(s => width(s) + 30), X = 237 - (w[0] + w[1] + 8) / 2; labels.forEach((s, k) => { const Y = 200, a = X + (k ? w[0] + 8 : 0); dark(x, a, Y, w[k], 18); arrow(x, a + 4, Y + 3, k ? 1 : -1); cap(x, s, a + 22, Y + 12, '#fff', 'left'); hot.push({ x: a, y: Y, w: w[k], h: 18, act: () => f(k) }); }); };
   /** The order ticket for the game on offer: its rules, what has come up so far, and the price. */
   function sheet(x) {
     ticket(x, 134, 24, 206, 166, { head: `${i + 1} OF ${RUN}  ${o.name}`, headCol: '#2c5a5a' }); lines(x, o.rules, 142, 51, 190, C.ink); dark(x, 5, 158, 100, 26, '#5c7770'); cap(x, 'PURSE', 11, 174, DIM, 'left'); big(x, num(purse, 1), 100, 176, 1, purse < 0 ? RED : GOLD, 'right');

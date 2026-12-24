@@ -449,7 +449,7 @@ export function createFightScreen(ctx, { rival = 'lenny', demo = false } = {}) {
       text(x, a, X + 9, 92 + i * 11, { col: SOFT }); text(x, sg(v) || '0', X + 66, 92 + i * 11, { align: 'right', col: v >= 0 ? GOOD : BAD }); text(x, n, X + 74, 92 + i * 11, { col: SOFT });
     });
     notes.forEach(([s, col], i) => text(x, s, X + 9, 130 + i * 12, { f: 'txt', col }));
-    enterTape(x, t, 'ENTER', X + w / 2, 52 + h - 18); btn(X, 52, w, h, confirm);
+    if (!TOUCH.on) enterTape(x, t, 'ENTER', X + w / 2, 52 + h - 18); btn(X, 52, w, h, confirm);
   }
   function review(x, t) {
     const r = u.review, won = r.winner === 'you', lost = r.winner === 'them';

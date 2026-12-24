@@ -3,7 +3,7 @@
 // Each opponent is opened as a fresh screen (ctx.go); a rematch restarts in place, so the next bell is about a second away.
 import { THREE, cam, clamp } from './kit.js';
 import { text, tape, key, dark, rect, bubble, width, wrap, C } from './hud.js';
-import { TOUCH } from './touch.js';
+import { TOUCH, phone } from './touch.js';
 import { createStage } from './ring.js';
 import { who } from './cast.js';
 import { parseEntry, typeKey } from './weights-rules.js';
@@ -61,7 +61,7 @@ export function createJaw(ctx, args = {}) { return args.mode === 'eighty' ? eigh
 const mine = ctx => ({ level: 1, ease: 1.1, beaten: {}, best: {}, full: [], short: [], ...(ctx.save.data.rooms?.jaw || {}) });
 const keep = (ctx, change) => ctx.save.put({ rooms: { ...ctx.save.data.rooms, jaw: { ...mine(ctx), ...change } } });
 const missed = (ctx, q, yours, extra = '') => ctx.miss?.({ skill: 'mental', q: clip(q.text, 90), yours: clip(String(yours ?? 'no answer'), 30), right: clip(q.show, 30), why: clip(J.stepsOf(q).join('. ') + extra, 160) });
-const flashTape = (x, t, s, X, Y) => { if (Math.sin(t * 6) > -.3) tape(x, s, X, Y, { align: 'center', col: '#ffb627' }); };
+const flashTape = (x, t, s, X, Y) => { if (TOUCH.chip('ENTER', s.replace('ENTER: ', ''))) return; if (Math.sin(t * 6) > -.3) tape(x, s, X, Y, { align: 'center', col: '#ffb627' }); };
 
 // =====================================================================
 // THE FIGHT
@@ -252,7 +252,7 @@ function bout(ctx, args) {
     const hide = J.OPPONENTS[opp].twist === 'once' && !count && kind !== 'hay' && used > p.secs * J.SEEN && used > 1.6, s = hide ? 'HOLD IT...' : q.text, big = width(s, 'big');
     text(x, s, cx, Y + (big < 98 ? 38 : 33), { f: 'big', scale: big < 98 ? 2 : 1, align: 'center', col: hide ? DUST : CHALK });
     rect(x, '#0e2620', cx - 45, Y + 42, 90, 20); rect(x, '#fffdf2', cx - 44, Y + 43, 88, 18); rect(x, col, cx - 44, Y + 59, 88, 2); text(x, entry, cx, Y + 57, { f: 'big', align: 'center', col: C.ink }); const e = width(entry, 'big') / 2; if (Math.sin(t * 8) > 0) rect(x, C.ink, cx + e + 1, Y + 46, 2, 12);
-    if (!entry) { const k = width('ENTER') + 7; key(x, 'ENTER', X + w - k - 6, Y + 46); }
+    if (!entry && !TOUCH.on) { const k = width('ENTER') + 7; key(x, 'ENTER', X + w - k - 6, Y + 46); }
     if (count) { for (let i = 0; i < 3; i++) rect(x, i < g.count.got ? YES : '#3f6a5c', X + 10 + i * 12, Y + 48, 9, 9); return; }
     // the glove on its way: when it reaches the end of the bar, it lands
     const k = clamp(1 - used / p.secs, 0, 1), bw = w - 12; rect(x, '#0e2620', X + 5, Y + h - 8, bw + 2, 6); rect(x, k < .25 ? '#ff5a6a' : k < .5 ? '#ffb627' : '#5ae08a', X + 6, Y + h - 7, Math.round(bw * k), 4); rect(x, 'rgba(255,255,255,.4)', X + 6, Y + h - 7, Math.round(bw * k), 1); if (opp === 'max' && kind !== 'hay') rect(x, CHALK, X + 6 + bw / 2, Y + h - 9, 1, 8);
@@ -277,7 +277,7 @@ function bout(ctx, args) {
     });
     chalkLine(x, 18, 135, 164); const m = MENU[at], lines = wrap(m.t ? (m.t === 'full' ? 'The arithmetic test trading firms like, for practice. No punching.' : 'A quarter of the test, for when you have two minutes.') : open(at) ? J.OPPONENTS[m.k].rule : 'Still warming up.', 166);
     slate(x, 216, 10, 174, 22 + lines.length * 12); text(x, m.t ? m.name : `${m.name}: ${J.OPPONENTS[m.k].twistName}`, 223, 21, { col: LAMP }); lines.forEach((l, i) => text(x, l, 223, 34 + i * 12, { f: 'txt', col: CHALK }));
-    keysLine(x, [['ENTER', 'GO'], ['W', ''], ['S', 'CHOOSE'], ['Q', 'LEAVE']], 8, 200); btn(8, 200, 60, 18, confirm);
+    keysLine(x, [['ENTER', 'GO'], ...(TOUCH.on ? [['UP DOWN', 'CHOOSE']] : [['W', ''], ['S', 'CHOOSE']]), ['Q', 'LEAVE']], 8, 200); btn(8, 200, 60, 18, confirm);
   }
   function keysLine(x, list, X, Y) { if (TOUCH.on) return void list.forEach(([k, s]) => TOUCH.chip(k, s)); const w = list.reduce((a, [k, s]) => a + width(k) + 7 + (s ? width(s) + 11 : 2), 8); dark(x, X, Y, w, 18); let p = X + 5; for (const [k, s] of list) { p += key(x, k, p, Y + 3) + (s ? 4 : 2); if (s) p += text(x, s, p, Y + 12, { col: PALE }) + 7; } }
   function how(x, t) {
@@ -303,7 +303,7 @@ function bout(ctx, args) {
   function draw(x, t) {
     hot.length = 0; if (mode === 'board') return board(x, t); if (mode === 'how') return how(x, t); if (mode === 'vs') return vs(x, t);
     if (mode === 'over') { over(x, t); return drawPops(x); }
-    health(x, t);
+    health(x, t); if (TOUCH.on && mode !== 'corner') { TOUCH.chip('0-9 - /'); TOUCH.chip('ENTER', 'HIT'); }
     if (mode === 'round') { text(x, `ROUND ${g.round}`, cx, 100, { f: 'big', scale: 2, align: 'center', col: GOLD, out: '#2a1030' }); text(x, g.round === 3 ? 'LAST ONE' : 'GLOVES UP', cx, 116, { align: 'center', col: '#fff4dc', out: '#2a1030' }); }
     if (mode === 'corner') cornerCard(x, t);
     if (mode === 'count' || mode === 'countThem') { const n = mode === 'count' ? Math.min(10, Math.floor(g.count.n) + 1) : card.n; text(x, String(n), mode === 'count' ? 200 : 120, 112, { f: 'big', scale: 4, align: 'center', col: mode === 'count' ? HOT : GOLD, out: '#2a1030' }); }
@@ -369,8 +369,8 @@ function eighty(ctx, args) {
   function draw(x, t) { hot.length = 0; rect(x, '#d8cba6', 0, 0, 400, 225); rect(x, '#f7efd9', 12, 8, 376, 209); ({ intro, test, report: page ? kinds : summary })[mode](x, t); }
   function intro(x, t) {
     text(x, T.name, 28, 36, { f: 'big', col: INK }); const worth = 'A blind guess loses half a point on average. Rule out two of the four and a guess costs nothing. Rule out three and it is not a guess.';
-    [`${T.count} sums in ${T.secs / 60} minutes. That is ${T.secs / T.count} seconds each.`, 'Four choices. Press 1, 2, 3 or 4. One key, no taking it back.', '+1 for right, -1 for wrong, 0 for a skip. S skips.', 'No pen, no calculator. Nothing is marked until the end.', '', ...wrap(worth, 340)].forEach((l, i) => text(x, l, 28, 60 + i * 13, { f: 'txt', col: i > 4 ? GOOD : INK }));
-    flashTape(x, t, 'ENTER: START THE CLOCK', 200, 182); btn(100, 176, 200, 22, confirm); text(x, 'Q: BACK', 28, 206, { col: SOFT }); btn(20, 194, 60, 18, back);
+    [`${T.count} sums in ${T.secs / 60} minutes. That is ${T.secs / T.count} seconds each.`, 'Four choices. Press 1, 2, 3 or 4. One key, no taking it back.', '+1 for right, -1 for wrong, 0 for a skip. S skips.', 'No pen, no calculator. Nothing is marked until the end.', '', ...wrap(worth, 340)].forEach((l, i) => text(x, phone(l), 28, 60 + i * 13, { f: 'txt', col: i > 4 ? GOOD : INK }));
+    flashTape(x, t, 'ENTER: START THE CLOCK', 200, 182); btn(100, 176, 200, 22, confirm); if (!TOUCH.chip('Q', 'BACK')) text(x, 'Q: BACK', 28, 206, { col: SOFT }); btn(20, 194, 60, 18, back);
   }
   function test(x, t) {
     const q = g.q, X = 28, w = 344, k = g.at / T.count, due = (T.secs - g.left) / T.secs, gap = g.at + 1 - g.due;
@@ -380,7 +380,8 @@ function eighty(ctx, args) {
     if (paused) return text(x, 'Covered while paused.', 200, 110, { f: 'txt', align: 'center', col: SOFT });
     text(x, q.text, 200, 100, { f: 'big', scale: width(q.text, 'big') < 170 ? 2 : 1, align: 'center', col: INK });
     q.choices.forEach((c, i) => { const bx = X + i * 87, on = picked?.i === i; rect(x, INK, bx, 126, 83, 40); rect(x, on ? '#ffe08a' : '#fffaf0', bx + 1, 127, 81, 38); text(x, String(i + 1), bx + 5, 138, { col: SOFT }); text(x, c, bx + 43, 153, { f: 'big', align: 'center', col: INK }); btn(bx, 126, 83, 40, () => choose(i)); });
-    rect(x, '#d9cba4', 150, 178, 100, 18); text(x, 'S: SKIP', 200, 190, { align: 'center', col: INK }); btn(150, 178, 100, 18, () => choose(null)); text(x, '+1 RIGHT   -1 WRONG   0 SKIP', 200, 209, { align: 'center', col: SOFT });
+    if (TOUCH.on) { q.choices.forEach((c, i) => TOUCH.chip(String(i + 1), c)); TOUCH.chip('S', 'SKIP', 'left'); }
+    else rect(x, '#d9cba4', 150, 178, 100, 18); if (!TOUCH.on) text(x, 'S: SKIP', 200, 190, { align: 'center', col: INK }); btn(150, 178, 100, 18, () => choose(null)); text(x, '+1 RIGHT   -1 WRONG   0 SKIP', 200, 209, { align: 'center', col: SOFT });
   }
   function summary(x, t) {
     const r = rep; text(x, T.name, 28, 26, { col: SOFT }); text(x, String(r.score), 28, 62, { f: 'big', scale: 2, col: r.score > 0 ? INK : BAD }); const sw = width(String(r.score), 'big') * 2; text(x, `OUT OF ${T.count}`, 34 + sw, 61, { col: SOFT }); if (r.record) text(x, 'A NEW BEST', 34 + sw, 49, { col: GOOD }); else if (!r.first) text(x, `BEST ${r.best}`, 34 + sw, 49, { col: SOFT });
@@ -388,7 +389,7 @@ function eighty(ctx, args) {
     const reach = r.secsEach ? Math.floor(T.secs / r.secsEach) : 0, pace = !r.secsEach ? 'No sums answered.' : r.unseen ? `${secs(r.secsEach)} a sum. The clock allows ${secs(r.target)}. At that speed you see ${reach} of ${T.count}.` : `${secs(r.secsEach)} a sum, and the clock allows ${secs(r.target)}. You finished with ${clockText(T.secs - r.used)} to spare.`;
     text(x, 'PACE', 28, 142, { col: SOFT }); wrap(pace, 150).slice(0, 4).forEach((l, i) => text(x, l, 28, 154 + i * 12, { f: 'txt', col: INK })); chart(x, 200, 34, 172, 118, r.list);
     wrap(!(r.right + r.wrong) ? 'Nothing answered, so nothing to mark. Try the first five.' : r.accuracy < .85 && r.wrong > 2 ? 'Slow down a touch: each miss costs two.' : r.unseen > T.count * .15 ? 'Accurate. Now quicker: skip sooner.' : 'Good shape. Same again tomorrow.', 170).forEach((l, i) => text(x, l, 200, 167 + i * 12, { f: 'txt', col: GOOD }));
-    flashTape(x, t, 'ENTER: BY TYPE', 286, 190); btn(210, 186, 160, 22, confirm); 
+    TOUCH.chip('Q', 'BACK'); flashTape(x, t, 'ENTER: BY TYPE', 286, 190); btn(210, 186, 160, 22, confirm); 
   }
   /** Your last scores, oldest first. The dashed line is your best. */
   function chart(x, X, Y, w, h, list) {
@@ -404,7 +405,7 @@ function eighty(ctx, args) {
     });
     rect(x, BAD, 212 + Math.round(126 * r.target / most), 30, 1, 102); text(x, `RED LINE: ${r.target} SECONDS`, 372, 141, { align: 'right', col: BAD });
     if (r.slowest) { text(x, `SLOWEST: ${J.GROUPS[r.slowest.k]}`, 28, 141, { col: SOFT }); const tip = wrap(r.tip, 344).slice(0, 2), Y = 154 + (tip.length - 1) * 11 + 13; tip.forEach((l, i) => text(x, l, 28, 154 + i * 11, { f: 'txt', col: GOOD })); text(x, `${r.example.text}${r.example.text.includes('?') ? ' : ' : ' = '}${r.example.show}`, 28, Y, { f: 'txt', col: INK }); r.steps.slice(0, 4).forEach((s, i) => text(x, s, 170, Y + i * 12, { f: 'txt', col: INK })); }
-    flashTape(x, t, 'ENTER: AGAIN', 90, 202); btn(40, 198, 100, 18, confirm); text(x, 'Q: BACK', 372, 212, { align: 'right', col: SOFT }); btn(320, 202, 60, 14, back);
+    flashTape(x, t, 'ENTER: AGAIN', 90, 202); btn(40, 198, 100, 18, confirm); if (!TOUCH.chip('Q', 'BACK')) text(x, 'Q: BACK', 372, 212, { align: 'right', col: SOFT }); TOUCH.chip('LEFT RIGHT', 'PAGE'); btn(320, 202, 60, 14, back);
   }
   return { keys: ['1 2 3 4: PICK AN ANSWER     S: SKIP'], scene, camera, bg: '#d8cba6', grade: { exposure: 1, vignette: 0, sat: 1, flash: 0 }, hot, update, draw, confirm, press, back, leave() {}, get mode() { return mode; }, get game() { return g; }, get report() { return rep; } };
 }

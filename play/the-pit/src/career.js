@@ -4,6 +4,7 @@ import { THREE, W, H, V, mat, box, plane, cyl, ball, torus, limb, put, group, su
 import { LADDER, make, you } from './cast.js';
 import { text, ticket, key, rect, C, wrap, width } from './hud.js';
 import { chip } from './vending.js';
+import { TOUCH } from './touch.js';
 
 const N = LADDER.length, POSE = ['wave', 'idle', 'point', 'shrug', 'fold', 'phone', 'cheer'], DARK = new THREE.Color('#0b0818');
 const GOLD = ['#fff6d8', '#ffd45a', '#ff9a3a'];
@@ -154,7 +155,7 @@ export function createCareer(ctx, { promoted = false } = {}) {
         const need = wrap(next.need, 116); need.forEach((l, n) => text(x, l, 272, Y0 + 24 + n * 11, { f: 'txt', col: C.ink })); const X = 272, w = 116, by = Y0 + 47, n = Math.round((w - 2) * clamp(have / want)); if (need.length < 2) text(x, `${Math.min(have, want)} OF ${want} ${unit}`, X, by - 5, { col: '#6a5a44' });
         rect(x, C.ink, X, by - 2, w, 8); rect(x, '#d9c89a', X + 1, by - 1, w - 2, 6); rect(x, '#1f9a62', X + 1, by - 1, n, 6); rect(x, 'rgba(255,255,255,.4)', X + 1, by - 1, n, 1);
       } else wrap('No more lift. There is a pigeon on the roof.', 116).forEach((l, n) => text(x, l, 272, Y0 + 24 + n * 11, { f: 'txt', col: C.ink }));
-      chip(x, hot, 'UP DOWN', 'RIDE THE LIFT', 28, 204, () => look(at + 1 < N ? at + 1 : 0), '#d9cfee'); chip(x, hot, 'Q', 'BACK', 346, 204, done, '#d9cfee');
+      chip(x, hot, 'UP DOWN', TOUCH.on ? 'LIFT' : 'RIDE THE LIFT', 28, 204, () => look(at + 1 < N ? at + 1 : 0), '#d9cfee'); chip(x, hot, 'Q', 'BACK', 346, 204, done, '#d9cfee');
       people.forEach((p, j) => { const [X, y0] = project(camera, SPOT, Y(j) + 2.2, -.8), y1 = project(camera, SPOT, Y(j), -.4)[1]; if (y1 > 0 && y0 < 200) hot.push({ x: X - 26, y: y0, w: 52, h: y1 - y0, act: () => look(j) }); });
     },
   };
@@ -174,7 +175,7 @@ export function createCareer(ctx, { promoted = false } = {}) {
       rect(x, '#d8324a', 304, 36, 5, 26); rect(x, '#b8283c', 335, 36, 5, 26); rect(x, '#c9ccd8', 312, 55, 20, 6); rect(x, 'rgba(10,6,20,.45)', 261, 63, 130, tall); rect(x, '#fffaf0', 257, 59, 130, tall); rect(x, C.red, 257, 59, 130, 17); rect(x, C.hole, 314, 62, 16, 3); text(x, 'HELLO, I AM NOW', 322, 73, { align: 'center', col: '#fffaf0' });
       const size = width(job.title, 'big') > 122 ? 'cap' : 'big'; text(x, job.title, 322, 93, { f: size, col: C.ink, align: 'center' }); about.forEach((l, n) => text(x, l, 322, 108 + n * 11.5, { f: 'txt', col: '#4a3a50', align: 'center' })); for (let i = 0; i < 38; i++) rect(x, C.ink, 265 + i * 3, 49 + tall, 1 + (i * 7 % 3) * .5, 6); x.restore();
     }
-    if (ready() && Math.sin(t * 6) > -.4) { const k = 342 + key(x, 'ENTER', 338, 206) - 1; text(x, 'GO', k + 3, 215, { col: '#fff', out: '#120c1c' }); }
+    if (ready()) TOUCH.chip('ENTER', 'GO'); if (ready() && Math.sin(t * 6) > -.4) { if (TOUCH.on) return; const k = 342 + key(x, 'ENTER', 338, 206) - 1; text(x, 'GO', k + 3, 215, { col: '#fff', out: '#120c1c' }); }
   }
   return scr;
 }
