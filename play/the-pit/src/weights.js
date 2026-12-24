@@ -5,6 +5,7 @@ import { THREE, T, tex, fitted, mat, box, plane, cyl, limb, group, sun, point, s
 import { make } from './cast.js';
 import { bag, rack, bench, crate, stool, neon, boombox } from './props.js';
 import { text, width, wrap, rect, ticket, tape, dark, bar, bubble, key, C } from './hud.js';
+import { TOUCH } from './touch.js';
 import * as W from './weights-rules.js';
 
 const GOLD = ['#fff6d8', '#ffd45a', '#ff9a3a'], PLATE = ['#e2374f', '#3a7ae0', '#ffb627', '#2fa36b', '#f0e6cc'], LETTERS = 40;
@@ -366,6 +367,7 @@ export function createWeights(ctx, args = {}) {
 
   // ---------- drawing
   function chip(x, k, label, X, Y, act, col = '#fff') {
+    if (TOUCH.chip(k, label)) return X;
     const w = Math.ceil(width(k) + width(label)) + 19; dark(x, X, Y, w, 18); const n = key(x, k, X + 4, Y + 3);
     text(x, label, X + n + 8, Y + 12, { col }); if (act) hot.push({ x: X, y: Y, w, h: 18, act }); return X + w + 4;
   }

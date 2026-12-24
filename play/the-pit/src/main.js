@@ -13,6 +13,7 @@ import { wear } from './vending.js';
 import { RIVAL_CARDS } from './rivals.js';
 import { HALL } from './lines.js';
 import { chapter, talkers, ticketNow, post, unread, counted } from './story.js';
+import { TOUCH, createTouch } from './touch.js';
 
 /** The 3D. Some browsers cannot start it, so say so kindly, and say what to do about it, in place of a blank page. */
 function startPicture() {
@@ -21,7 +22,7 @@ function startPicture() {
     note.id = 'sorry'; // the page's own error lines look for #wait, and theirs are less friendly
     note.style.cssText = 'grid-area:1/1;z-index:1;margin:0;padding:20px;max-width:34em;color:#ffe9b0;font:24px/1.3 "Jersey 20",monospace;white-space:pre-line'; $('hud').style.pointerEvents = 'none';
     note.textContent = "The lights won't come on.\n\nThe Pit is drawn in 3D and this browser can't start its 3D part (WebGL 2). Usually one of these fixes it:\n\n"
-      + '1. Close other tabs with games or maps in them, then reload this page.\n2. Open it in Chrome or Edge on a laptop.\n3. In the browser settings, turn on "graphics acceleration" and restart it.\n\nNothing you have saved is lost.';
+      + '1. Close other tabs with games or maps in them, then reload this page.\n2. Open it in Chrome or Edge.\n3. In the browser settings, turn on "graphics acceleration" and restart it.\n\nNothing you have saved is lost.';
     throw e;
   }
 }
@@ -36,6 +37,7 @@ const GOLD = ['#fffbe0', '#ffe06a', '#ff9a3a'], RAIN = .35;
  */
 const FAT = 640;
 function fit() {
+  if (TOUCH.on) return fitPhone();
   const d = devicePixelRatio || 1, room = Math.min(innerWidth / W, (innerHeight - LABEL) / H) * d;
   const wide = Math.max(1, Math.floor(room * W)), dot = Math.max(1, Math.round(wide / FAT));
   const w = Math.max(320, Math.floor(wide / dot / 16) * 16), h = w * 9 / 16; // 16 at a time keeps both sides whole
@@ -44,7 +46,21 @@ function fit() {
   const dots = Math.max(1, Math.ceil(w * dot / W / FINE - .01));
   if (over.width !== W * FINE * dots) { over.width = W * FINE * dots; over.height = H * FINE * dots; }
 }
-addEventListener('resize', fit); fit();
+/** On a phone the picture leaves a strip for each thumb. slow: how many times it has been made lighter, because the phone fell behind. */
+let slow = 0, padOut = false, padAt = 0;
+function fitPhone() {
+  const d = devicePixelRatio || 1, p = buttons.place(W / H, padOut), dot = Math.max(1, Math.round(p.w * d / (slow > 1 ? 440 : FAT)));
+  const w = Math.max(320, Math.round(p.w * d / dot / 16) * 16); R.size(w, w * 9 / 16); R.lite = slow;
+  for (const c of [view, over]) Object.assign(c.style, { position: 'absolute', gridArea: 'auto', left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px' });
+  const dots = clamp(Math.round(p.w * d / W / FINE), 1, 3); if (over.width !== W * FINE * dots) { over.width = W * FINE * dots; over.height = H * FINE * dots; }
+}
+const buttons = createTouch({ press: (c, again) => keyDown(c, again), release: c => held.delete(c), wake: () => wake() });
+/** Fingers or keys: whichever was used last. A laptop with a touch screen can swap between the two. */
+function fingers(on) {
+  if (TOUCH.on === on) return; TOUCH.on = on; TOUCH.clear();
+  if (!on) { buttons.stop(); for (const c of [view, over]) c.style.position = c.style.gridArea = c.style.left = c.style.top = ''; }
+  fit();
+}
 
 // ---------- what is going on
 let mode = 'title';              // 'title', 'hall' or 'screen'
@@ -58,6 +74,7 @@ let promotion = false, ceremony = null; // ceremony: { t, cues: [[seconds, what 
 let gain = null, toasts = [], shownXp = save.data.xp, hot = [];
 let wokeAt = 0, silent = false, nextListen = 0;
 const held = new Set(), turns = {};
+fingers(matchMedia('(pointer: coarse)').matches || /[?&]touch\b/.test(location.search)); addEventListener('resize', fit); fit();
 
 const wins = () => save.data.wins.lenny || 0;
 /** Who the arrow floats over: Vega, then Lenny, then the first rival you may fight and have not beaten. */
@@ -291,8 +308,11 @@ function menuMove([dx, dy]) {
   const n = menuLines().length, k = menuLines()[menu.i][1];
   if (dy) { menu.i = (menu.i + dy + n) % n; sfx('move'); } else if (isFader(k)) setFader(k, save.data.settings[k] + dx * .125);
 }
+/** Android turns the picture sideways for us once it fills the screen, even with rotation locked. An iPhone cannot, and touch.js turns the page. */
+const screenLock = () => globalThis.screen.orientation?.lock?.('landscape');
 function fullScreen() {
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen?.().catch(() => {});
+  if (document.fullscreenElement) return document.exitFullscreen().catch(() => {});
+  document.documentElement.requestFullscreen?.().then(() => TOUCH.on && screenLock()).catch(() => {});
 }
 
 // ---------- input
@@ -325,28 +345,40 @@ function back() {
   openMenu();
 }
 addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const c = e.code, move = MOVE[c];
-  if (move || OK.includes(c) || BACK.includes(c) || (screen && !/^F\d+$/.test(c))) e.preventDefault();
-  wake(); held.add(c); if (title && mode !== 'title' && move) comeIn();
-  if (BACK.includes(c)) { if (!e.repeat) back(); return; }
-  if (OK.includes(c)) { if (!e.repeat) confirm(); return; }
-  if (menu) { if (move) menuMove(move); else if (c === 'KeyF' && !e.repeat) fullScreen(); return; }
-  if (screen && !after && screen.made.press?.(c, e.repeat)) return;
-  if (c === 'KeyF' && !e.repeat) fullScreen();
-  if (c === 'KeyN' && !e.repeat && mode === 'hall' && !screen && !chat && !card && !ceremony && !after) openScreen('notebook');
+  if (e.metaKey || e.ctrlKey || e.altKey || !e.code) return; // a phone's own keyboard sends no code
+  const c = e.code; if (e.isTrusted) fingers(false);
+  if (MOVE[c] || OK.includes(c) || BACK.includes(c) || (screen && !/^F\d+$/.test(c))) e.preventDefault();
+  keyDown(c, e.repeat);
 });
+/** Every key comes through here, whether it was pressed on a keyboard or on the screen of a phone. */
+function keyDown(c, repeat = false) {
+  const move = MOVE[c]; wake(); held.add(c); if (title && mode !== 'title' && move) comeIn();
+  if (BACK.includes(c)) { if (!repeat) back(); return; }
+  if (OK.includes(c)) { if (!repeat) confirm(); return; }
+  if (menu) { if (move) menuMove(move); else if (c === 'KeyF' && !repeat) fullScreen(); return; }
+  if (screen && !after && screen.made.press?.(c, repeat)) return;
+  if (c === 'KeyF' && !repeat) fullScreen();
+  if (c === 'KeyN' && !repeat && mode === 'hall' && !screen && !chat && !card && !ceremony && !after) openScreen('notebook');
+}
 addEventListener('keyup', e => held.delete(e.code));
-addEventListener('blur', () => held.clear());
-const pointAt = e => { const r = over.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+addEventListener('blur', () => { held.clear(); buttons.letGo(); });
+/** A phone only allows sound, and the whole screen, once the finger has come up again. */
+let asked = false;
+for (const n of ['pointerup', 'touchend']) addEventListener(n, () => { if (!TOUCH.on) return; wake(); if ((!asked || buttons.waiting) && !document.fullscreenElement) { asked = true; fullScreen(); } }, true);
+const pointAt = e => { if (TOUCH.on) { const [a, b] = buttons.at(e), p = buttons.frame.pic; return [(a - p.x) / p.w * W, (b - p.y) / p.h * H]; } const r = over.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
 over.addEventListener('pointerdown', e => {
-  e.preventDefault(); window.focus(); wake(); if (after) return;
+  e.preventDefault(); window.focus(); if (e.pointerType === 'touch') fingers(true); else if (e.pointerType === 'mouse' && e.isTrusted) fingers(/[?&]touch\b/.test(location.search)); wake(); if (after) return;
   const [x, y] = pointAt(e), list = screen && !menu ? screen.made.hot : hot;
-  const spot = list?.find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h);
+  const spot = list?.find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) || (TOUCH.on && nearest(list, x, y));
   if (spot) return spot.act(x, y);
   if (menu || screen || chat?.ask) return; // on a question or a screen only the buttons work
   if (mode !== 'hall' || title || chat || card || ceremony || !walkTo(x, y)) confirm();
 });
+/** A finger is blunter than a mouse: the closest thing to press, if it only just missed. */
+function nearest(list, x, y) {
+  let best = null, far = 9; for (const h of list || []) { const d = Math.hypot(Math.max(h.x - x, 0, x - h.x - h.w), Math.max(h.y - y, 0, y - h.y - h.h)); if (d < far) { far = d; best = h; } }
+  return best;
+}
 /** A click in the hall walks there: to the sign or the person you clicked, or to that bit of floor. A click beside whoever you
  *  are already next to talks to them. */
 let trip = null;
@@ -367,6 +399,7 @@ function stepOf(dt) {
 // ---------- drawing over the 3D
 /** A key and what it does, in a dark box you can also click. Returns its width. */
 function chip(x, k, label, X, Y, act, { align = 'left', col = '#fff' } = {}) {
+  if (TOUCH.chip(k, label)) return 0;
   const w = Math.ceil(width(k) + 7 + 4 + width(label)) + 8; if (align === 'right') X -= w;
   dark(x, X, Y, w, 18); const n = key(x, k, X + 4, Y + 3); text(x, label, X + n + 8, Y + 12, { col });
   if (act) hot.push({ x: X, y: Y, w, h: 18, act });
@@ -415,7 +448,7 @@ function drawCard(x) {
   text(x, card.a, 200, 101, { align: 'center', col: '#ffcf4a' });
   text(x, card.b, 200, 125, { scale: 2, align: 'center', col: '#ffe06a', out: '#120c1c' });
   text(x, card.c, 200, 144, { f: 'txt', align: 'center', col: '#fff4dc' });
-  if (card.t > .6) { key(x, 'ENTER', 200 - (width('ENTER') + 7) / 2, 155 + (Math.sin(t * 6) > 0 ? 1 : 0)); } // it waits for you, so say so
+  if (TOUCH.on) { if (card.t > .6) TOUCH.chip('ENTER', 'GO ON'); } else if (card.t > .6) { key(x, 'ENTER', 200 - (width('ENTER') + 7) / 2, 155 + (Math.sin(t * 6) > 0 ? 1 : 0)); } // it waits for you, so say so
 }
 /** How far you are with Vega's three jobs for tonight. The list itself is in the notebook. */
 function drawPlan(x) {
@@ -437,18 +470,20 @@ function drawHall(x) {
     const say = q.who ? `TALK TO ${who(q.who.key).name}` : q.open ? q.verb : `LOOK: ${q.label}`; // over the thing itself
     const w = Math.ceil(width('E') + 19 + width(say)), [a, b] = hall.promptAt(q, w);
     rect(x, q.open || q.who ? q.col || who(q.who.key).col || '#ffcf4a' : '#8d84a0', a - 1, b - 1, w + 2, 20); rect(x, '#120c1c', a + w / 2 - 3, b + 19, 7, 1); rect(x, '#120c1c', a + w / 2 - 2, b + 20, 5, 1); rect(x, '#120c1c', a + w / 2 - 1, b + 21, 3, 1);
-    chip(x, 'E', say, a, b, confirm);
+    if (TOUCH.on) { TOUCH.chip('ENTER', q.who ? 'TALK' : q.open ? 'GO IN' : 'LOOK'); dark(x, a, b, w, 18); text(x, say, a + w / 2, b + 12, { align: 'center' }); hot.push({ x: a, y: b, w, h: 18, act: confirm }); } else chip(x, 'E', say, a, b, confirm);
   } else if (!save.data.met.vega) {
+    if (TOUCH.on) { const s = 'THUMB ON THE CIRCLE TO WALK. FIND VEGA', n = Math.ceil(width(s)) + 12; dark(x, 200 - n / 2, 203, n, 18); text(x, s, 200, 215, { align: 'center' }); } else {
     dark(x, 5, 203, 67 + Math.ceil(width('OR CLICK. FIND VEGA')), 18); let k = 8; for (const c of ['W', 'A', 'S', 'D']) k += key(x, c, k, 206) + 1;
-    text(x, 'OR CLICK. FIND VEGA', k + 3, 215, { col: '#fff' });
+    text(x, 'OR CLICK. FIND VEGA', k + 3, 215, { col: '#fff' }); }
   }
-  text(x, 'N NOTEBOOK   Q MENU', 394, 217, { align: 'right', col: '#cdbff2', shadow: '#120c1c' });
-  hot.push({ x: 350, y: 203, w: 50, h: 22, act: openMenu }, { x: 290, y: 203, w: 58, h: 22, act: () => openScreen('notebook') });
+  if (TOUCH.on) { TOUCH.stickOn(); TOUCH.chip('N', 'NOTEBOOK'); } else { text(x, 'N NOTEBOOK   Q MENU', 394, 217, { align: 'right', col: '#cdbff2', shadow: '#120c1c' });
+  hot.push({ x: 350, y: 203, w: 50, h: 22, act: openMenu }, { x: 290, y: 203, w: 58, h: 22, act: () => openScreen('notebook') }); }
   if (!menu) drawToast(x);
 }
 const HALL_KEYS = ['W A S D, ARROWS OR CLICK: WALK     E: TALK, GO IN', 'N: NOTEBOOK     Q: MENU, LEAVE     F: FULL SCREEN'];
 function drawMenu(x) {
-  const lines = menuLines(), h = 30 + lines.length * 15, hints = screen ? screen.made.keys || screen.spec.keys || [] : HALL_KEYS;
+  const lines = menuLines(), h = 30 + lines.length * 15, hints = TOUCH.on ? [] : screen ? screen.made.keys || screen.spec.keys || [] : HALL_KEYS;
+  if (TOUCH.on) { TOUCH.clear(); TOUCH.chip('UP DOWN', 'CHOOSE'); if (isFader(lines[menu.i][1])) TOUCH.chip('LEFT RIGHT', 'LOUDER'); TOUCH.chip('ENTER', 'DO IT'); TOUCH.chip('Q', 'BACK'); }
   hot = []; rect(x, 'rgba(12,8,24,.72)', 0, 0, W, H); ticket(x, 104, 42, 192, h, { head: 'PAUSED' });
   lines.forEach(([label, k], i) => {
     const y = 74 + i * 15; if (i === menu.i) rect(x, '#ffe08a', 110, y - 10, 180, 13);
@@ -461,11 +496,16 @@ function drawMenu(x) {
   hints.forEach((s, i) => text(x, s, 200, 58 + h + i * 13, { align: 'center', col: '#d9cfee' }));
   if (!soundRunning()) text(x, 'NO SOUND YET. PRESS ANY KEY.', 200, 208, { align: 'center', col: '#ffcf4a' });
 }
+/** A room that never says which keys it uses gets the arrows, a button to press, and the number pad if you type in it. */
+function plainKeys() {
+  if (TOUCH.list.length) return; if (['crash', 'detective', 'office', 'fight'].includes(screen.name)) return void TOUCH.list.push({}); // these four always say: nothing to press but the menu
+  if (/TYPE/.test(screen.spec.keys || '')) TOUCH.chip('0-9 . - /', ''); else { TOUCH.chip('LEFT RIGHT', ''); TOUCH.chip('UP DOWN', ''); } TOUCH.chip('ENTER', 'OK');
+}
 function drawOverlay(x) {
   hot = [];
   if (title) { title.draw(x, t, wokeAt || save.data.met.vega ? 'PRESS ENTER' : 'CLICK TO COME IN'); }
   else if (mode === 'hall') drawHall(x);
-  if (screen) screen.made.draw?.(x, t);
+  if (screen) { screen.made.draw?.(x, t); if (TOUCH.on) plainKeys(); }
   if (menu) drawMenu(x);
 }
 
@@ -484,7 +524,7 @@ function updateFade(dt) {
 function updateHall(dt, beat) {
   if (mode === 'hall' && !title) titleK = Math.max(0, titleK - dt * .8);
   hall.intro(titleK); hall.goal = goal(); hall.freeze(!!(chat || card || ceremony) || mode === 'title');
-  let mx = 0, mz = 0;
+  let [mx, mz] = TOUCH.on && !after && !menu ? TOUCH.stick : [0, 0];
   if (!after) for (const c of held) if (MOVE[c]) { mx += MOVE[c][0]; mz += MOVE[c][1]; }
   if (mx || mz) trip = null; else if (trip && !after && !screen && !menu) [mx, mz] = stepOf(dt);
   hall.speaking = false;
@@ -517,7 +557,10 @@ function tick(dt) {
   if (pit.quiet) return;
   const v = screen ? screen.made : title || hall; v.grade ||= {}; v.grade.fade = fade; R.draw(v);
   const unit = over.width / W; ox.setTransform(unit, 0, 0, unit, 0, 0); ox.imageSmoothingEnabled = false; ox.clearRect(0, 0, W, H);
-  if (fade < .6) drawOverlay(ox);
+  TOUCH.clear(); if (fade < .6) drawOverlay(ox);
+  if (!TOUCH.on) return; if (mode === 'title' || !TOUCH.list.length) TOUCH.list = [{ title: true }]; // outside, the whole picture is the button
+  const out = buttons.wantsPad(TOUCH.list), pad = out || (padOut && performance.now() - padAt < 5000 && !TOUCH.list.some(c => c.stick || c.pair || /LEFT|UP|ARROWS/.test(c.k))); if (out) padAt = performance.now(); // between two sums the picture stays where it is
+  if (pad !== padOut || buttons.moved()) { padOut = pad; fit(); } buttons.show(TOUCH.list);
 }
 
 // for tests and the console
@@ -526,17 +569,23 @@ const pit = window.pit = {
   SCREENS,
   get title() { return title; },
   get mode() { return screen ? screen.name : mode; }, get hall() { return hall; }, get screen() { return screen?.made || null; },
-  get chat() { return chat; }, get menu() { return menu; }, get gpu() { return R.three.info; },
+  get chat() { return chat; }, get menu() { return menu; }, get gpu() { return R.three.info; }, touch: TOUCH, buttons, get slow() { return slow; },
   get fight() { return screen?.name === 'fight' ? screen.made : null; },
   get career() { return screen?.name === 'career' ? screen.made : null; },
   startFight: seed => openScreen('fight', { ...argsOf(NPCS[0]), seed }),
 };
+/** Three seconds of pictures that mostly come too late, and the phone gets less to draw. It is never given more again: that would flicker. */
+let seen = 0, late = 0;
+function keepUp(gap) {
+  if (gap > 400 || fade > 0 || document.hidden) return; seen++; if (gap > 24) late++;
+  if (seen < 150) return; if (late > 75 && slow < 2) { slow++; fit(); } seen = late = 0;
+}
 let last = 0, due = 0;
 function loop(ms) {
   requestAnimationFrame(loop);
   if (ms < due - 3) return; // a fast screen: 60 pictures a second is enough
   due = Math.max(due, ms - 17) + 1000 / 60;
-  const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; if (pit.run) tick(dt);
+  const dt = Math.min(.05, (ms - last) / 1000 || .016); if (TOUCH.on) keepUp(ms - last); last = ms; if (pit.run && !(TOUCH.on && buttons.waiting)) tick(dt); // nothing moves while the phone is being turned
 }
 
 setVolume(); playTape(); buildHall(); if (RECRUITER) { putLabel(() => openScreen('bestbits')); makeScreen('bestbits', {}); fadeTo = 0; } else buildTitle(); $('wait').remove(); requestAnimationFrame(loop);

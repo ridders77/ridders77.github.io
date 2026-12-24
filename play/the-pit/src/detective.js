@@ -5,6 +5,7 @@ import { THREE, V, tex, fitted, mat, box, cyl, ball, torus, plane, limb, group, 
 import { make, TEN } from './cast.js';
 import { POSES } from './rig.js';
 import { text, tape, rect, wrap, width, ticket, bubble, C } from './hud.js';
+import { TOUCH } from './touch.js';
 import { chip } from './vending.js';
 import { _lab } from './audio.js';
 import * as D from './detective-rules.js';
@@ -233,7 +234,7 @@ export function createDetective(ctx, args = {}) {
       if (mode === 'work' && guide) { speech(x, line, 'cass'); add('ENTER', guide[step].ask ? 'WAIT A DAY' : 'GO ON', confirm, HOT2); }
       else if (mode === 'work') { pickList(x, tray().map(id => { const a = asked.find(q => q.test === id); return [id, D.TRAY[id].name, a ? (a.broken ? 'BROKE' : a.state === 'weaker' ? 'WEAKER' : 'HELD') : '', !!a || !left]; }), his(D.TRAY[tray()[sel]]?.does || '')); lamps(x); add('UP DOWN', 'PICK', move); const again = asked.some(a => a.test === tray()[sel]); add('ENTER', again ? 'SEE IT AGAIN' : left ? 'ASK' : 'ACCUSE', confirm, HOT2); if (left || again) add('A', 'ACCUSE', openAccuse, HOT2); add('B', 'BOOK', openBook); }
       else if (mode === 'run') { result(x); if (k >= 1) add('ENTER', q0() ? 'ACCUSE' : 'GO ON', confirm, HOT2); if (k >= 1) saidBy(x, X); }
-      else if (mode === 'accuse' || mode === 'second') { const L = mode === 'accuse' ? list() : [...tray().filter(q => q !== said[0]), 'all']; pickList(x, L.map(id => [id, id === 'clean' ? 'NOTHING. CLEAN' : id === 'all' ? 'THAT IS ALL' : D.FLAWS[id].name, '', false])); tape(x, mode === 'accuse' ? his('WHAT DID HE DO?') : 'ANYTHING ELSE?', PX + 6, PY - 7, { col: '#ffb599' }); if (first && nth === 0) add('UP DOWN', 'PICK', move); add('ENTER', 'THAT', confirm, HOT2); if (!(first && nth === 0)) add('Q', 'BACK', back); const id = L[clamp(sel, 0, L.length - 1)], d = id === 'clean' ? 'It is honest. Let him go.' : id === 'all' ? 'One flaw is enough for one evening.' : D.HINT[id]; wrap(his(d), 390 - X).slice(0, 2).forEach((l, i, a) => text(x, l, X + 6, (a.length > 1 ? 213 : 217) + i * 10, { f: 'txt', col: '#fff', out: NIGHT })); }
+      else if (mode === 'accuse' || mode === 'second') { const L = mode === 'accuse' ? list() : [...tray().filter(q => q !== said[0]), 'all']; pickList(x, L.map(id => [id, id === 'clean' ? 'NOTHING. CLEAN' : id === 'all' ? 'THAT IS ALL' : D.FLAWS[id].name, '', false])); tape(x, mode === 'accuse' ? his('WHAT DID HE DO?') : 'ANYTHING ELSE?', PX + 6, PY - 7, { col: '#ffb599' }); if ((first && nth === 0) || TOUCH.on) add('UP DOWN', 'PICK', move); add('ENTER', 'THAT', confirm, HOT2); if (!(first && nth === 0)) add('Q', 'BACK', back); const id = L[clamp(sel, 0, L.length - 1)], d = id === 'clean' ? 'It is honest. Let him go.' : id === 'all' ? 'One flaw is enough for one evening.' : D.HINT[id]; wrap(his(d), 390 - X).slice(0, 2).forEach((l, i, a) => text(x, l, X + 6, (a.length > 1 ? 213 : 217) + i * 10, { f: 'txt', col: '#fff', out: NIGHT })); }
       else if (mode === 'verdict') { verdict(x); add('ENTER', 'ONE SUM', confirm, HOT2); saidBy(x, X); }
       else { sumPanel(x); if (mode === 'sum') { add('0-9 .', 'TYPE IT', () => { nag = 1.6; }); if (sum.signed) add('-', 'BELOW ZERO', () => { typed = typed[0] === '-' ? typed.slice(1) : '-' + typed; }); } add('ENTER', mode === 'sum' ? 'THAT ONE' : 'GO ON', confirm, HOT2); }
     },

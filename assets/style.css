@@ -198,7 +198,7 @@ i.sell, .bar i.sell { background: var(--sell); }
 .showcase .stack { padding: clamp(28px, 3vw, 56px) clamp(20px, 4vw, 64px); gap: 16px; }
 .showcase h2 { font-size: clamp(32px, 3.3vw, 54px); }
 @media (min-width: 1000px) { .showcase { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
-/* The Pit needs a keyboard: `keyboard` shows where there is a mouse or trackpad, `touch` where there isn't. The game itself uses the same test. */
+/* `touch` shows only where there is no mouse or trackpad, for words about turning the phone. */
 .touch { display: none; }
 .film { position: relative; }
 .film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--ink); }
@@ -212,7 +212,7 @@ i.sell, .bar i.sell { background: var(--sell); }
 .trailer h1 { font-size: clamp(38px, 4.4vw, 64px); line-height: .98; }
 @media (max-width: 600px) { .trailer { padding-top: 0; } .trailer .film { margin-inline: calc(-1 * var(--side)); } }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media not all and (any-pointer: fine) { .keyboard { display: none; } p.touch { display: block; } .links.touch { display: flex; } }
+@media not all and (any-pointer: fine) { .touch { display: inline; } }
 
 /* Games and About */
 .play { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px 56px; align-items: start; padding: clamp(28px, 3.5vw, 52px) var(--side) var(--gap); }

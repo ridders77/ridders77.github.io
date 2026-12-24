@@ -3,6 +3,7 @@
 // Each opponent is opened as a fresh screen (ctx.go); a rematch restarts in place, so the next bell is about a second away.
 import { THREE, cam, clamp } from './kit.js';
 import { text, tape, key, dark, rect, bubble, width, wrap, C } from './hud.js';
+import { TOUCH } from './touch.js';
 import { createStage } from './ring.js';
 import { who } from './cast.js';
 import { parseEntry, typeKey } from './weights-rules.js';
@@ -278,7 +279,7 @@ function bout(ctx, args) {
     slate(x, 216, 10, 174, 22 + lines.length * 12); text(x, m.t ? m.name : `${m.name}: ${J.OPPONENTS[m.k].twistName}`, 223, 21, { col: LAMP }); lines.forEach((l, i) => text(x, l, 223, 34 + i * 12, { f: 'txt', col: CHALK }));
     keysLine(x, [['ENTER', 'GO'], ['W', ''], ['S', 'CHOOSE'], ['Q', 'LEAVE']], 8, 200); btn(8, 200, 60, 18, confirm);
   }
-  function keysLine(x, list, X, Y) { const w = list.reduce((a, [k, s]) => a + width(k) + 7 + (s ? width(s) + 11 : 2), 8); dark(x, X, Y, w, 18); let p = X + 5; for (const [k, s] of list) { p += key(x, k, p, Y + 3) + (s ? 4 : 2); if (s) p += text(x, s, p, Y + 12, { col: PALE }) + 7; } }
+  function keysLine(x, list, X, Y) { if (TOUCH.on) return void list.forEach(([k, s]) => TOUCH.chip(k, s)); const w = list.reduce((a, [k, s]) => a + width(k) + 7 + (s ? width(s) + 11 : 2), 8); dark(x, X, Y, w, 18); let p = X + 5; for (const [k, s] of list) { p += key(x, k, p, Y + 3) + (s ? 4 : 2); if (s) p += text(x, s, p, Y + 12, { col: PALE }) + 7; } }
   function how(x, t) {
     rect(x, 'rgba(12,8,24,.6)', 0, 0, 400, 225); slate(x, 50, 14, 300, 196, { head: 'HOW TO HIT SOMEBODY WITH A SUM' });
     wrap('A sum comes up. Type the answer, then Enter, before the glove lands. Faster hits harder. Wrong gets you hit.', 282).slice(0, 3).forEach((l, i) => text(x, l, 60, 40 + i * 12, { f: 'txt', col: CHALK }));

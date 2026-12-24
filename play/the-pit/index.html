@@ -5,7 +5,7 @@
 <title>The Pit</title>
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <meta name="description" content="A trading-interview game. Walk an abandoned trading floor at 2am and win fights by quoting good prices.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 @font-face{font-family:"Press Start 2P";src:url(vendor/press-start-2p-latin-400-normal.woff2)}
 @font-face{font-family:Silkscreen;src:url(vendor/silkscreen-latin-400-normal.woff2)}
@@ -17,9 +17,6 @@ canvas{grid-area:1/1;display:block}
 #view{image-rendering:pixelated}
 #hud{cursor:pointer;touch-action:none}
 #wait{grid-area:1/1;z-index:1;margin:0;color:#ffcf4a;font:20px "Jersey 20",monospace;text-align:center;padding:20px;max-width:40ch}
-.phone canvas{display:none}
-.phone #wait{font-size:24px;line-height:1.3}
-#wait a,#wait button{display:inline-block;padding:10px 0;font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
@@ -28,18 +25,9 @@ canvas{grid-area:1/1;display:block}
 <canvas id="hud" width="800" height="450" aria-label="The Pit, a trading gym game. Walk with W A S D, talk with E."></canvas>
 <p id="wait">Finding the light switch...</p>
 <script>
-addEventListener('error',e=>{const w=document.getElementById('wait');if(w)w.textContent='The Pit could not start: '+(e.message||'a file did not load')+'. It needs a laptop browser with WebGL 2.'});
+addEventListener('error',e=>{const w=document.getElementById('wait');if(w)w.textContent='The Pit could not start: '+(e.message||'a file did not load')+'. It needs a browser with WebGL 2.'});
 addEventListener('unhandledrejection',e=>{const w=document.getElementById('wait');if(w)w.textContent='The Pit could not start: '+(e.reason&&e.reason.message||e.reason)});
 </script>
-<script type="module">
-const start = () => import('./src/main.js');
-if (matchMedia('(any-pointer: fine)').matches) start();
-else {
-  const wait = document.getElementById('wait');
-  document.body.classList.add('phone');
-  wait.innerHTML = 'The Pit needs a keyboard, so it only works on a laptop or desktop.<br><br><a href="../sink-or-swap/">Watch Sink or Swap instead</a><br><br><a href="../../games/">Back to the games page</a><br><br><button type="button">Try it anyway</button>';
-  wait.querySelector('button').onclick = () => { document.body.classList.remove('phone'); wait.textContent = 'Finding the light switch...'; start(); };
-}
-</script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

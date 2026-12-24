@@ -5,6 +5,7 @@ import { THREE, V, tex, fitted, mat, box, cyl, ball, torus, plane, limb, group, 
 import { make } from './cast.js';
 import * as P from './props.js';
 import { text, tape, rect, wrap, width, key, die, bubble, dark, C } from './hud.js';
+import { TOUCH } from './touch.js';
 import { chip } from './vending.js';
 import * as K from './corner-rules.js';
 import { RIVALS } from './rivals.js';
@@ -297,6 +298,7 @@ export function createCorner(ctx, args = {}) {
       if (mode === 'end') { ending(x); talk(x); add('ENTER', job.id === 'cool' ? 'BACK TO THE GYM' : 'BACK TO THE BOARD', confirm, GREEN); return; }
       const it = ITEMS.find(a => a.id === job.id); tape(x, it ? it.name : 'YOUR OWN PRICES', 7, 7); if (job.level) tape(x, `LEVEL ${job.level}`, 7, 22, { col: '#ffcf4a' }); if (mode === 'intro') tape(x, `V ${job.rival === RIVALS.lenny ? 'LENNY' : job.rival === RIVALS.moe ? 'MOE' : job.rival === RIVALS.jack ? 'JACK' : job.rival === RIVALS.nano ? 'NANO' : 'THE WHALE'}`, 7, 22, { col: '#ffcf4a' });
       board(x); talk(x); const pricing = (mode === 'ask' && q.kind === 'price') || (q.live && !q.finished);
+      if (TOUCH.on && (pricing || (q.live && !q.finished))) { TOUCH.pair('BID', 'KeyS', 'KeyW'); TOUCH.pair('ASK', 'ArrowDown', 'ArrowUp'); }
       if (q.live && !q.finished) add('LEFT RIGHT', 'BOTH', () => {}); else if (mode === 'ask' && q.kind !== 'price') { add('0-9', 'TYPE IT', () => {}); add('ENTER', 'THAT ONE', confirm, GREEN); } else { if (pricing) add('LEFT RIGHT', 'BOTH', () => nudge('both', 1)); add('ENTER', mode === 'ask' ? "THAT'S MY PRICE" : mode === 'told' ? (marks.length >= job.of ? 'FINISH' : 'NEXT') : 'GO ON', confirm, GREEN); }
       if (mode === 'show') add('X', 'SKIP THE LESSON', skip, '#d9cfee');
       if (pricing) text(x, `${num(ask - bid)} WIDE, MOST ${view.width}`, 392, 217, { align: 'right', col: '#ffe06a', out: NIGHT });

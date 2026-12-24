@@ -2,6 +2,7 @@
 // everything about the rival is in rivals.js. The screen interface is described in ARCHITECTURE.md.
 import { W, H, clamp } from './kit.js';
 import { text, ticket, tape, key, C, rect, bubble, dark, width, wrap } from './hud.js';
+import { TOUCH } from './touch.js';
 import { createFight, RIVALS, recordFor } from './rules.js';
 import { createStage } from './ring.js';
 import { who as whoIs } from './cast.js';
@@ -322,7 +323,7 @@ export function createFightScreen(ctx, { rival = 'lenny', demo = false } = {}) {
     for (const [label, v, y, ink, tint, side] of [['BID', u.bid, 65, GOOD, '#d3ecd6', 'bid'], ['ASK', u.ask, 90, BAD, '#f8d6d2', 'ask']]) {
       rect(x, 'rgba(60,30,20,.25)', I - 4, y + 1.5, 77, 22); rect(x, ink, I - 5, y, 77, 22); rect(x, on ? '#fffdf6' : '#eadcb8', I + 21, y + 1.5, 49.5, 19); if (on) rect(x, tint, I + 21, y + 15, 49.5, 5.5);
       text(x, label, I + 8.5, y + 14, { align: 'center', col: '#fffaf0' }); text(x, f1(v), I + 46, y + 15, { f: 'big', align: 'center', col: on ? C.ink : SOFT });
-      if (side === 'bid') { key(x, 'S', I + 74, y + 5); key(x, 'W', I + 89, y + 5); } else { arrow(x, I + 75, y + 5, 'd'); arrow(x, I + 90, y + 5, 'u'); }
+      if (TOUCH.on) { if (on) text(x, side === 'bid' ? 'I BUY' : 'I SELL', I + 90, y + 15, { align: 'center', col: ink }); } else if (side === 'bid') { key(x, 'S', I + 74, y + 5); key(x, 'W', I + 89, y + 5); } else { arrow(x, I + 75, y + 5, 'd'); arrow(x, I + 90, y + 5, 'u'); }
       btn(I + 73, y, 15, 22, () => nudge(side, -1)); btn(I + 88, y, 17, 22, () => nudge(side, 1));
     }
     const wide = u.ask - u.bid, max = st.contract.width;
@@ -400,7 +401,7 @@ export function createFightScreen(ctx, { rival = 'lenny', demo = false } = {}) {
     const X = 6, Y = 173, w = 260, h = 47, L = wrap(u.coach, w - 16); let left = Math.floor(u.coachN);
     vegaHead(x, X + 5, Y - 19, u.coachN < u.coach.length && Math.sin(t * 26) > 0, t % 3.7 < .13); rect(x, 'rgba(10,6,20,.5)', X + 2, Y + 3, w, h); rect(x, '#1a0e18', X - 1, Y - 1, w + 2, h + 2); rect(x, '#c04a86', X, Y, w, h); rect(x, '#fffaf0', X + 3, Y + 2, w - 5, h - 4); tape(x, 'VEGA', X + 31, Y - 8, { col: '#ff9ac8' });
     L.slice(0, 3).forEach((l, i) => { text(x, l.slice(0, Math.max(0, left)), X + 9, Y + 15 + i * 12, { f: 'txt', col: C.ink }); left -= l.length; });
-    if (u.coachN >= u.coach.length && u.more && Math.sin(t * 7) > -.2) { const k = width('ENTER') + 7; key(x, 'ENTER', X + w - k - 4, Y + h - 14); }
+    if (!TOUCH.on && u.coachN >= u.coach.length && u.more && Math.sin(t * 7) > -.2) { const k = width('ENTER') + 7; key(x, 'ENTER', X + w - k - 4, Y + h - 14); }
     btn(X, Y, w, h, nextBox);
   }
   function speechBubble(x) {
@@ -409,8 +410,16 @@ export function createFightScreen(ctx, { rival = 'lenny', demo = false } = {}) {
     bubble(x, L, X, 44, clamp(hx, 12, 256), Math.max(hy, 44 + L.length * 11 + 14), { shown: u.say.n });
   }
   function keyHelp(x) {
+    if (TOUCH.on) return;
     dark(x, 6, 204, u.liveClock ? 226 : 184, 16); let k = 10; const label = (s, gap = 6) => { k += text(x, s, k, 215, { col: '#d9cfee' }) + gap; };
     k += key(x, 'W', k, 206); k += key(x, 'S', k, 206) + 3; label('BID'); arrow(x, k, 206, 'u'); arrow(x, k + 12, 206, 'd'); k += 27; label('ASK'); arrow(x, k, 206, 'l'); arrow(x, k + 12, 206, 'r'); k += 27; label('BOTH'); if (u.liveClock) { k += key(x, 'X', k, 206) + 3; label('PULL'); }
+  }
+  /** On a phone: the buttons beside the ring. The bid and the ask for one thumb, sliding both and sending for the other. */
+  function thumbs() {
+    if (!TOUCH.on || u.paused) return; const live = u.open && !u.locked, c = u.card;
+    if (live) { TOUCH.pair('BID', 'KeyS', 'KeyW'); TOUCH.pair('ASK', 'ArrowDown', 'ArrowUp'); TOUCH.pair('BOTH', 'ArrowLeft', 'ArrowRight', { side: 'right', glyph: 'sides' }); }
+    if (u.liveClock && live) { TOUCH.chip('ENTER', 'KEEP IT'); TOUCH.chip('X', 'PULL IT'); return; }
+    TOUCH.chip('ENTER', u.coach && (u.more || u.coachN < u.coach.length) ? 'GO ON' : u.review || c?.kind === 'bell' ? 'NEXT' : live ? 'SEND IT' : 'SKIP');
   }
   function vsCard(x) {
     const c = u.card, k = clamp((c.t || 0) / .25), o = clamp((c.t - 1.55) / .3), d = (1 - k * (2 - k)) * 240 + o * o * 240;
@@ -583,7 +592,7 @@ export function createFightScreen(ctx, { rival = 'lenny', demo = false } = {}) {
       S.update(dt, t, beat);
     },
     draw(x, t) {
-      hot.length = 0; if (u.review) return review(x, t);
+      hot.length = 0; thumbs(); if (u.review) return review(x, t);
       if (u.card?.kind === 'vs') return vsCard(x);
       if (u.intro) return;
       if (S.impact) {

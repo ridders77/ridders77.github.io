@@ -1,12 +1,13 @@
 // 2D overlay. Boxes sit on the same chunky 400x225 grid as the 3D, but letters are drawn on a grid twice as fine so they stay
 // easy to read. Every position and size below is in 400x225 units. House style: trading tickets, gaffer tape, ticker lights.
 import { W, H } from './kit.js';
+import { phone } from './touch.js';
 export const FINE = 2; // letter pixels for each overlay pixel
 export const F = { big: '"Press Start 2P"', cap: '"Jersey 20"', txt: '"Jersey 25"' };
 export const C = { paper: '#f3e6c4', paper2: '#e2cf9f', ink: '#2a2030', red: '#d8324a', green: '#1f9a62', tape: '#e9dfc6', amber: '#ffb627', night: '#15121e', line: '#8c7a58', hole: '#1a1324' };
 const SIZE = { big: 8, cap: 23, txt: 31 }, TW = 1000, TH = 90, BASE = 60; // font sizes in letter pixels. big is an 8 px font, doubled below
 const tmp = document.createElement('canvas'), sprites = new Map(), widths = new Map(), colours = new Map(); tmp.width = TW; tmp.height = TH;
-const pen = tmp.getContext('2d', { willReadFrequently: true }), say = (s, f) => f === 'cap' ? String(s).toUpperCase() : String(s);
+const pen = tmp.getContext('2d', { willReadFrequently: true }), say = (s, f) => phone(f === 'cap' ? String(s).toUpperCase() : String(s));
 const rgba = c => { if (!colours.has(c)) { pen.clearRect(0, 0, 1, 1); pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); colours.set(c, new Uint32Array(pen.getImageData(0, 0, 1, 1).data.buffer)[0]); } return colours.get(c); };
 /** Which pixels a word lights up: drawn once off screen, then every edge snapped to on or off. */
 function mask(s, f) {
@@ -44,7 +45,7 @@ export function text(x, s, X, Y, { f = 'cap', col = '#fff', align = 'left', out,
   x.drawImage(q.c, snap(X - (align === 'center' ? q.w * scale / 2 : align === 'right' ? q.w * scale : 0)) - q.ox, snap(Y) - q.oy, q.c.width / FINE, q.c.height / FINE); return q.w * scale;
 }
 export const width = (s, f = 'cap') => { s = say(s, f); const k = f + s; if (!widths.has(k)) { pen.font = `${SIZE[f]}px ${F[f]}`; widths.set(k, Math.ceil(pen.measureText(s).width) * (f === 'big' ? 2 : 1) / FINE); } return widths.get(k); };
-export function wrap(s, max, f = 'txt') { const out = []; for (const para of String(s).split('\n')) { let l = ''; for (const w of para.split(' ')) { const n = l ? l + ' ' + w : w; if (width(n, f) > max && l) { out.push(l); l = w; } else l = n; } out.push(l); } return out; }
+export function wrap(s, max, f = 'txt') { const out = []; for (const para of phone(String(s)).split('\n')) { let l = ''; for (const w of para.split(' ')) { const n = l ? l + ' ' + w : w; if (width(n, f) > max && l) { out.push(l); l = w; } else l = n; } out.push(l); } return out; }
 export const rect = (x, c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
 // a paper order ticket with punched edges
 export function ticket(x, X, Y, w, h, { col = C.paper, head, headCol = C.red, perf = 'tb' } = {}) {

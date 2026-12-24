@@ -4,6 +4,7 @@ import { THREE, T, tex, fitted, fx, limb, mat, box, plane, cyl, sun, point, spec
 import { make } from './cast.js';
 import { lamp, stool } from './props.js';
 import { text, ticket, tape, key, C, dark, rect, wrap, width, bubble, bar, die } from './hud.js';
+import { TOUCH } from './touch.js';
 import * as R from './cards-rules.js';
 
 const GOLD = ['#fff6d8', '#ffd45a', '#ff9a3a'],
@@ -277,6 +278,7 @@ export function createCards(ctx, args = {}) {
 
   /** A key with its label in a dark box. Clickable when given something to do. Returns its width. */
   function chip(x, k, label, X, Y, fn, { col = '#fff', align = 'left' } = {}) {
+    if (TOUCH.chip(k, label)) return 0;
     const w = Math.ceil(width(k) + 11 + (label ? width(label) + 4 : 0)) + 4;
     if (align === 'right') X -= w;
     dark(x, X, Y, w, 18);

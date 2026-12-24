@@ -4,6 +4,7 @@ import { THREE, T, tex, beam as shaft, mat, box, plane, cyl, ball, torus, limb, 
 import { make } from './cast.js';
 import { neon, bag } from './props.js';
 import { text, width, wrap, rect, dark, ticket, tape, key, bubble, die, C } from './hud.js';
+import { TOUCH } from './touch.js';
 import * as M from './options-rules.js';
 
 const B = { x: 140, y: 20, w: 254, h: 176 }, MID = B.x + B.w / 2;                    // the board
@@ -174,6 +175,7 @@ export function createOptions(ctx, args = {}) {
   function chips(x, list) {
     let X = 5;
     for (const [k, label, act] of list) {
+      if (k && TOUCH.chip(k, label)) continue;
       const w = k ? Math.ceil(width(k) + width(label)) + 19 : Math.ceil(width(label)) + 10;
       dark(x, X, 203, w, 18); const n = k ? key(x, k, X + 4, 206) + 3 : 0; text(x, label, X + n + 5, 215, { col: '#fff' });
       if (act) hot.push({ x: X, y: 203, w, h: 18, act }); X += w + 4;

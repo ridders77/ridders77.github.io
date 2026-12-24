@@ -2,6 +2,7 @@
 // parts straight away. It is played on a made-up save that is never written down, so a visitor's own game is left alone.
 import { createTitle } from './title.js';
 import { C, text, rect, ticket, tape, key, width } from './hud.js';
+import { TOUCH } from './touch.js';
 
 export const RECRUITER = new URLSearchParams(location.search).has('recruiter');
 /** The save it is played on: somebody who has met Nana Vega and may open every door, but has been taught nothing yet. */
@@ -45,6 +46,7 @@ export function createBestBits(ctx) {
       });
       const y = 194, me = i === PARTS.length, s = 'PLAY THE WHOLE GAME INSTEAD', w = width(s) + 14;
       tape(x, s, 200, y, { align: 'center', col: me ? '#ffb627' : '#a89fc4', pad: 7 }); hot.push({ x: 200 - w / 2, y, w, h: 13, act: () => { i = PARTS.length; open(); } });
+      if (TOUCH.on) { TOUCH.chip('UP DOWN', 'CHOOSE'); TOUCH.chip('ENTER', 'PLAY'); return; } // on a phone these are buttons beside the picture
       let k = 91; for (const [a, b] of [['UP DOWN', 'CHOOSE'], ['ENTER', 'PLAY'], ['CLICK', 'WORKS TOO']]) { k += key(x, a, k, 210) + 3; text(x, b, k, 219, { col: '#e6dcff', out: '#120c1c' }); k += width(b) + 8; }
     },
   };
@@ -57,7 +59,8 @@ export function putLabel(toList) {
   const style = document.createElement('style');
   style.textContent = '#recruiter{position:fixed;inset:0 0 auto;height:36px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;gap:20px;overflow:hidden;white-space:nowrap;background:#ffcf4a;color:#1d1430;font:20px/36px "Jersey 20",monospace;z-index:2}'
     + '#recruiter b{font:12px/36px "Press Start 2P",monospace;text-transform:uppercase}#recruiter span{flex:1;overflow:hidden;text-overflow:ellipsis}#recruiter a,#recruiter button{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}'
-    + 'body{box-sizing:border-box;padding-top:36px}';
+    + 'body{box-sizing:border-box;padding-top:36px}'
+    + '@media(pointer:coarse){#recruiter{height:28px;gap:0;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));font-size:17px;line-height:28px;justify-content:space-between}#recruiter b{font-size:10px;line-height:28px}#recruiter span{display:none}#recruiter a,#recruiter button{padding:0 8px;line-height:28px}body{padding-top:28px}}';
   document.head.append(style); document.body.append(bar);
   bar.querySelector('button').onclick = e => { e.currentTarget.blur(); toList(); }; // or the next ENTER would press it again
 }

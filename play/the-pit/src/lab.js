@@ -3,6 +3,7 @@ import { THREE, T, fx, mat, box, plane, cyl, ball, torus, limb, group, at, sun, 
 import * as P from './props.js';
 import { make } from './cast.js';
 import { text, ticket, tape, key, dark, rect, bubble, wrap, width, C } from './hud.js';
+import { TOUCH } from './touch.js';
 import * as L from './lab-rules.js';
 
 const GOLD = ['#fff6d8', '#ffd45a', '#ff9a3a'], LETTERS = 42, ROUNDS = { coin: 5, real: 6, napkin: 6 };
@@ -163,6 +164,7 @@ export function createLab(ctx, args = {}) {
   function chips(x, list) {
     let X = 6;
     for (const [k, label, act] of list) {
+      if (k && TOUCH.chip(k, label)) continue;
       const w = Math.ceil(width(k) + 7 + (label ? width(label) + 4 : 0)) + 8; dark(x, X, 204, w, 18);
       const n = key(x, k, X + 4, 207); if (label) text(x, label, X + n + 8, 216, { col: '#fff' });
       if (act) hot.push({ x: X, y: 204, w, h: 18, act }); X += w + 3;

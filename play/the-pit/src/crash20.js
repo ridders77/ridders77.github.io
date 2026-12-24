@@ -5,6 +5,7 @@ import { THREE, V, T, tex, fitted, mat, box, cyl, ball, torus, plane, limb, grou
 import { person, torso } from './rig.js';
 import { make } from './cast.js';
 import { text, tape, rect, wrap, width, key, dark, ticket, C } from './hud.js';
+import { TOUCH } from './touch.js';
 import { chip } from './vending.js';
 import * as K from './crash20-rules.js';
 import { seconds, payTell } from './crash-rules.js';
@@ -163,7 +164,7 @@ export function createCrash20(ctx, args = {}) {
     if (rl.length) { cap(x, 'WHAT REALLY HAPPENED', X, y + 1, GREEN); rl.forEach((s, k) => text(x, s, X, y + 12 + k * 10.6, { f: 'txt', col: INK })); } }
   function sumPad(x) {
     const s = step.s, L = wrap(s.q, PW - 16), Y = 8; if (out) { const W = wrap(s.why, PW - 16); pad(x, s.head, Y, 56 + W.length * 11, '', out.ok ? GREEN : RED); cap(x, 'YOU SAID', PX + 8, Y + 24, SOFT); big(x, String(out.v), PX + 8, Y + 41, out.ok ? GREEN : RED); cap(x, 'ANSWER', PX + 88, Y + 24, SOFT); big(x, s.shown, PX + 88, Y + 41, GREEN); W.forEach((l, i) => text(x, l, PX + 8, Y + 57 + i * 11, { f: 'txt', col: INK })); return; }
-    const h = 74 + L.length * 11; pad(x, s.head, Y, h, s.id === 'tanks' && !inv && first ? 'REAL' : ''); L.forEach((l, i) => text(x, l, PX + 8, Y + 24 + i * 11, { f: 'txt', col: INK })); const y = Y + 22 + L.length * 11; rect(x, INK, PX + 8, y, 84, 22); rect(x, '#fffdf6', PX + 9, y + 1, 82, 20); big(x, typed + (Math.sin(now * 6) > 0 ? '_' : typed ? '' : ' '), PX + 50, y + 17, INK, 'center'); cap(x, s.unit, PX + 97, y + 15, SOFT); [...'1234567890.<'].forEach((d, i) => btn(x, d, PX + 8 + i % 6 * 27.5, y + 25 + (i > 5 ? 12.5 : 0), 26, 11.5, false, () => press(d === '<' ? 'Backspace' : d === '.' ? 'Period' : 'Digit' + d))); }
+    const h = 74 + L.length * 11; pad(x, s.head, Y, h, s.id === 'tanks' && !inv && first ? 'REAL' : ''); L.forEach((l, i) => text(x, l, PX + 8, Y + 24 + i * 11, { f: 'txt', col: INK })); const y = Y + 22 + L.length * 11; rect(x, INK, PX + 8, y, 84, 22); rect(x, '#fffdf6', PX + 9, y + 1, 82, 20); big(x, typed + (Math.sin(now * 6) > 0 ? '_' : typed ? '' : ' '), PX + 50, y + 17, INK, 'center'); cap(x, s.unit, PX + 97, y + 15, SOFT); if (!TOUCH.on) [...'1234567890.<'].forEach((d, i) => btn(x, d, PX + 8 + i % 6 * 27.5, y + 25 + (i > 5 ? 12.5 : 0), 26, 11.5, false, () => press(d === '<' ? 'Backspace' : d === '.' ? 'Period' : 'Digit' + d))); }
   function doorPad(x) {
     const d = K.DOORS[Math.min(door.i, K.DOORS.length - 1)], t = door.told; pad(x, `FIVE WAYS OUT, AT NOON: ${door.i + 1} OF 5`, 10, 176, '', '#6a4ab8'); const k = para(x, `"${d.text}"`, X, 36, PW - 14, INK, 3); void k; cap(x, 'DO YOU KNOW YOUR WORST CASE?', X, 78, BLUE);
     if (!t) { btn(x, '1  YES', X, 88, 81, 30, pickN === 0, () => pickDoor(0)); btn(x, '2  NO', X + 85, 88, 81, 30, pickN === 1, () => pickDoor(1)); para(x, 'Tomorrow is the last day. You have no tank. The price is $10.', X, 138, PW - 14, SOFT, 3); return; }

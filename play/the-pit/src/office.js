@@ -28,6 +28,7 @@ import {
 import * as P from './props.js';
 import { make, who } from './cast.js';
 import { text, ticket, tape, key, dark, rect, bubble, wrap, width, C } from './hud.js';
+import { TOUCH } from './touch.js';
 import * as R from './office-rules.js';
 import { createDay } from './day.js';
 
@@ -461,6 +462,7 @@ export function createOffice(ctx, args = {}) {
   function chips(x, list) {
     let X = 6;
     for (const [k, label, act] of list) {
+      if (k && TOUCH.chip(k, label)) continue;
       const w = Math.ceil(width(k) + 7 + (label ? width(label) + 4 : 0)) + 8;
       dark(x, X, 204, w, 18);
       const n = key(x, k, X + 4, 207);

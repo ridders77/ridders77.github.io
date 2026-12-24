@@ -5,6 +5,7 @@ import { THREE, V, tex, fitted, mat, box, cyl, ball, torus, plane, limb, group, 
 import { person, torso } from './rig.js';
 import * as P from './props.js';
 import { text, tape, rect, wrap, width, key, dark, ticket, C } from './hud.js';
+import { TOUCH } from './touch.js';
 import { chip } from './vending.js';
 import * as K from './crash98-rules.js';
 import { seconds, payTell } from './crash-rules.js';
@@ -214,7 +215,7 @@ export function createCrash98(ctx, args = {}) {
     para(x, `You are at ${to1(r.from)} to 1. ${last.heads > 2 ? 'In a rush' : 'Even on a calm day'} they allow ${r.to}. So they sold ${cash(r.sold)} for you, at double the cost: ${cash(r.cost)}.`, PX + 8, Y + 56, PW - 16, INK, 5); para(x, 'You had no say. Cut before they ring.', PX + 8, Y + 116, PW - 16, RED, 2); }
   function sumPad(x) {
     const s = step.s, L = wrap(s.q, PW - 16), Y = 8, real = !inv && s.id !== 'one'; if (out) { const W = wrap(s.why, PW - 16); pad(x, s.head, Y, 56 + W.length * 11, '', out.ok ? GREEN : RED); cap(x, 'YOU SAID', PX + 8, Y + 24, SOFT); big(x, String(out.v), PX + 8, Y + 41, out.ok ? GREEN : RED); cap(x, 'ANSWER', PX + 88, Y + 24, SOFT); big(x, s.shown.replace('about ', ''), PX + 88, Y + 41, GREEN); W.forEach((l, i) => text(x, l, PX + 8, Y + 57 + i * 11, { f: 'txt', col: INK })); return; }
-    const h = 74 + L.length * 11; pad(x, s.head, Y, h, real ? 'REAL' : ''); L.forEach((l, i) => text(x, l, PX + 8, Y + 24 + i * 11, { f: 'txt', col: INK })); const y = Y + 22 + L.length * 11; rect(x, INK, PX + 8, y, 84, 22); rect(x, '#fffdf6', PX + 9, y + 1, 82, 20); big(x, typed + (Math.sin(now * 6) > 0 ? '_' : typed ? '' : ' '), PX + 50, y + 17, INK, 'center'); cap(x, s.id === 'one' ? '%' : inv ? 'FOR EACH £1' : 'FOR EACH $1', PX + 97, y + 15, SOFT); [...'1234567890.<'].forEach((d, i) => btn(x, d, PX + 8 + i % 6 * 27.5, y + 25 + (i > 5 ? 12.5 : 0), 26, 11.5, false, () => press(d === '<' ? 'Backspace' : d === '.' ? 'Period' : 'Digit' + d))); }
+    const h = 74 + L.length * 11; pad(x, s.head, Y, h, real ? 'REAL' : ''); L.forEach((l, i) => text(x, l, PX + 8, Y + 24 + i * 11, { f: 'txt', col: INK })); const y = Y + 22 + L.length * 11; rect(x, INK, PX + 8, y, 84, 22); rect(x, '#fffdf6', PX + 9, y + 1, 82, 20); big(x, typed + (Math.sin(now * 6) > 0 ? '_' : typed ? '' : ' '), PX + 50, y + 17, INK, 'center'); cap(x, s.id === 'one' ? '%' : inv ? 'FOR EACH £1' : 'FOR EACH $1', PX + 97, y + 15, SOFT); if (!TOUCH.on) [...'1234567890.<'].forEach((d, i) => btn(x, d, PX + 8 + i % 6 * 27.5, y + 25 + (i > 5 ? 12.5 : 0), 26, 11.5, false, () => press(d === '<' ? 'Backspace' : d === '.' ? 'Period' : 'Digit' + d))); }
 
   // ---------- the morning after
   const sheet = (x, head, col = TEAL) => { rect(x, 'rgba(8,4,18,.55)', 0, 0, 400, 225); rect(x, 'rgba(8,4,18,.6)', 11, 12, 384, 190); ticket(x, 8, 8, 384, 192, { perf: '' }); rect(x, col, 8, 8, 384, 17); big(x, head, 15, 21, '#fffaf0'); }, tiny = (x, s, X, Y, col = SOFT, size = 7.6) => { x.font = `${size}px "Jersey 20"`; x.fillStyle = col; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText(s, X, Y); }, pg = (x, i) => cap(x, `${i} OF 4`, 386, 20, '#c8fff2', 'right');

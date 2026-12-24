@@ -7,6 +7,7 @@ import { cat } from './title.js';
 import { make } from './cast.js';
 import * as P from './props.js';
 import { text, ticket, key, dark, bubble, wrap, width, rect, C } from './hud.js';
+import { TOUCH } from './touch.js';
 import { treat } from './treats.js';
 import { SHOP, TOYS, CAPSULE, buy, toggleWear, capsule, collected, owns, worn, dice, dataOf } from './goals.js';
 
@@ -34,6 +35,7 @@ export function chatter(ctx, who, speed = 38) {
 }
 /** A key and what it does, in a dark box that can be clicked. Returns its width. */
 export function chip(x, hot, k, label, X, Y, act, col = '#fff') {
+  if (TOUCH.chip(k, label)) return 0;
   const w = Math.ceil(width(k) + width(label)) + 19;
   dark(x, X, Y, w, 18); const n = key(x, k, X + 4, Y + 3); text(x, label, X + n + 8, Y + 12, { col });
   hot.push({ x: X, y: Y, w, h: 18, act }); return w;

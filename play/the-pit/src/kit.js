@@ -298,8 +298,11 @@ export function createRenderer(canvas) {
       if(fade>0. && by(floor(gl_FragCoord.xy/4.))+.5<fade*1.07) s=vec3(.03,.02,.06);
       gl_FragColor=vec4(s,1.);
     }`, U);
+  let pictures = 0;
   return {
     three: R,
+    /** 0: everything. 1 and up, for slow phones: shadows drawn every third picture, then none at all. */
+    lite: 0,
     /** Size of the 3D picture in its own pixels. Scenes and text never see it: they work in W x H units (400 x 225). */
     size(w, h) {
       if (rtMain.width === w && rtMain.height === h) return;
@@ -308,7 +311,9 @@ export function createRenderer(canvas) {
     /* view = { scene, camera, bg, grade } */
     draw({ scene, camera, bg = '#000', grade = {} }) {
       const G = { ...DEF, ...grade }, back = scene.userData.bg || (scene.userData.bg = new THREE.Color(bg));
-      scene.background = back; camera.layers.enableAll(); R.setRenderTarget(rtMain); R.render(scene, camera);
+      scene.background = back; camera.layers.enableAll();
+      if (this.lite > 1 && !scene.userData.flat) { scene.userData.flat = true; scene.traverse(q => { if (q.isLight) q.castShadow = false; }); }
+      R.shadowMap.autoUpdate = !this.lite || pictures++ % 3 === 0; R.setRenderTarget(rtMain); R.render(scene, camera);
       const fog = scene.fog; scene.background = black; scene.fog = null; scene.overrideMaterial = idMat; camera.layers.set(0);
       R.shadowMap.autoUpdate = false; R.setRenderTarget(rtId); R.render(scene, camera); R.shadowMap.autoUpdate = true;
       scene.overrideMaterial = null; scene.background = back; scene.fog = fog; camera.layers.enableAll();
