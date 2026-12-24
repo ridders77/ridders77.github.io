@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play the market-making study | Ridley Dawrant</title>
+<meta name="description" content="Pick a spread, a delay, a place in the queue and a fee, then watch three minutes of simulated Bitcoin trading and see where the money goes.">
+<link rel="canonical" href="https://ridders77.github.io/market-making/play/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/market-making/play/">
+<meta property="og:title" content="Play the market-making study | Ridley Dawrant">
+<meta property="og:description" content="Pick a spread, a delay, a place in the queue and a fee, then watch three minutes of simulated Bitcoin trading and see where the money goes.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+:root { color-scheme: light; }
+[hidden] { display: none !important; }
+.intro { padding-bottom: 24px; }
+.intro { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 20px; }
+.intro h1 { font-size: clamp(36px, 4.6vw, 64px); line-height: .98; }
+.intro p { max-width: 58em; font-size: 18px; }
+.set { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 12px 28px; padding: 16px var(--side) 12px; }
+.set fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.set legend { padding: 0 0 6px; font-size: 16px; font-weight: 650; }
+.pick { display: flex; gap: 2px; }
+.pick button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 2px; border: 0; background: #fff; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pick [aria-pressed="true"] { background: var(--ink); color: #fff; }
+.pick button:focus-visible { outline-color: var(--buy); position: relative; }
+.set p { padding-top: 6px; font-size: 14px; line-height: 1.35; min-height: 2.7em; }
+.quote { display: block; padding-block: 16px 18px; min-width: 0; }
+.quote .price { display: block; padding: 4px 0 12px; font-size: clamp(25px, 3.8vw, 52px); line-height: 1; font-weight: 750; font-stretch: 108%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.lane { height: 16px; background: rgba(255,255,255,.28); }
+.lane i { display: block; height: 100%; background: #fff; }
+.quote .small { display: block; padding-top: 8px; font-weight: 500; min-height: 1.35em; line-height: 1.35; font-size: 15px; }
+.tape { padding: 14px var(--side) 20px; }
+.tape canvas { display: block; width: 100%; height: clamp(220px, 30vw, 330px); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 28px; justify-content: space-between; font-size: 15px; padding-bottom: 6px; }
+.run { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 14px; }
+.run button { min-height: 52px; padding: 0 22px; border: 2px solid var(--ink); background: none; font-weight: 650; }
+.run .go { background: var(--ink); color: #fff; min-width: 132px; }
+.run [aria-pressed="true"] { background: var(--ink); color: #fff; }
+.run progress { flex: 1 1 160px; height: 6px; appearance: none; border: 0; background: var(--grey); }
+.run progress::-webkit-progress-bar { background: var(--grey); } .run progress::-webkit-progress-value { background: var(--ink); } .run progress::-moz-progress-bar { background: var(--ink); }
+.money .row { grid-template-columns: clamp(128px, 21vw, 290px) minmax(0, 1fr) clamp(76px, 9vw, 120px); }
+.money .total { margin-top: 8px; padding-top: 14px; border-top: 3px solid var(--ink); font-weight: 750; }
+.money .total b { font-size: 26px; }
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 24px 80px; padding-top: 36px; }
+.verdict p + p { padding-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 11px 10px 11px 0; border-bottom: 1px solid #c9c9c9; text-align: right; vertical-align: top; line-height: 1.3; }
+th { font-size: 15px; font-weight: 650; border-bottom: 3px solid var(--ink); }
+th:first-child, td:first-child { text-align: left; } td:last-child, th:last-child { padding-right: 0; }
+.tried { padding-top: 40px; }
+.tried h3 { padding-bottom: 8px; }
+.wide-gap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 40px 80px; align-items: start; }
+@media (max-width: 600px) { .quote .small { min-height: 5em; } body { font-size: 17px; } th, td { font-size: 14px; padding-right: 8px; } .run button { flex: 1 1 40%; padding: 0 10px; } .set { gap: 10px; } .set p { min-height: 0; } .money .row { gap: 10px; font-size: 15px; } .money .row b { font-size: 17px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../../#projects" aria-current="page">Projects</a>
+<a href="../../games/">Games</a>
+<a href="../../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="intro">
+<h1>Can you make money quoting Bitcoin?</h1>
+<p>You're a market maker: you always offer to buy at one price and to sell at a slightly higher one. Pick a setup, press start, and watch which trades make money and which lose it. The market here is simulated, tuned to match my <a href="../../market-making/">study of real order books</a>.</p>
+</section>
+
+<section class="set grey" aria-label="Your setup">
+<fieldset><legend>Spread between your prices</legend><div class="pick" data-key="half"></div><p id="n-half"></p></fieldset>
+<fieldset><legend>Delay before your orders arrive</legend><div class="pick" data-key="delay"></div><p id="n-delay"></p></fieldset>
+<fieldset><legend>Queue ahead of you</legend><div class="pick" data-key="queue"></div><p id="n-queue"></p></fieldset>
+<fieldset><legend>Exchange fee on each trade</legend><div class="pick" data-key="fee"></div><p id="n-fee"></p></fieldset>
+</section>
+
+<section class="quotes" aria-label="Your orders">
+<div class="quote buy"><span>You buy at</span><strong class="price" id="pb">–</strong><div class="lane"><i id="lb"></i></div><span class="small" id="tb"></span></div>
+<div class="quote sell"><span>You sell at</span><strong class="price" id="pa">–</strong><div class="lane"><i id="la"></i></div><span class="small" id="ta"></span></div>
+</section>
+
+<section class="tape">
+<div class="run"><button class="go" id="go">Start</button><button id="slow" aria-pressed="false">Slow motion</button><button id="skip">Skip to the end</button><button id="fresh">New market</button><progress id="bar" max="1" value="0" aria-label="Progress through three minutes"></progress></div>
+<div class="key"><span><b>●</b> filled from the queue &nbsp; <b>✕</b> hit by a sweep</span><span id="count"></span></div>
+<canvas id="c" role="img" aria-label="Price over the last 40 seconds with your buy and sell prices and each fill"></canvas>
+</section>
+
+<section class="band grey" id="where">
+<div class="split">
+<div><h2 id="mh">Where the money goes</h2><p id="ms" style="padding-top:12px">This fills in as you trade. Each run is three minutes of market.</p></div>
+<div class="toggle" role="group" aria-label="Which result" id="view" hidden><button value="run" aria-pressed="false">This run</button><button value="avg" aria-pressed="true">Average hour</button></div>
+</div>
+<div class="rows money" id="money"></div>
+<div class="verdict" id="verdict" hidden><div id="v1"></div><div id="v2"></div></div>
+<div class="tried" id="tried" hidden><h3>Setups you've tried</h3><div style="overflow-x:auto"><table><thead><tr><th>Setup</th><th>Simulated $ an hour</th><th>Real-data study</th></tr></thead><tbody id="log"></tbody></table></div></div>
+</section>
+
+<section class="band">
+<div class="wide-gap">
+<div class="stack">
+<h2>What's real here and what isn't</h2>
+<p><strong>Simulated:</strong> every price and order you see. Real order-book data is too big to put on a page, so this market is made up. It was tuned until quoting at the best price came out close to the study.</p>
+<p><strong>From the study:</strong> the rules for when an order fills, the 0.01 BTC order size, the limit of ten orders' worth of position, and every number labelled as the study's. Those come from replaying strategies through 230 hours of recorded Bitcoin futures data.</p>
+<p><strong>Rougher here:</strong> the wider spreads. The study's wide strategy moved its prices around, so it isn't the same test, and this market punishes wide quotes harder than the real one did. Sweeps also make up more of your volume here, and delay matters less.</p>
+<p><strong>In both:</strong> nobody reacts to your orders, and only the best price on each side is visible.</p>
+<p>The study's code and this page were written with Claude Code, an AI coding assistant, under my direction. <a href="https://github.com/ridders77/market-making-sim">The study's code is on GitHub.</a></p>
+</div>
+<div>
+<h3 style="padding-bottom:8px">How close the simulation gets</h3>
+<table><thead><tr><th>Always at the best price</th><th>Here</th><th>Study</th></tr></thead><tbody id="check"></tbody></table>
+<p class="small" style="padding-top:14px">Dollars are USDT an hour. The first three rows and the last three are with no fee, the rows about the queue are with a 0.5 bp rebate. Unless a row says otherwise, delay is 100 ms and the whole queue is ahead. A basis point (bp) is a hundredth of a percent. The study's 61% also counts fills where the market's price crossed mine. The write-up's 58% leaves those out.</p>
+</div>
+</div>
+</section>
+<script src="engine.js"></script>
+<script src="averages.js"></script>
+<script src="play.js"></script>
+</main>
+<footer class="foot buy">
+<p><a href="../../market-making/">Back to the study</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
