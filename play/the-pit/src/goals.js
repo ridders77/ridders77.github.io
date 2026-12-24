@@ -182,7 +182,7 @@ const wins = (d, k) => (k ? d.wins?.[k] || 0 : sum(d.wins)), losses = d => sum(d
 const beaten = d => size(d.wins), goals = d => room(d, 'goals'), shop = d => room(d, 'vending'), grades = d => Object.values(d.best || {});
 const T = (id, name, line, test, secret = false) => ({ id, name, line, test, secret });
 const skillCup = (k, name) => T('skill-' + k, name, `${SKILL_NAMES[k][0].toLowerCase()} at 60 or more`, d => skill(d, k) >= 60);
-const offers = d => Object.keys(room(d, 'office').day?.offers || {}).length;
+const SAME = { tup: 'zip', mos: 'pon', sal: 'bro' }, offers = d => new Set(Object.keys(room(d, 'office').day?.offers || {}).map(k => SAME[k] || k)).size; // two firms at each of the three steps
 export const TROPHIES = [
   T('signed', 'NAME ON THE DOOR', 'Meet Vega', d => !!d.met?.vega),
   T('first', 'FIRST BLOOD, MOSTLY HIS', 'Win a fight', d => wins(d) >= 1),
@@ -225,7 +225,7 @@ export const TROPHIES = [
   T('unlucky', 'STATISTICALLY DUE', 'Lose 13 fights. That is not how it works', d => losses(d) >= 13, true),
   T('broke', 'FULLY INVESTED', 'Own 5 things and exactly no coins', d => d.coins === 0 && size(shop(d).own) >= 5, true),
   T('day1', 'STARTS ON MONDAY', 'Get an offer on a Full Day', d => offers(d) >= 1),
-  T('day3', 'THREE DESKS, ONE CHAIR', 'Get an offer from all three firms', d => offers(d) >= 3),
+  T('day3', 'THREE DESKS, ONE CHAIR', 'Get an offer at all three steps up', d => offers(d) >= 3),
   T('crash3', 'IT ALL STILL FITS', "Finish all five of Vega's bad days", d => { const c = room(d, 'crash'); return !!(c.goes && c.goes98 && c.goes10 && c.goes20 && c.goes21); }),
 ];
 const playRooms = d => Object.keys(d.rooms || {}).filter(k => !['goals', 'vending', 'film', 'notebook', 'versions', 'ring'].includes(k)).length;
@@ -354,7 +354,7 @@ export const due = (s, night = nightOf()) => filmOf(s).filter(f => !f.due || f.d
 const plain = (x, max) => String(x ?? '').slice(0, max);
 /** The new film list with a mistake added. The same question twice is one reel, started again. */
 export function withMiss(film, m, night) {
-  const reel = { skill: m.skill, q: plain(m.q, 170), yours: plain(m.yours, 70), right: plain(m.right, 70), why: plain(m.why, 210), due: night, wins: 0 };
+  const reel = { skill: m.skill, q: plain(m.q, 170), yours: plain(m.yours, 70), right: plain(m.right, 70), why: plain(m.why, 210), due: night, wins: 0, at: night, ...(m.habit ? { habit: m.habit } : {}) }; // at, habit: for Vega the coach
   const rest = film.filter(f => f.q !== reel.q);
   while (rest.length >= REELS) rest.splice(rest.indexOf(rest.reduce((a, b) => ((b.wins || 0) > (a.wins || 0) ? b : a))), 1);
   return [...rest, reel];

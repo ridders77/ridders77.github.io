@@ -54,7 +54,7 @@ export const PLACES = [
  *   lines(save): the key of the HALL lines for the chat before it, one line picked in turn if it ends in '*'.   ask: the words on the ENTER chip.
  */
 /** What Vega offers at the end of a chat, once you have been in the ring: see talkToVega in main.js. */
-export const CORNER = { screen: 'corner', ask: "VEGA'S CORNER" };
+export const CORNER = { screen: 'corner', ask: "VEGA'S CORNER" }, COACH = { screen: 'corner', args: { coach: 1 }, ask: "TONIGHT'S FIVE" };
 const NAMED = { jack: 'Jack', nano: 'Nano', moe: 'Moe', whale: 'The Whale' };
 const SPAR = { jack: 'ringA', nano: 'ringB' }; // these two are in the ring: talk to them from the ropes
 export const NPCS = [

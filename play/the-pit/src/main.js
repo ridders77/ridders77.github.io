@@ -1,13 +1,15 @@
 // THE PIT: the shell. The title, the hall with its chats, the pause menu, and one slot for whichever screen is open.
 import { createRenderer, free, project, W, H, clamp, lerp } from './kit.js';
 import { FINE, text, tape, key, dark, rect, bubble, wrap, width, ticket, bar, C } from './hud.js';
-import { createHall, NPCS, CORNER } from './hall.js';
+import { createHall, NPCS, CORNER, COACH } from './hall.js';
 import { createTitle } from './title.js';
 import { RECRUITER, LABEL, putLabel, wholeGame } from './recruiter.js';
 import { SCREENS, whyShut } from './screens.js';
 import { createAudio } from './audio.js';
 import { createSave, reward } from './save.js';
 import { LADDER, ready, who, you, outfit } from './cast.js';
+import { callOut, plan as plan5 } from './coach-rules.js';
+import { calling, noteResult } from './mentor-rules.js';
 import { addMiss, award, event, nightOf, repairs, settle, tonight, worn } from './goals.js';
 import { wear } from './vending.js';
 import { RIVAL_CARDS } from './rivals.js';
@@ -80,7 +82,7 @@ const wins = () => save.data.wins.lenny || 0;
 /** Who the arrow floats over: Vega, then Lenny, then the first rival you may fight and have not beaten. */
 const goal = () => {
   const d = save.data;
-  return !d.met.vega ? 'vega' : wins() < 2 ? 'lenny' : RIVAL_CARDS.find(c => !d.wins[c.key] && !c.needs(d))?.key;
+  return !d.met.vega || (wins() && calling(save)?.id === 'tryout') ? 'vega' : wins() < 2 ? 'lenny' : RIVAL_CARDS.find(c => !d.wins[c.key] && !c.needs(d))?.key;
 };
 const ROOMS = Object.keys(SCREENS), effects = () => event(nightOf())?.effects || {};
 const setVolume = () => audio.volume({ music: save.data.settings.music * (effects().music ?? 1), // a very quiet night is quiet
@@ -192,6 +194,7 @@ function keepResult(result, rival, name) {
   if (ready(save.data)) { save.data.rank += 1; promotion = true; }
   const plan = settle(was, save.data, { screen: name, result, rooms: ROOMS }); save.put(plan.change);
   const run = counted(save, name, result); if (run) save.put(run);
+  const seen = noteResult(save, result); if (seen) save.put({ rooms: { ...save.data.rooms, coach: seen } }); // what Vega writes on your card
   if (!gain || gain.t > 0) { gain = { xp: 0, coins: 0, t: 0 }; shownXp = before; }
   gain.xp += r.xp; gain.coins += save.data.coins - was.coins;
   for (const s of [result.say, ...plan.notes]) if (s) toasts.push({ s, t: 0 });
@@ -244,6 +247,8 @@ function use(target) {
   if (target.id === 'basement' && target.open && hall.ringing) return startChat(target, HALL.phone, { end: () => openScreen('basement') });
   if (target.id === 'slip') { const q = ticketNow(save); return startChat(target, q.lines, { end: () => { save.put(q.change); showNews(); } }); }
   if (!target.who) return target.open ? openScreen(target.screen, argsOf(target)) : startChat(target, [target.why]);
+  const first = target.id === 'vega' && d.met.vega && wins() && calling(save); // what your coach wants comes before her stories, but only once a visit
+  if (first && !told.has(`vega-${first.id}`)) { told.add(`vega-${first.id}`); return talkToVega(target); }
   const tale = wins() && !told.has(target.who.key) && chapter(save, target.who.key); if (tale) return hearStory(target, tale);
   if (target.id === 'vega') return talkToVega(target);
   const npc = NPCS.find(n => n.role === target.id && SCREENS[n.screen] && !(n.place && !hall.places[n.place].open));
@@ -263,13 +268,14 @@ function hearStory(target, tale) {
 }
 const argsOf = x => (typeof x.args === 'function' ? x.args(save.data) : x.args) || {};
 function talkToVega(target) {
-  const d = save.data;
+  const d = save.data, want = d.met.vega && wins() ? calling(save) : null, tip = wins() ? callOut(save) : null; // your coach: one habit, five minutes, once a night
+  if (want) return startChat(target, [want.say], { offer: { screen: 'corner', args: want.args, ask: want.ask } });
   if (!d.met.vega) return startChat(target, HALL.vegaFirst, { end: () => save.put({ met: { ...d.met, vega: 1 } }) });
-  const offer = { offer: CORNER }, invite = d.rooms.corner ? [] : HALL.vegaCorner; // her corner: said out loud until you have been
+  const offer = { offer: tip ? COACH : CORNER }, invite = d.rooms.corner ? [] : HALL.vegaCorner; // her corner: said out loud until you have been
   if (!wins()) return d.losses.lenny ? startChat(target, [...linesFor('vegaLost'), ...invite], offer) : startChat(target, linesFor('vegaAgain'));
   const plan = tonight(save, nightOf(), ROOMS), left = plan.tasks.filter(q => !q.done);
-  if (!left.length) return startChat(target, [...linesFor('vegaDone*'), ...invite], offer);
-  startChat(target, [linesFor(save.data.rank > 2 ? `vega${save.data.rank}*` : 'vegaWon*')[0], `Tonight's plan. ${left.map(q => q.text).join('. ')}.`, ...invite], offer);
+  if (!left.length) return startChat(target, [...linesFor('vegaDone*'), ...(tip ? [tip] : invite)], offer);
+  startChat(target, [linesFor(save.data.rank > 2 ? `vega${save.data.rank}*` : 'vegaWon*')[0], `Tonight's plan. ${left.map(q => q.text).join('. ')}.`, ...(tip ? [tip] : invite)], offer);
 }
 function chatNext() {
   const line = chat.lines[chat.line];
@@ -286,7 +292,7 @@ function leaveChat() { sfx('back'); if (chat.tale) { told.add(chat.tale); showNe
 function menuLines() {
   const lines = [['MUSIC', 'music'], ['SOUND', 'sfx'], ['FULL SCREEN', 'full']];
   if (screen) lines.push([screen.spec.leave || 'BACK TO THE HALL', 'leave']);
-  else if (!ceremony && !card) lines.push([unread(save) ? 'YOUR DESK (NEW POST)' : 'YOUR DESK', 'desk'], ['NOTEBOOK', 'notebook'], ['CAREER LADDER', 'ladder']);
+  else if (!ceremony && !card) lines.push([unread(save) ? 'YOUR DESK (NEW POST)' : 'YOUR DESK', 'desk'], ['NOTEBOOK', 'notebook'], ...(wins() ? [[calling(save)?.ask || (plan5(save).done ? "TONIGHT'S FIVE (DONE)" : "TONIGHT'S FIVE, WITH VEGA"), 'coach']] : []), ['CAREER LADDER', 'ladder']);
   return [...lines, ['LEAVE THE GAME', 'site'], ['BACK', 'back']];
 }
 function openMenu() { menu = { i: 0 }; sfx('move'); screen?.made.paused?.(true); }
@@ -299,6 +305,7 @@ function menuDo() {
   if (k === 'ladder') openScreen('career');
   if (k === 'notebook') openScreen('notebook');
   if (k === 'desk') openScreen('desk');
+  if (k === 'coach') openScreen('corner', calling(save)?.args || { coach: 1 });
   if (k === 'site') location.href = '../../games/';
   if (isFader(k)) setFader(k, save.data.settings[k] >= 1 ? 0 : save.data.settings[k] + .125);
 }
@@ -431,7 +438,7 @@ function drawProgress(x) {
   rect(x, '#8f5a14', X + 5, Y + 3, 5, 7); rect(x, '#8f5a14', X + 4, Y + 4, 7, 5); // a coin
   rect(x, '#ffcf4a', X + 5, Y + 4, 5, 5); rect(x, '#fff2b0', X + 6, Y + 5, 1, 3);
   text(x, coins, X + 14, Y + 10, { col: '#ffe9b0' }); bar(x, 393 - 44, Y + 4, 39, part, '#ffb627');
-  if (next?.wins && !gain && !toasts.length && wins()) text(x, 'NEXT JOB: BEAT LENNY AGAIN', 8, Y + 24, { col: '#ffe06a', out: '#2a1030' });
+  if (next?.wins && !gain && !toasts.length && wins()) text(x, goal() === 'vega' ? 'VEGA WANTS A WORD' : 'NEXT JOB: BEAT LENNY AGAIN', 8, Y + 24, { col: '#ffe06a', out: '#2a1030' });
   if (next?.beat && !gain && !toasts.length && d.xp >= next.xp) text(x, 'NEXT JOB: BEAT THE WHALE', 8, Y + 24, { col: '#ffe06a', out: '#2a1030' });
   if (!gain) return;
   const up = clamp(gain.t / .3) * 4, s = `+${gain.xp} XP${gain.coins > 0 ? `  +${gain.coins}` : ''}`;
@@ -482,15 +489,15 @@ function drawHall(x) {
 }
 const HALL_KEYS = ['W A S D, ARROWS OR CLICK: WALK     E: TALK, GO IN', 'N: NOTEBOOK     Q: MENU, LEAVE     F: FULL SCREEN'];
 function drawMenu(x) {
-  const lines = menuLines(), h = 30 + lines.length * 15, hints = TOUCH.on ? [] : screen ? screen.made.keys || screen.spec.keys || [] : HALL_KEYS;
+  const lines = menuLines(), step = lines.length > 8 ? 13.6 : 15, h = 30 + lines.length * step, hints = TOUCH.on ? [] : screen ? screen.made.keys || screen.spec.keys || [] : HALL_KEYS;
   if (TOUCH.on) { TOUCH.clear(); TOUCH.chip('UP DOWN', 'CHOOSE'); if (isFader(lines[menu.i][1])) TOUCH.chip('LEFT RIGHT', 'LOUDER'); TOUCH.chip('ENTER', 'DO IT'); TOUCH.chip('Q', 'BACK'); }
   hot = []; rect(x, 'rgba(12,8,24,.72)', 0, 0, W, H); ticket(x, 104, 42, 192, h, { head: 'PAUSED' });
   lines.forEach(([label, k], i) => {
-    const y = 74 + i * 15; if (i === menu.i) rect(x, '#ffe08a', 110, y - 10, 180, 13);
+    const y = 74 + i * step; if (i === menu.i) rect(x, '#ffe08a', 110, y - 10, 180, 13);
     text(x, label, 118, y, { col: C.ink });
     if (isFader(k)) bar(x, 200, y - 6, 80, save.data.settings[k], C.green, '#c9b68a');
     const act = px => { menu.i = i; if (isFader(k) && px > 196) setFader(k, (px - 200) / 80); else menuDo(); };
-    hot.push({ x: 110, y: y - 11, w: 180, h: 15, act });
+    hot.push({ x: 110, y: y - 11, w: 180, h: step, act });
   });
   if (hints.length) { const w = Math.max(...hints.map(s => width(s))) + 16; dark(x, Math.round(200 - w / 2), 47 + h, Math.ceil(w), hints.length * 13 + 4); } // what is behind must not show through
   hints.forEach((s, i) => text(x, s, 200, 58 + h + i * 13, { align: 'center', col: '#d9cfee' }));

@@ -11,8 +11,8 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), round2 = v => Math.round
 /** The dates on the board. gap: Moody's Baa company bond yield minus the 10-year US Treasury yield (FRED, BAA10Y). calls: you choose here. */
 export const DATES = [
   { id: 'JUL1', day: '1 JUL', year: 1998, on: '1998-07-01', gap: 1.67, calls: true }, { id: 'JUL31', day: '31 JUL', year: 1998, on: '1998-07-31', gap: 1.71, calls: true },
-  { id: 'AUG17', day: '17 AUG', year: 1998, on: '1998-08-17', gap: 1.74, calls: true }, { id: 'AUG21', day: '21 AUG', year: 1998, on: '1998-08-21', gap: 1.80, calls: true },
-  { id: 'AUG31', day: '31 AUG', year: 1998, on: '1998-08-31', gap: 2.06, calls: true }, { id: 'SEP10', day: '10 SEP', year: 1998, on: '1998-09-10', gap: 2.25, calls: true },
+  { id: 'AUG21', day: '21 AUG', year: 1998, on: '1998-08-21', gap: 1.80, calls: true },
+  { id: 'AUG31', day: '31 AUG', year: 1998, on: '1998-08-31', gap: 2.06, calls: true }, 
   { id: 'SEP23', day: '23 SEP', year: 1998, on: '1998-09-23', gap: 2.38, calls: true }, { id: 'OCT8', day: '8 OCT', year: 1998, on: '1998-10-08', gap: 2.65, calls: true },
   { id: 'OCT16', day: '16 OCT', year: 1998, on: '1998-10-16', gap: 2.77, calls: true }, { id: 'NOV30', day: '30 NOV', year: 1998, on: '1998-11-30', gap: 2.45, calls: true },
   { id: 'DEC31', day: '31 DEC', year: 1998, on: '1998-12-31', gap: 2.58, calls: false }, { id: 'FEB26', day: '26 FEB', year: 1999, on: '1999-02-26', gap: 2.24, calls: false },
@@ -58,7 +58,7 @@ export function shuffled(seed) {
   return out.map(round2);
 }
 /** An invented autumn worth playing: the gap goes over Vega's upper line while you can still choose, and never closes to nothing. */
-export function invented(seed) { for (let k = 0; k < 4000; k++) { const p = shuffled(seed % 100000 + k * 13 + 1); if (Math.min(...p) > 1.4 && p.slice(3, 9).some(v => v > WIDE + .05) && p.slice(0, 3).every(v => v < THIN)) return p; } return shuffled(1); }
+export function invented(seed) { for (let k = 0; k < 4000; k++) { const p = shuffled(seed % 100000 + k * 13 + 1); if (Math.min(...p) > 1.4 && p.slice(3, 7).some(v => v > WIDE + .05) && p.slice(0, 3).every(v => v < THIN)) return p; } return shuffled(1); }
 
 /** Play it. choose(i) gives a whole number of pounds held for each £1 of your own, or null to leave it alone. */
 export function createPot({ path = real() } = {}) {
@@ -122,9 +122,9 @@ export const FUND = { JUL1: { own: 4.8, held: 129, when: 'END OF 1997' }, JUL31:
 // ---------- the script. news: real, and known by that day. say: Vega, made up. once: only on the first go
 export const NEWS = {
   JUL1: ['A big fund in Connecticut made about 40% a year in 1995 and 1996, with this kind of trade.', 'P'], JUL31: ['Reported: a big Wall Street bank is closing its own desk of trades like yours.', 'W'],
-  AUG17: ['Russia lets its currency fall, and stops paying some of its debts.', 'P'], AUG21: ['Russia has frightened everyone. They want only the safest things to hold.', 'P'],
-  AUG31: ['Everyone runs for what is safest and easiest to sell. Gaps open in many countries at once.', 'P'], SEP10: ['The fund told its investors: down 52% this year. It asked them for new money.', 'N'],
-  SEP23: ['14 firms put about $3.6 billion into the fund, for 90% of it. The Fed, the US central bank, was the host.', 'P, N'], OCT8: ['The Fed has cut its interest rate, from 5.50% to 5.25%, to calm things down.', 'F'],
+  AUG21: ['On the 17th Russia let its currency fall and stopped paying some debts. Everyone wants what is safe.', 'P'],
+  AUG31: ['Everyone runs for what is safest and easiest to sell. Gaps open in many countries at once.', 'P'],
+  SEP23: ['The fund was down 52%. So 14 firms put about $3.6 billion into it, for 90%. The Fed was the host.', 'P, N'], OCT8: ['The Fed has cut its interest rate, from 5.50% to 5.25%, to calm things down.', 'F'],
   OCT16: ['The Fed cut its rate again yesterday, to 5.00%.', 'F'], NOV30: ['A third cut came on 17 November, to 4.75%.', 'F'], MAR31: ['The gap is 2.31. From 2.77, it came nearly half way back, not all the way.', 'F'],
 };
 export const INTRO = [
@@ -138,12 +138,10 @@ export const SAY = {
   JUL1: ['Your turn. How much will you hold for each £1 of your own? The next desk went in at 26, and has already chosen a boat. I am not marking July, so try what you like.'],
   JUL31: L => [L < 2 ? "You'd need glasses to see a move that small. At 1 to 1 your money hardly noticed. Now watch what borrowing does to a small move." : `You'd need glasses to see a move that small. Your own money noticed, though, because you hold ${times(L)} times as much. That's borrowing for you.`],
   JUL31b: ["Here's MY TEST. Say the gap opens 0.20 by the next date. Would you still be under 15 to 1? Over that, in a rush, the lender rings and sells for you."],
-  AUG17: ['And MY SIZES. Gap under 2.00: little pay, a long way to fall, so hold 2 or 3. Over 2.50: good pay, so buy, 7 or more, if it passes my test. In between, sit still.'],
-  AUG21: ['See the heads by the door? They hold what you hold, and they want out. Each head makes it dearer to sell. Three heads, and the lender gets nervous.'],
+  AUG21: ['And MY SIZES. Gap under 2.00: little pay, a long way to fall, so hold 2 or 3. Over 2.50: good pay, so buy, 7 or more, if it passes my test. In between, sit still.', 'See the heads by the door? They hold what you hold, and they want out. Each head makes it dearer to sell. Three heads, and the lender gets nervous.'],
   AUG31: ['Look at the bottom of its tower. It did nothing, and it is standing on a biscuit. And 0.26 has happened now, so my test gets harder: half as much again, 0.39.'],
   NEXT: (L, sold) => [`That was the next desk. Same bonds as you, same idea, ${times(L)} to 1 by the end. They had to sell ${pounds(sold)}, and everybody else was selling too. There was nobody to sell it to.`],
-  SEP10: ["Asking is honest. But now the whole street knows it must sell, so they sit and wait for a lower price."],
-  SEP23: ['So the Fed lent a room and some coffee. The firms lent the money.'],
+  SEP23: ['It asked for new money first. Then the whole street knew it had to sell, and waited. So the Fed, the US central bank, lent a room and some coffee. The firms lent the money.'],
   OCT8: ["It's gone quiet on this floor too. But look what the gap pays now. This is what being small was FOR. Buy, but pass my test: nobody rings a bell when it's at its widest."],
   OCT16: ["We shut last Friday. Ours was wheat and bread; that is another story. One screen's still on. So: has anybody got money left?"],
   NOV30: ['Last choice. Then you hold it to the end of March, whatever comes. 2.45 is between my two lines. So what do we do between the lines?'],

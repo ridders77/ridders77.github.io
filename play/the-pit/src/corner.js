@@ -1,19 +1,28 @@
 // VEGA'S CORNER: a quiet, untimed place to learn the craft behind the ring fights. Four drills, a mixed round of six prices, and the
 // cool-down: your own worst prices from a fight, one at a time. All the maths is in corner-rules.js, which takes it from the ring's own
-// rules; this file is the room, the chalk board and the talking.   args: { cool: { rival, seed, demo, level, quotes } } for the cool-down.
+// rules; this file is the room, the chalk board and the talking. TONIGHT'S FIVE is Vega as your coach: coach-rules.js reads your mistakes,
+// names the habit behind them and sets eight questions on it a night. mentor-rules.js is the rest of her: the tryout, what were you thinking,
+// the debrief, training after a rejection, the surprise test and your card.
+// args: { coach: 1 } to go straight to tonight's five, { tryout: 1 }, { train: 1 }, { test: 1 }, { debrief: 1 }, { card: 1 }, { cool: { rival, seed, demo, level, quotes } } for the cool-down.
 import { THREE, V, tex, fitted, mat, box, cyl, ball, torus, plane, limb, group, at, OL, bake, fx, point, spot, pool, beam, specks, reseed, rr, rnd, lerp, clamp, project, cam, T, speckle } from './kit.js';
 import { make } from './cast.js';
 import * as P from './props.js';
-import { text, tape, rect, wrap, width, key, die, bubble, dark, C } from './hud.js';
+import { text, tape, rect, wrap, width, key, die, bubble, dark, ticket, C } from './hud.js';
 import { TOUCH } from './touch.js';
 import { chip } from './vending.js';
 import * as K from './corner-rules.js';
+import * as CO from './coach-rules.js';
+import * as M from './mentor-rules.js';
+import * as DAY from './day-rules.js';
+import { nightOf } from './goals.js';
 import { RIVALS } from './rivals.js';
 
 const CHALK = '#f2f6ee', DIM = '#a9bdb2', SLATE = '#1f302c', GOLD = '#ffd45a', RED = '#ff7a6a', GREEN = '#7dffb4', BLUE = '#8fd4ff', NIGHT = '#120c1c', num = K.show;
 const ITEMS = [
+  { id: 'coach', name: "TONIGHT'S FIVE", line: 'What keeps going wrong.' },
   { id: 'fair', name: 'FAIR', line: 'What is the total worth?' }, { id: 'wide', name: 'WIDE OR TIGHT', line: 'He may have seen the dice.' },
   { id: 'lean', name: 'LEAN', line: 'You are holding too much.' }, { id: 'follow', name: 'FOLLOW', line: 'He bought. Now what?' }, { id: 'six', name: 'SIX PRICES', line: 'All of it at once, no clock.' },
+  { id: 'card', name: 'YOUR CARD', line: 'What I know about you.' },
 ];
 const HELLO = ["Sit down. The bell can't find you here.", 'No clock, no crowd. Just you, me and six-sided liars.', "Kettle's on. It's always on. Pick something.", 'Nobody ever lost a fight on that stool. Sit.', 'Take your time. I mean it. I charge nothing for time.'];
 const YES = ['Yes.', "That's it.", 'Clean.', 'Good. Again.', "I'd have said the same, but slower."], NO = ['Not yet.', 'Close the eyes, look again.', "No. That's why there's a kettle.", 'Everyone does that once.'], CLOSE = ['Nearly.', 'Warm. Not hot.'];
@@ -69,7 +78,7 @@ export function createCorner(ctx, args = {}) {
   scene.fog = new THREE.Fog('#1a1030', 8, 24);
 
   // ---------- what is on the board
-  let mode = args.cool ? 'wait' : 'menu', pickN = ITEMS.findIndex(q => q.id === args.drill); if (pickN < 0) pickN = Math.max(0, ITEMS.findIndex(q => q.id !== 'six' && !mine()[q.id])); // the first one you have not done
+  let mode = args.cool ? 'wait' : 'menu', pickN = ITEMS.findIndex(q => q.id === args.drill); if (pickN < 0) pickN = Math.max(0, CO.plan(save).done || CO.plan(save).blank ? ITEMS.findIndex(q => !['six', 'coach', 'card'].includes(q.id) && !mine()[q.id]) : 0); // tonight's five, then the first one you have not done
   let job = null, q = null, bid = 0, ask = 0, typed = '', out = null, view = null, step = 0, shown = 0, age = 0, now = 0, marks = [], moved = false, zoom = mode === 'menu' ? 0 : 1, stay = 0;
   let line = '', n = 0;
   const say = s => { line = s; n = 0; }, typing = () => n < line.length, pickOf = a => a[Math.random() * a.length | 0];
@@ -115,6 +124,8 @@ export function createCorner(ctx, args = {}) {
 
   // ---------- the way through a go
   function start(id) {
+    if (id === 'coach') return M.tryoutDue(save) ? openTryout() : openPlan();
+    if (id === 'card') return openCard();
     marks = []; shown = 0; out = null; zoomTo = 1; sfx('confirm');
     if (id === 'six') { job = { id, of: 6, game: K.sixPrices(ctx.seed + (mine().six?.goes || 0) * 977 + 13) }; return next(); }
     job = { id, of: ASKS, steps: example(id), ...{ level: levelOf(id), run: 0 } }; step = 0; mode = 'show'; showStep();
@@ -125,36 +136,97 @@ export function createCorner(ctx, args = {}) {
     q = { kind: 'price', view, up: view.up, hidden: view.hidden, tell: view.tell }; deal(view.up, view.hidden); react('hips', 'talk', .1);
     say(`Towel. Water. Now, ${list.length > 1 ? `the ${list.length === 2 ? 'two' : 'three'} that cost you most` : 'the one that cost you most'}. Not to be cruel: it's the cheapest lesson in the building.`);
   }
+  // Vega as your coach: first what she has seen, then eight questions on it, then how the nights add up
+  let P5 = null, planN = 0, hold = 0;
+  const habit = () => CO.HABITS[P5.list[planN].id], times = (k, s) => `${k} ${s}${k === 1 ? '' : 's'}`, clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  function openPlan() { P5 = CO.plan(save); planN = 0; job = q = view = out = null; mode = 'plan'; zoomTo = 1; age = 0; sfx('paper'); react('hips', 'talk', .1); aboutHabit(P5.done ? `You've done tonight's: ${P5.done.good} of ${P5.done.of}. Come back tomorrow, that's how it sticks. Or go again, I'm not your mother.` : ''); }
+  function aboutHabit(first) {
+    const h = P5.list[planN], g = CO.goodNights(save, h.id); if (first) return say(first);
+    say(h.seen + h.fights < 2 && !g && !P5.blank && !planN && !h.check ? `${save.data.rooms.coach?.tryout ? 'From what I saw in your tryout, we start here.' : 'I saw this once, so we start here.'} ${habit().rule}` : P5.blank ? "I've not seen you slip up yet, so I've nothing to go on. We'll start with this one and find something." : h.check ? "You mended this one a while ago. Let's see if it stayed mended." : g ? `${habit().say} ${g === 1 ? 'One good night' : 'Two good nights'} so far. Three mends it.` : planN ? `${habit().say} This one can wait, but it's your five minutes.` : `${habit().say} Eight questions, about five minutes. We'll fix it.`);
+  }
+  function startCoach() {
+    const h = P5.list[planN], drill = habit().drill, lesson = drill && !mine()[drill]?.goes ? example(drill) : null; marks = []; shown = 0; out = null; zoomTo = 1; hold = 0; sfx('confirm');
+    job = { id: 'coach', habit: h.id, of: CO.OF, level: P5.level[h.id], run: 0, used: [], asked: [], whys: [], row: 0, hints: M.ASKS, prev: CO.goodNights(save, h.id) }; if (!lesson) return next(); job.steps = lesson; step = 0; mode = 'show'; showStep(); // a drill you have never done starts with its lesson
+  }
+  function finishCoach() {
+    const h = CO.HABITS[job.habit], first = !CO.plan(save).done, all = marks.map((ok, i) => ({ habit: job.asked[i], ok })), r = CO.finish(save, job.habit, all, job.level), old = mine()[h.drill] || {}, left = CO.CURE - r.nights; mode = 'end'; job.good = r.good; job.res = r; job.earned = CO.coachPay(all, first);
+    if (h.drill) keep({ [h.drill]: { level: Math.max(old.level || 0, job.level), best: old.best || 0, goes: (old.goes || 0) + 1 } }); save.put({ rooms: { ...save.data.rooms, coach: r.coach } }); ctx.record({ ...job.earned, coach: true });
+    const fine = r.good >= CO.GOOD; sfx(r.mended || fine ? 'levelup' : 'paper', { vol: .7 }); react(fine ? 'fist' : 'hips', fine ? 'happy' : 'idle', 2.4); if (r.mended) you.pose('cheer');
+    say(r.mended ? "Three good nights. That one's mended. I'll check it again when you've forgotten about it, and I'll find you a new one." : fine ? `${r.good} of ${job.of}. That's a good night. ${left === 1 ? 'One more' : `${left} more`}, on ${left === 1 ? 'another night' : 'other nights'}, and I'll call it mended.` : `${r.good} of ${job.of}. ${CO.GOOD} makes a good night. Keep one thing: ${h.rule[0].toLowerCase()}${h.rule.slice(1)}`);
+  }
+  // ---------- the rest of her. tell: a page with a title and one key. Tryout, training and test are all jobs like any other: next() asks, answer() marks
+  let page = null, later = '', whyId = '', whyN = 0, order = [0, 1, 2], left5 = 0, deb = null, debN = 0;
+  const silent = () => job?.id === 'tryout' || job?.id === 'test', putCoach = coach => save.put({ rooms: { ...save.data.rooms, coach } }), night = nightOf(), day = () => save.data.rooms.office?.day || {};
+  function tell(p) { page = p; job = q = view = out = null; mode = 'brief'; zoomTo = 1; age = 0; sfx('paper'); react('hips', 'talk', .1); say(p.say); }
+  function begin(j) { marks = []; shown = 0; out = null; zoomTo = 1; hold = 0; later = ''; job = { used: [], asked: [], whys: [], row: 0, hints: M.ASKS, run: 0, ...j }; sfx('confirm'); if (!job.steps) return next(); step = 0; mode = 'show'; showStep(); }
+  const openTryout = () => tell({ title: 'THE TRYOUT', right: 'ABOUT 5 MINUTES', rows: [['TWO SUMS', 'Paper is allowed.'], ['TWO QUOTES', 'What are some dice worth?'], ['TWO BETS', 'Good bet, or bad one?']], foot: 'NOBODY PASSES OR FAILS THIS.', key: 'BEGIN', say: "I don't know you yet, so show me. Six questions, no marks, no help. If you don't know one, have a go anyway. A wrong answer tells me more than a blank.", go: () => begin({ id: 'tryout', of: M.TRY.length }) });
+  function openTrain() {
+    const t = day().train; if (!t || t.done) return openPlan(); const f = DAY.firmOf(t.firm), name = DAY.NAMES[t.round];
+    tell({ title: f.name, right: `${t.total} OF 100. THE BAR IS ${f.bar}`, train: t, firm: f, key: 'TRAIN IT', say: `${name} cost you this one. ${t.under ? `${t.marks[t.round]} is under their floor of ${f.floor}, and that's a no by itself.` : `It lost you ${t.points} of their 100 points, more than anything else.`} We fix that, and then you go to somebody else.`,
+      go: () => { const h = CO.HABITS[t.habit], level = M.trainLevel(save, t.habit, f.tier), steps = h?.drill && !mine()[h.drill]?.goes ? example(h.drill) : null, chat = t.habit === 'chat' ? DAY.chatDrill(M.TRAIN, ctx.seed + 5) : null; begin({ id: 'train', of: M.TRAIN, habit: t.habit, level: chat ? 0 : level, steps, chat, t }); } });
+  }
+  function openTest() { const ids = M.testDue(save, night); if (!ids.length) return openPlan(); tell({ title: 'SURPRISE TEST', right: `${M.CLOCK} SECONDS EACH`, rows: [['SIX QUESTIONS', `${M.TEST_PASS} right is a pass.`], ['NO HELP', 'No hints. No answers until the end.'], ['WHY NOW', 'Did it stay mended?']], foot: ids.slice(0, 2).map(h => CO.HABITS[h].name).join(', '), key: 'BEGIN', say: "I'm not your coach for the next six questions. I'm the one across the table, and I don't smile. Ready or not is not a question they ask.", go: () => begin({ id: 'test', of: M.TEST, ids, plan: M.testPlan(save, ids, night) }) }); }
+  function openDebrief() { deb = M.debrief(save, night); debN = 0; job = q = view = out = null; mode = 'debrief'; zoomTo = 1; age = 0; sfx('paper'); react('hips', 'talk', .1); putCoach(deb.coach); say(`First, what went well. ${deb.good.say}`); }
+  function openCard(after) { job = q = view = out = null; mode = 'card'; page = { after }; zoomTo = 1; age = 0; sfx('paper'); react('point', 'idle', .1); const all = M.cardOf(save), seen = all.filter(a => a.state !== 'blank'), low = [...seen].sort((a, b) => a.value - b.value)[0], none = all.find(a => a.state === 'blank'); say(after?.say || (!seen.length ? "Blank. Everybody starts blank. Do anything in this building and I'll write down how it went." : save.data.rooms.coach?.free ? "Look at that. I've nothing left to tell you. Come and sit down anyway." : `${low.value >= M.READY ? 'Nothing under the line. Good.' : `Lowest is ${low.name.toLowerCase()}, at ${low.value}. The line is ${M.READY}: about what an interview wants.`} ${none ? `I've not seen your ${none.name.toLowerCase()} yet.` : ''}`)); }
+  function finishTryout() { const r = M.tryoutResult(save, marks, night), n = k => r.got[k] / 2; putCoach(r.coach); ctx.record({ xp: 40, coins: 8, skill: { mental: n('sums'), market: n('quote'), bets: n('bet') }, tryout: true }); react('hips', 'happy', 2); sfx('levelup', { vol: .6 }); openCard({ say: r.say, key: "SEE TONIGHT'S FIVE", go: openPlan }); }
+  function finishTrain() {
+    const good = marks.filter(Boolean).length, t = job.t, pass = good >= M.PASS, to = DAY.sisterOf(t.firm), on = pass && DAY.stateOf(DAY.applied(day(), night), to.id, night) !== 'done'; if (pass) save.put({ rooms: { ...save.data.rooms, office: { ...save.data.rooms.office, day: DAY.applied(day(), night) } } });
+    const k = { numbers: 'mental', talk: 'prob', market: 'market' }[t.round] || CO.HABITS[t.habit]?.skill; ctx.record({ xp: 20 + good * 6, coins: 3 + good, ...(k ? { skill: { [k]: good / job.of } } : {}), train: true }); mode = 'end'; job.good = good; job.pass = pass; job.to = to; job.on = on; sfx(pass ? 'levelup' : 'paper', { vol: .7 }); react(pass ? 'fist' : 'hips', pass ? 'happy' : 'idle', 2.4);
+    say(pass ? `${good} of ${job.of}. That'll do. I rang somebody at ${to.name}. ${on ? "They'll see you now. Different people, different questions, same you, only better at this." : "They've seen you tonight as well, so they'll have you back after 5 in the morning."}` : `${good} of ${job.of}. ${M.PASS} and I'll ring somebody for you. Not before: I don't send people out to lose twice the same way.`);
+  }
+  function finishTest() { const all = marks.map((ok, i) => ({ habit: job.asked[i], ok })), r = M.testResult(save, job.ids, all, night); putCoach(r.coach); job.good = r.good; job.res = r; mode = 'end'; const by = {}; for (const m of all) (by[CO.HABITS[m.habit].skill] ||= []).push(+m.ok); job.earned = { xp: 30 + r.good * 10 + (r.pass ? 40 : 0), coins: 5 + r.good * 2 }; ctx.record({ ...job.earned, skill: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length])), test: true });
+    sfx(r.pass ? 'levelup' : 'paper', { vol: .8 }); react(r.pass ? 'cheer' : 'hips', r.pass ? 'happy' : 'idle', 3); if (r.pass) you.pose('cheer'); say(r.free ? "That's it, then. I've nothing left to tell you. Go and sit in front of somebody who writes your name down. And come back and tell me. The kettle will be on." : r.pass ? `${r.good} of 6, with nobody helping. That one's yours now. I'll stop going on about it.` : `${r.good} of 6. Better in here than in there. ${r.lost.length ? `${CO.HABITS[r.lost[0]].name[0]}${CO.HABITS[r.lost[0]].name.slice(1).toLowerCase()} goes back on the list, and I'll be nicer about it.` : 'The mended ones held. The others need a look.'}`); }
+  /** H: her rule for this kind of question, while there are hints left. */
+  function hint() { if (mode !== 'ask' || job.help !== 1 || job.hints < 1 || job.hinted) return false; job.hints--; job.hinted = true; sfx('select'); react('point', 'talk', 1.2); say(M.ruleFor(q, job.habit)); return true; }
+  function sayWhy(at) { const k = order[at], w = M.WHY[whyId][k]; if (!w || typing()) return; const h = M.hearWhy(save, whyId, k, night); putCoach(h.coach); mode = 'told'; out.t = 0; later = out.words; sfx(w[2] ? 'combo' : 'select'); react(w[2] ? 'fist' : 'hips', w[2] ? 'happy' : 'talk', 1.4); say(h.say); }
   let zoomTo = zoom;
   function showStep() {
     const s = job.steps[step], last = q; q = { ...s, kind: 'show', up: s.up || s.view.up, hidden: s.hidden ?? s.view.hidden, tell: s.view?.tell, sameDice: last?.kind === 'show' && String(last.up) === String(s.up || s.view.up) && last.hidden === (s.hidden ?? s.view.hidden) }; view = s.view || null; out = null; moved = false; if (!q.sameDice) { age = 0; deal(q.up, q.hidden); }
     if (s.at) open(...s.at); say(s.say); react('point', 'idle', .1);
   }
   function next() {
-    typed = ''; out = null; age = 0; moved = false;
-    if (marks.length >= job.of) return finish();
-    const i = marks.length;
-    if (job.id === 'six') { view = job.game.now(); q = { kind: 'price', view, up: view.up, hidden: view.hidden, tell: view.tell, ask: `${job.game.fresh ? (i ? 'A NEW client on the line.' : 'First client.') : `Same client. ${K.history(view)}`} ${{ tie: 'He straightens his tie.', sweat: 'He is sweating.' }[view.tell] || 'No tell.'} Your price?` }; }
+    typed = ''; out = null; age = 0; moved = false; later = '';
+    if (marks.length >= job.of) return ({ coach: finishCoach, tryout: finishTryout, train: finishTrain, test: finishTest }[job.id] || finish)();
+    const i = marks.length, seed = ctx.seed + 101 * (i + 1); left5 = job.id === 'test' ? M.CLOCK : 0; sel4 = -1;
+    if (job.id === 'tryout') { q = M.tryoutQuestion(i, seed, marks, job.used); if (q.id) job.used.push(q.id); view = q.view || null; }
+    else if (job.id === 'train') { q = job.chat ? { kind: 'pick', ...job.chat[i], ask: job.chat[i].ask } : M.trainQuestion(job.habit, job.level, seed + 31 * (day().days || 0), i, job.used); if (q.id) job.used.push(q.id); view = q.view || null; }
+    else if (job.id === 'test') { const id = job.plan[i]; job.asked[i] = id; q = CO.coachQuestion(id, save.data.rooms.coach?.level?.[id] || 2, seed, i, job.used); if (q.id) job.used.push(q.id); view = q.view || null; }
+    else     if (job.id === 'coach') { const id = CO.turnOf(P5, job.habit, i); job.asked[i] = id; q = CO.coachQuestion(id, id === job.habit ? job.level : P5.level[id], ctx.seed + 101 * (i + 1) + 7 * (save.data.rooms.coach?.total || 0) + 13 * (save.data.rooms.coach?.days?.length || 0), i, job.used); if (q.id) job.used.push(q.id); view = q.view || null; }
+    else if (job.id === 'six') { view = job.game.now(); q = { kind: 'price', view, up: view.up, hidden: view.hidden, tell: view.tell, ask: `${job.game.fresh ? (i ? 'A NEW client on the line.' : 'First client.') : `Same client. ${K.history(view)}`} ${{ tie: 'He straightens his tie.', sweat: 'He is sweating.' }[view.tell] || 'No tell.'} Your price?` }; }
     else if (job.id === 'cool') { const { view: v, e } = job.list[i]; view = v; q = { kind: 'price', view, up: v.up, hidden: v.hidden, tell: v.tell, was: e, ask: `Round ${v.round + 1}, price ${v.beat + 1}. ${K.history(v)} ${K.history(v) ? 'Then you' : 'You'} said ${num(e.bid)} at ${num(e.ask)}. ${toldYou(e)} What should it have been?`.replace('  ', ' ') }; }
     else { q = K.question(job.id, job.level, ctx.seed + 101 * (i + 1) + 7 * (mine()[job.id]?.goes || 0), i); view = q.view || null; }
     if (view) { if (q.was) open(q.was.bid, q.was.ask); else middle(); }
-    mode = 'ask'; deal(q.up, q.hidden); say(q.ask); react('hips', 'idle', .1);
+    mode = 'ask'; deal(q.up || [], q.hidden || 0); job.hinted = false; job.help = job.id === 'coach' ? M.helpAt(save, job.asked[i], job.row) : job.id === 'train' ? 0 : null; if (silent() || q.kind === 'pick' || job.help === 0) say(askLine(i)); else say(q.kind === 'word' ? (job.id === 'coach' && job.asked[marks.length] !== job.habit ? 'Something else, to keep you honest. Paper is allowed.' : pickOf(['Read it twice. Paper is allowed.', 'Say the plan out loud, then do the sum.', 'What is it really asking? Start there.', 'Rough number first. Then the real one.'])) : q.ask); react('hips', 'idle', .1);
+  }
+  /** What she says as a question goes up. With all the help on, her rule comes first, as long as it still fits in three lines. */
+  function askLine(i) {
+    const ask = q.kind === 'word' ? '' : q.kind === 'pick' ? '' : q.ask, fits = s => wrap(s, 368).length < 4, lead = job.id === 'tryout' ? M.TRY_SAY[i] : job.id === 'test' ? (ask ? '' : pickOf(['Go on.', "I'm listening.", 'Next.', 'In your own time. No, in mine.'])) : q.kind === 'pick' ? pickOf(['Say it how you would really say it.', "They ask this one a lot.", 'Read all four. The nice one is not always the right one.']) : (r => `Remember: ${r[0].toLowerCase()}${r.slice(1)}`)(M.ruleFor(q, job.habit));
+    return [lead, ask].filter(Boolean).join(' ') && fits(`${lead} ${ask}`) ? `${lead} ${ask}`.trim() : ask || lead;
   }
   const toldYou = e => { const d = e.damage; return d.to === 'you' ? `It cost you ${d.amount}.` : d.to === 'them' ? `It landed for ${d.amount}, but there was more in it.` : 'Nobody traded.'; };
-  function answer() {
-    let ok, soft = false;
-    if (q.kind === 'price') {
+  /** sel4: which card you point at, for a question with things to say. */
+  let sel4 = -1;
+  function answer(late) {
+    let ok, soft = false, fault = '';
+    if (late && (q.kind === 'pick' || (q.kind !== 'price' && !Number.isFinite(parseFloat(typed))))) { ok = false; out = { ok, given: 'NOTHING', why: '' }; }
+    else if (q.kind === 'pick') { const c = q.picks[sel4]; if (!c) return void sfx('back'); ok = c[1] >= 1; soft = !ok && c[1] >= .4; out = { ok, pick: sel4, why: c[2] }; if (!ok) ctx.miss?.({ skill: 'stats', q: q.ask.slice(0, 160), yours: c[0].slice(0, 60), right: q.picks.find(a => a[1] >= 1)[0].slice(0, 60), why: c[2] }); }
+    else if (q.kind === 'price') {
       const j = job.id === 'six' ? job.game.send(bid, ask) : K.judge(view, bid, ask); ok = j.clean; soft = !ok && j.cost <= view.P.tolerance + 1.2; out = { ok, j, why: K.why(view, bid, ask) };
       if (job.id === 'six') out.did = j.side ? `${j.side > 0 ? 'BUYS' : 'SELLS'} ${j.lots} AT ${num(j.price)}` : j.dmg < 0 ? 'HANGS UP' : 'PASSES';
-      if (!ok) ctx.miss?.({ skill: 'market', q: `${tellWords(q.tell)} Showing ${q.up.join(' and ')}, ${q.hidden} more hidden${view.pos ? `, you hold ${sign(view.pos)}` : ''}${view.past.length ? ', he has traded before' : ''}. Price?`.slice(0, 90), yours: `${num(bid)} at ${num(ask)}`, right: `${num(j.best.bid)} at ${num(j.best.ask)}`, why: out.why.slice(0, 160) });
+      fault = CO.habitOfPrice(q.drill || job.id, j, view); if (!ok) ctx.miss?.({ skill: 'market', habit: fault, q: `${tellWords(q.tell)} Showing ${q.up.join(' and ')}, ${q.hidden} more hidden${view.pos ? `, you hold ${sign(view.pos)}` : ''}${view.past.length ? ', he has traded before' : ''}. Price?`.slice(0, 90), yours: `${num(bid)} at ${num(ask)}`, right: `${num(j.best.bid)} at ${num(j.best.ask)}`, why: out.why.slice(0, 160) });
     } else {
-      const v = parseFloat(typed); if (!Number.isFinite(v)) { sfx('back'); return; } ok = K.right(q.answer, v); soft = !ok && Math.abs(v - q.answer) <= 1; out = { ok, given: v, why: q.why };
-      if (!ok) ctx.miss?.({ skill: 'market', q: `Showing ${q.up.join(' and ')}, ${q.hidden} more hidden. ${q.ask}`.slice(0, 90), yours: num(v), right: num(q.answer), why: q.why.slice(0, 160) });
+      const v = parseFloat(typed); if (!Number.isFinite(v)) { sfx('back'); return; } ok = q.kind === 'word' ? CO.wordRight(q, v) : K.right(q.answer, v); soft = !ok && Math.abs(v - q.answer) <= (q.kind === 'word' ? Math.abs(q.answer) * .03 : 1); out = { ok, given: v, why: q.kind !== 'word' ? q.why : !q.trap ? (ok ? '' : 'The working is on the board. Follow it once, slowly.') : ok ? `The easy slip: ${q.trap[0] === 'T' || q.trap[0] === 'A' ? q.trap[0].toLowerCase() + q.trap.slice(1) : q.trap}` : q.trap };
+      if (!ok && q.kind === 'word') ctx.miss?.({ skill: CO.HABITS[q.habit].skill, habit: q.habit, q: q.ask, yours: num(v), right: exact(), why: `${q.steps.slice(-2).join('. ')}. ${q.why}`.trim() });
+      else if (!ok) ctx.miss?.({ skill: 'market', habit: q.drill === 'follow' ? 'follow' : 'fair', q: `Showing ${q.up.join(' and ')}, ${q.hidden} more hidden. ${q.ask}`.slice(0, 90), yours: num(v), right: num(q.answer), why: q.why.slice(0, 160) });
     }
-    marks.push(ok); out.soft = soft; mode = 'told'; age = Math.min(age, 9); out.t = 0; const words = (ok ? YES : soft ? CLOSE : NO).map(s => `${s} ${out.why}`).filter(s => wrap(s, 368).length < 4); say(words.length ? pickOf(words) : out.why);
+    marks.push(ok); out.soft = soft; job.row = ok ? (job.row || 0) + 1 : 0; if (silent()) { (job.sheet ||= []).push({ ok, habit: q.habit, right: q.kind === 'price' ? `${num(out.j.best.bid)} at ${num(out.j.best.ask)}` : exact(), yours: out.given === 'NOTHING' ? 'no answer' : q.kind === 'price' ? `${num(bid)} at ${num(ask)}` : num(out.given) }); sfx('chips', { vol: .5 }); react('point', 'idle', .8); return next(); } // she writes it down, and says nothing
+    mode = 'told'; age = Math.min(age, 9); out.t = 0; const words = (ok ? YES : soft ? CLOSE : NO).map(s => `${s} ${out.why}`).filter(s => wrap(s, 368).length < 4); out.words = words.length ? pickOf(words) : out.why;
+    if (job.level && (!job.habit || q.habit === job.habit)) { const was = job.level; Object.assign(job, K.adapt(job, ok)); out.up = job.level - was; if (out.up > 0) sfx('levelup', { vol: .4 }); }
+    if (q.kind === 'price' && fault && M.asksWhy(job.whys ||= [], fault, ok, marks.length - 1)) { whyId = ok ? 'good' : M.whyFor(fault); job.whys.push(whyId); whyN = 0; order = [0, 1, 2].map(k => (k + (ctx.seed + marks.length) % 3) % 3); mode = 'why'; sfx('select'); react('hips', 'talk', .1); return say(pickOf(['Before I say anything. What were you thinking?', "Hold on. Talk me through that one. What was in your head?", "Don't look at the board, look at me. Why that price?"])); }
+    say(out.words);
     if (ok) { sfx('combo', { pitch: 1 + marks.filter(Boolean).length * .06 }); react('fist', 'happy'); you.face('happy', 1.4); } else { sfx('stamp', { vol: .5 }); react('shrug', soft ? 'smile' : 'idle'); }
-    if (job.level) { const was = job.level; Object.assign(job, K.adapt(job, ok)); out.up = job.level - was; if (out.up > 0) sfx('levelup', { vol: .4 }); }
   }
+  const exact = () => `${q.answer < 0 ? '-' : ''}${q.unit === '$' ? '$' : ''}${+Math.abs(q.answer).toFixed(Math.abs(q.answer) < 1 ? 3 : 2)}`;
   const KEEP = { fair: 'Add what shows, then 3.5 for each hidden die.', wide: 'Sweating: 2 wide. Straight tie: as wide as they let you. Both round fair.', lean: 'The side you want: half a point past fair. The other side: as far away as they let you.', follow: 'He bought: the total is over your ask. He sold: under your bid. Each 14 of damage is one point.' };
   function finish() {
     const good = marks.filter(Boolean).length, old = mine()[job.id] || {}, earned = K.pay(good, job.of); mode = 'end';
@@ -178,7 +250,7 @@ export function createCorner(ctx, args = {}) {
     const all = known && !plain ? K.spread(q.up, q.hidden) : list, left = q.kind === 'left' ? (mode === 'told' ? q.left : null) : q.left, lows = priced || q.kind === 'left' ? q.kind === 'left' ? q.quote : [bid, ask] : [];
     const flags = q.kind === 'left' ? q.quote : priced ? [bid, ask] : null, b2 = mode === 'told' && out?.j && !out.ok ? [out.j.best.bid, out.j.best.ask] : null;
     const lo = Math.min(all[0].total, ...(q.answer !== undefined && mode === 'told' ? [q.answer] : []), ...lows, ...(b2 || [])) - .8, hi = Math.max(all.at(-1).total, ...lows, ...(b2 || [])) + .8, u = w / (hi - lo), at = v => X + (v - lo) * u, base = Y + h - 11, top = Math.max(...list.map(b => b.p)), step1 = list.length > 1 ? Math.min(...list.slice(1).map((b, i) => b.total - list[i].total)) : 1, bw = Math.max(2, Math.min(15, u * step1 - 2)), room = h - 32, grow = clamp(age * 2.5);
-    const paint = priced && K.chanceKnows(view) > .5 && (q.paint || mode === 'told' || (mode === 'ask' && (job.level || 9) < 3)) ;
+    const paint = priced && K.chanceKnows(view) > .5 && (q.paint || mode === 'told' || (mode === 'ask' && (job.level || 9) < 3 && !(job.help > 0)));
     if (flags) { const [a, b] = flags; rect(x, paint ? 'rgba(125,255,180,.13)' : 'rgba(255,255,255,.07)', at(a), Y + 10, at(b) - at(a), base - Y - 10); const s1 = `BID ${num(a)}`, s2 = `ASK ${num(b)}`, n1 = width(s1), n2 = width(s2); let x1 = at(a) + 1 - n1, x2 = at(b) - 1; x1 = Math.max(X, x1); x2 = Math.max(x1 + n1 + 5, x2); x2 = Math.min(X + w - n2, x2); x1 = Math.min(x1, x2 - n1 - 5); // the names never touch, even right at the edge
       for (const v of [a, b]) rect(x, v === a ? BLUE : GOLD, Math.round(at(v)) - .5, Y + 8, 1.5, base - Y - 8); cap(x, s1, x1, Y + 6, BLUE, 'left'); cap(x, s2, x2, Y + 6, GOLD, 'left'); }
     const mean = q.answer !== undefined && (q.kind === 'show' || mode === 'told') ? q.answer : null, gone = b => left && !left.includes(b.total);
@@ -218,41 +290,96 @@ export function createCorner(ctx, args = {}) {
   function board(x) {
     slate(x, BX, 6, BW, 146); const L = BX + 12, R = BX + BW - 12, live = mode === 'ask' || (q.live && !q.finished), crowd = view?.P.crowd, line1 = !crowd && view && !['totals'].includes('') && (view.P.live || view.P.tideMax);
     // the dice, what he is doing, and how you are getting on
-    let X = L; [...q.up, ...Array(q.hidden).fill(0)].forEach((v, i) => { const m = (q.mults || view?.mults)?.[i] || 1; if (m > 1) rect(x, '#ffb627', X - 1.5, 12.5, 33, 18); die(x, v, X, 14); X += 19; if (m > 1) { cap(x, `x${m}`, X + 5, 25, C.ink); X += 15; } });
+    let X = L; [...(q.up || []), ...Array(q.hidden || 0).fill(0)].forEach((v, i) => { const m = (q.mults || view?.mults)?.[i] || 1; if (m > 1) rect(x, '#ffb627', X - 1.5, 12.5, 33, 18); die(x, v, X, 14); X += 19; if (m > 1) { cap(x, `x${m}`, X + 5, 25, C.ink); X += 15; } });
     let W1 = 0; if (q.tell || view) { const t = { tie: 'STRAIGHT TIE', sweat: 'SWEATING', ear: 'HAND ON EAR', taps: 'TYPING', moon: 'MOON!', spout: 'SPOUTING' }[q.tell] || 'NO TELL'; W1 = tape(x, t, X + 4, 15, { col: { tie: '#d9a8ff', sweat: '#8fd4ff', ear: '#ffc08a' }[q.tell] || '#b9c8c0' }); }
     if (crowd || (view?.pos && view.P.tideMax)) { const s = view.pos ? `${view.pos > 0 ? 'LONG' : 'SHORT'} ${Math.abs(view.pos)}` : 'FLAT'; tape(x, s, X + 4 + W1 + 4, 15, { col: view.pos ? '#ffcf4a' : '#b9c8c0' }); }
-    if (job && q.kind !== 'show') for (let i = 0; i < job.of; i++) { const m = marks[i], k = R - (job.of - i) * 9 + 2; rect(x, m === undefined ? '#40564f' : m ? GREEN : RED, k, 18, 7, 7); if (i === marks.length - (mode === 'told' ? 1 : 0)) rect(x, GOLD, k, 27, 7, 1.5); }
+    if (job && q.kind !== 'show') for (let i = 0; i < job.of; i++) { const m = silent() || (mode === 'why' && i === marks.length - 1) ? (i < marks.length && silent() ? 'done' : undefined) : marks[i], k = R - (job.of - i) * 9 + 2; rect(x, m === undefined ? '#40564f' : m === 'done' ? '#b9c8c0' : m ? GREEN : RED, k, 18, 7, 7); if (i === marks.length - (mode === 'told' || mode === 'why' ? 1 : 0)) rect(x, GOLD, k, 27, 7, 1.5); }
     // the picture
     const told = mode === 'told', side = view && (told || q.sums), w1 = side ? 164 : R - L; // the small chart gives the answer away, so it waits
-    if (crowd) { tower(x, L, 38, side ? 150 : 158, 76); if (side) curve(x, L + 168, 38, R - L - 168, 76, true); else view.shouts.forEach((c, i) => { rect(x, c.side > 0 ? '#1f5a40' : '#6a2a34', L + 172, 40 + i * 24, 60, 20); cap(x, `${c.side > 0 ? 'BUY' : 'SELL'} ${c.lots}!`, L + 202, 53 + i * 24, c.side > 0 ? GREEN : '#ffb0a4'); }); }
+    if (mode === 'why') thoughts(x, L, R); else if (q.kind === 'word') words(x, L, R - L, told);
+    else if (crowd) { tower(x, L, 38, side ? 150 : 158, 76); if (side) curve(x, L + 168, 38, R - L - 168, 76, true); else view.shouts.forEach((c, i) => { rect(x, c.side > 0 ? '#1f5a40' : '#6a2a34', L + 172, 40 + i * 24, 60, 20); cap(x, `${c.side > 0 ? 'BUY' : 'SELL'} ${c.lots}!`, L + 202, 53 + i * 24, c.side > 0 ? GREEN : '#ffb0a4'); }); }
     else if (line1) { if (told) curve(x, L, 38, R - L, 74, true); else { cap(x, `FAIR NOW: ${num(view.pub)}`, (L + R) / 2, 70, CHALK); cap(x, view.P.live ? (q.was?.live ? 'A DIE TURNED UNDER YOUR PRICE' : 'NO NEWS. JUST A PRICE') : `YOU HELD ${sign(view.pos) || 0}. PUSHES SO FAR: ${sign(view.tide) || 0}`, (L + R) / 2, 86, DIM); } }
-    else if (q.kind === 'answer' || (job.id === 'fair' && mode === 'ask' && job.level > 1)) { cap(x, q.twice ? 'PAYS DOUBLE THE TOTAL' : q.kind === 'gold' ? 'GOLD COUNTS MORE' : q.kind === 'pair' || q.kind === 'face' ? 'SOMEBODY LET SOMETHING SLIP' : 'ADD WHAT YOU SEE, AVERAGE THE REST', (L + R) / 2, 70, DIM); text(x, '?', (L + R) / 2, 108, { f: 'big', scale: 2, align: 'center', col: '#40564f' }); }
+    else if (q.kind === 'answer' || ((q.drill || job.id) === 'fair' && mode === 'ask' && job.level > 1)) { cap(x, q.twice ? 'PAYS DOUBLE THE TOTAL' : q.kind === 'gold' ? 'GOLD COUNTS MORE' : q.kind === 'pair' || q.kind === 'face' ? 'SOMEBODY LET SOMETHING SLIP' : 'ADD WHAT YOU SEE, AVERAGE THE REST', (L + R) / 2, 70, DIM); text(x, '?', (L + R) / 2, 108, { f: 'big', scale: 2, align: 'center', col: '#40564f' }); }
     else if (q.kind === 'show' && !q.view && !q.bars) { cap(x, 'WHAT IS ALL THREE WORTH?', (L + R) / 2, 78, DIM); }
     else { totals(x, L, 38, w1, 76); if (side) curve(x, L + 172, 38, R - L - 172, 76, false); }
     // the bottom row: your price, or your number, or how the two compare
-    if (q.finished || (q.kind === 'show' && view && !q.live)) { const s = K.split(view, bid, ask), l = crowd && K.ledger(view, bid, ask); if (q.sums) sums(x, crowd ? [['ON TRADES', l.made], ['AT THE BELL', l.saved], ['ALL TOLD', l.all]] : s.chance > .5 ? [['HE HAS SEEN THEM', s.knows], ['HE TRADES', `${Math.round(s.trades * 100)}%`]] : [['HE NEEDS IT', s.needs], ['WIDTH', num(ask - bid)]], L, R); else cap(x, `${num(bid)} AT ${num(ask)}`, (L + R) / 2, 135, GOLD); }
+    if (mode === 'why') cap(x, `YOU SAID ${num(bid)} AT ${num(ask)}`, L, 142, DIM, 'left');
+    else if (q.finished || (q.kind === 'show' && view && !q.live)) { const s = K.split(view, bid, ask), l = crowd && K.ledger(view, bid, ask); if (q.sums) sums(x, crowd ? [['ON TRADES', l.made], ['AT THE BELL', l.saved], ['ALL TOLD', l.all]] : s.chance > .5 ? [['HE HAS SEEN THEM', s.knows], ['HE TRADES', `${Math.round(s.trades * 100)}%`]] : [['HE NEEDS IT', s.needs], ['WIDTH', num(ask - bid)]], L, R); else cap(x, `${num(bid)} AT ${num(ask)}`, (L + R) / 2, 135, GOLD); }
     else if (q.live || (mode === 'ask' && q.kind === 'price')) { cell(x, 'BID', bid, L, BLUE, 0, live, 'bid'); cell(x, 'ASK', ask, L + 112, GOLD, 0, live, 'ask'); if (q.live && !crowd) cap(x, sign(K.split(view, bid, ask).knows) || '0', R + 2, 128, RED, 'right'); if (q.live && !crowd) cap(x, 'A GO', R + 2, 140, DIM, 'right'); }
     else if (mode === 'ask') { const s = typed || '', blink = Math.sin(now * 6) > 0 ? '_' : ' '; cap(x, 'YOUR NUMBER', L, 134, DIM, 'left'); rect(x, '#120c1c', L + 74, 118, 90, 25); rect(x, '#fffdf6', L + 75, 119, 88, 23); text(x, s + (s.length < 6 ? blink : ''), L + 119, 137, { f: 'big', align: 'center', col: C.ink }); }
     else if (told) {
       const pop = clamp(out.t / .15), word = out.ok ? 'CLEAN READ' : out.soft ? 'CLOSE' : 'NOT CLEAN';
       if (out.j) { const j = out.j; cap(x, `YOU  ${num(j.bid)} AT ${num(j.ask)}`, L, 129, out.ok ? GREEN : RED, 'left'); cap(x, sign(j.value) || '0', L + 122, 129, out.ok ? GREEN : RED, 'right'); cap(x, `BEST  ${num(j.best.bid)} AT ${num(j.best.ask)}`, L, 142, GREEN, 'left'); cap(x, sign(j.best.value) || '0', L + 122, 142, GREEN, 'right'); cap(x, 'HEALTH', L + 127, 129, DIM, 'left'); cap(x, 'A GO', L + 127, 142, DIM, 'left'); if (out.did) cap(x, `HE ${out.did}`, R, 143, CHALK, 'right'); }
-      else { cap(x, `YOU  ${num(out.given)}`, L, 129, out.ok ? GREEN : RED, 'left'); cap(x, `EXACT  ${num(q.answer)}`, L, 142, GREEN, 'left'); }
+      else { cap(x, `YOU  ${num(out.given)}`, L, 129, out.ok ? GREEN : RED, 'left'); cap(x, `EXACT  ${q.kind === 'word' ? exact() : num(q.answer)}`, L, 142, GREEN, 'left'); }
       tape(x, out.j ? word : out.ok ? 'RIGHT' : out.soft ? 'CLOSE' : 'NOT YET', R, out.did ? 121 : 125 - (1 - pop) * 6, { align: 'right', col: out.ok ? '#7dffb8' : out.soft ? '#ffc24a' : '#ff9a8a' });
-      if (out.up) tape(x, out.up > 0 ? `LEVEL ${job.level}` : `BACK TO ${job.level}`, R - 74, 125, { align: 'right', col: '#ffcf4a' });
+      if (out.up) tape(x, out.up > 0 ? `LEVEL ${job.level}` : `BACK TO ${job.level}`, out.j ? R : R - 74, out.j ? 138 : 125, { align: 'right', col: '#ffcf4a' });
     }
   }
   const sums = (x, list, L, R) => { const w = (R - L) / list.length; list.forEach(([s, v], i) => { const X = L + w * i + w / 2; cap(x, s, X, 127, DIM); text(x, typeof v === 'number' ? sign(v) || '0' : v, X, 143, { f: 'big', align: 'center', col: typeof v !== 'number' ? CHALK : v < -.05 ? RED : v > .05 ? GREEN : CHALK }); }); };
+  /** What were you thinking? Three thoughts to pick from. */
+  function thoughts(x, L, R) { order.map(k => M.WHY[whyId][k]).forEach(([s], i) => { const y = 36 + i * 30, on = i === whyN; rect(x, on ? '#ffd45a' : '#2b423c', L - 4, y, R - L + 8, 27); if (on) rect(x, '#d8324a', L - 4, y, 3, 27); text(x, String(i + 1), L + 4, y + 16, { col: on ? '#8a1c30' : GOLD }); const ls = wrap(s, R - L - 22); ls.slice(0, 2).forEach((l, k) => text(x, l, L + 16, y + (ls.length > 1 ? 11.5 : 17) + k * 10.6, { f: 'txt', col: on ? C.ink : CHALK })); hot.push({ x: L - 4, y, w: R - L + 8, h: 30, act: () => { if (typing()) n = line.length; else if (whyN === i) sayWhy(i); else { whyN = i; sfx('move'); } } }); }); }
+  /** A question where you pick what to say: across the whole width, because people talk at length. */
+  function sayings(x) {
+    slate(x, 6, 6, 388, 143); const told = mode === 'told'; let y = 25; for (const l of wrap(q.ask, 330)) { text(x, l, 17, y, { f: 'txt', col: GOLD }); y += 10.6; } y += 1; for (let i = 0; i < job.of; i++) rect(x, marks[i] === undefined ? '#40564f' : marks[i] ? GREEN : RED, 383 - (job.of - i) * 6, 14, 4.5, 6);
+    q.picks.forEach(([s, w], i) => { const ls = wrap(s, 344), h = ls.length * 10.2 + 4, on = i === sel4, col = told ? (w >= 1 ? GREEN : i === out.pick ? RED : '#6f8a82') : on ? C.ink : CHALK; if (on && !told) { rect(x, '#ffd45a', 13, y - 1.5, 374, h); rect(x, '#d8324a', 13, y - 1.5, 3, h); } text(x, String(i + 1), 19, y + 8.5, { col: told ? col : on ? '#8a1c30' : GOLD }); ls.forEach((l, k) => text(x, l, 31, y + 8.5 + k * 10.2, { f: 'txt', col })); if (!told) hot.push({ x: 13, y: y - 1.5, w: 374, h: h + 1, act: () => { if (sel4 === i) confirm(); else { sel4 = i; sfx('move'); } } }); y += h + 1.5; });
+  }
+  /** The page before a job: what is coming, or the marks that a firm gave you and the round that cost you. */
+  function briefing(x) {
+    slate(x, BX, 6, BW, 146); const L = BX + 12, R = BX + BW - 12, p = page; cap(x, p.title, L, 22, GOLD, 'left'); if (p.right) cap(x, p.right, R, 22, DIM, 'right');
+    if (p.rows) { p.rows.forEach(([a, b], i) => { const y = 42 + i * 28; text(x, String(i + 1), L, y + 8, { f: 'big', col: RED }); cap(x, a, L + 18, y, CHALK, 'left'); text(x, b, L + 18, y + 11, { f: 'txt', col: DIM }); }); if (p.foot) cap(x, p.foot, (L + R) / 2, 139, GOLD); return; }
+    const t = p.train, X = L + 92, w = 96; DAY.ROUNDS.forEach((r, i) => { const y = 29 + i * 13, v = t.marks[r], on = r === t.round; if (on) rect(x, 'rgba(255,122,106,.22)', L - 4, y - 1, R - L + 8, 13); text(x, DAY.NAMES[r].replace('TALK ME THROUGH IT', 'TALK IT THROUGH').replace('MAKE ME A MARKET', 'THE MARKET'), L, y + 9, { col: on ? '#ffb0a4' : CHALK }); rect(x, '#40564f', X, y + 2, w, 7); rect(x, on ? RED : '#7fae9c', X, y + 2, w * v / 100 * clamp(age * 1.5), 7); rect(x, CHALK, X + w * p.firm.floor / 100, y, 1, 11); text(x, String(v), R, y + 9, { col: on ? RED : CHALK, align: 'right' }); if (on) cap(x, 'COST YOU', R - 17, y + 9, RED, 'right'); });
+    let y = 106; rect(x, 'rgba(242,246,238,.25)', L, 96, R - L, .5); for (const l of wrap(t.did, R - L).slice(0, 2)) { text(x, l, L, y, { f: 'txt', col: DIM }); y += 10.6; } if (t.right) { const a = cap(x, 'BETTER ', L, y + 1, DIM, 'left'); text(x, wrap(t.right, R - L - 50)[0], L + a + 3, y + 1, { f: 'txt', col: GREEN }); } cap(x, 'WHITE LINE: THEIR FLOOR', R, 145, '#6f8a82', 'right');
+  }
+  /** Six skills, blank until she has seen them. */
+  function card(x) {
+    ticket(x, 118, 6, 276, 146, { head: 'YOUR CARD', headCol: '#c04a86' }); const S = '#7a5a3a', all = M.cardOf(save), X = 208, w = 74, seen = all.filter(a => a.state !== 'blank').length; text(x, `${seen} OF 6 SEEN`, 388, 15, { col: '#fffaf0', align: 'right' });
+    all.forEach((a, i) => { const y = 26 + i * 18; text(x, a.name, 126, y + 9, { col: a.state === 'blank' ? '#b09a78' : C.ink }); rect(x, '#d8c8a4', X, y + 1, w, 9); if (a.state === 'blank') { for (let k = 0; k < w; k += 6) rect(x, '#f0e4c4', X + k, y + 1, 3, 9); text(x, '?', X + w + 8, y + 9, { col: '#b09a78' }); text(x, 'NOT SEEN YET', 388, y + 9, { col: '#b09a78', align: 'right' }); return; }
+      rect(x, a.value >= M.READY ? '#1f9a62' : a.value >= 40 ? '#e8921a' : '#d8324a', X, y + 1, w * a.value / 100 * clamp(age * 1.6 - i * .12), 9); text(x, String(a.value), X + w + 5, y + 9, { col: C.ink }); const g = a.nights.slice(-6); g.forEach(([, v], k) => { const h = Math.max(1, v * 11); rect(x, k === g.length - 1 ? '#c04a86' : '#c8a888', X + w + 24 + k * 5, y + 11 - h, 3.5, h); });
+      const tag = { proven: 'PROVEN', mended: 'MENDED', seen: { up: 'GOING UP', down: 'SLIPPING', level: 'STEADY' }[a.to] || 'SEEN ONCE' }[a.state]; if (a.state === 'proven') tape(x, tag, 388, y, { align: 'right', h: 11, pad: 3, col: '#ffcf4a' }); else text(x, tag, 388, y + 9, { align: 'right', col: a.state === 'mended' ? '#1a7a4c' : a.to === 'down' ? '#b01f36' : S }); });
+    rect(x, '#23407a', X + w * M.READY / 100, 24, 1, 106); text(x, `${M.READY}: INTERVIEW READY`, X + w * M.READY / 100, 141, { align: 'center', col: '#23407a' });
+  }
+  function debriefing(x) {
+    slate(x, BX, 6, BW, 146); const L = BX + 12, R = BX + BW - 12, f = deb.fix; [['WHAT WENT WELL', deb.good.head, GREEN], ['TO FIX', f.head, RED], ['TOMORROW', deb.drill.name, GOLD]].forEach(([a, b, c], i) => {
+      const y = 20 + i * 44, on = debN >= i; cap(x, a, L, y, on ? DIM : '#40564f', 'left'); if (i) rect(x, 'rgba(242,246,238,.2)', L, y - 11, R - L, .5); if (!on) return void text(x, '?', L, y + 17, { f: 'big', col: '#40564f' }); text(x, b, L, y + 13, { col: c });
+      if (i === 1 && f.reel) { const k = cap(x, 'YOU ', L, y + 25, DIM, 'left'), z = text(x, String(f.reel.yours), L + k + 2, y + 25, { col: RED }), u = L + k + z + 12, v = cap(x, 'BETTER ', u, y + 25, DIM, 'left'); text(x, String(f.reel.right), u + v + 2, y + 25, { col: GREEN }); if (f.n > 1) cap(x, `${f.n} TIMES`, R, y + 13, DIM, 'right'); } else { const l = i === 0 ? '' : i === 1 ? '' : 'EIGHT QUESTIONS, FIVE MINUTES'; if (l) cap(x, l, L, y + 25, DIM, 'left'); } if (i === 0) cap(x, `${deb.n} ROUND${deb.n === 1 ? '' : 'S'} TONIGHT`, R, y, DIM, 'right'); });
+  }
+  function trainEnd(x) { slate(x, BX, 6, BW, 146); const Q = BX + BW / 2; cap(x, `TRAINED: ${DAY.NAMES[job.t.round]}`, Q, 26, GOLD); text(x, `${job.good} OF ${job.of}`, Q, 64, { f: 'big', scale: 2, align: 'center', col: job.pass ? GREEN : CHALK }); for (let i = 0; i < job.of; i++) rect(x, marks[i] ? GREEN : RED, Q - job.of * 8 + i * 16 + 2, 74, 12, 8); if (job.pass) { cap(x, 'NEXT DOOR', Q, 102, DIM); tape(x, job.to.name, Q, 108, { align: 'center', col: job.to.col }); cap(x, job.on ? job.to.taste : 'OPEN AGAIN AFTER 5 IN THE MORNING', Q, 138, CHALK); } else cap(x, `${M.PASS} TO PASS`, Q, 112, RED); }
+  function testEnd(x) { slate(x, BX, 6, BW, 146); const L = BX + 12, R = BX + BW - 12, r = job.res; text(x, `${job.good} OF 6`, L, 28, { f: 'big', col: r.pass ? GREEN : RED }); tape(x, r.free ? 'YOU ARE READY' : r.pass ? 'PASSED' : 'NOT YET', R, 16, { align: 'right', col: r.pass ? '#ffcf4a' : '#ff9a8a' }); (job.sheet || []).forEach((a, i) => { const y = 46 + i * 15; if (age < .2 + i * .15) return; rect(x, a.ok ? GREEN : RED, L, y - 7, 7, 7); cap(x, CO.HABITS[a.habit].name, L + 13, y, CHALK, 'left'); cap(x, a.ok ? a.right : `${a.yours}, NOT ${a.right}`.toUpperCase(), R, y, a.ok ? GREEN : '#ffb0a4', 'right'); }); cap(x, `+${job.earned.xp} XP   +${job.earned.coins} COINS`, BX + BW / 2, 144, GOLD); }
+  /** A question in words, chalked up. When it is told, the working goes under it, or over it where both will not fit. */
+  function words(x, L, w, told) {
+    const ls = wrap(q.ask, w), how = told ? q.steps.flatMap(s => wrap(s, w - 8)) : [], both = ls.length * 10.6 + how.length * 10.6 < 80; let y = 42;
+    if (!told || both) { ls.forEach(l => { text(x, l, L, y, { f: 'txt', col: told ? DIM : CHALK }); y += 10.6; }); y += 3; } if (!told) return;
+    how.slice(0, 8).forEach((l, i) => { if (out.t > i * .12) text(x, l, L + 8, y, { f: 'txt', col: i === how.length - 1 ? GOLD : CHALK }); y += 10.6; });
+  }
+  /** What she has seen: up to three habits, hers first, with the one you point at spelled out below. */
+  function planBoard(x) {
+    slate(x, BX, 6, BW, 146); const L = BX + 12, R = BX + BW - 12; cap(x, P5.blank || P5.list.every(h => h.seen + h.fights < 2) ? 'WHERE TO START' : 'WHAT YOU KEEP DOING', L, 22, GOLD, 'left'); cap(x, P5.done ? `DONE TONIGHT: ${P5.done.good}/${P5.done.of}` : 'ABOUT 5 MINUTES', R, 22, P5.done ? GREEN : DIM, 'right');
+    P5.list.forEach((h, i) => { const y = 28 + i * 20, on = i === planN, seen = Math.round(h.seen + h.fights); if (on) { rect(x, '#ffd45a', L - 4, y, R - L + 8, 18); rect(x, '#d8324a', L - 4, y, 3, 18); } text(x, CO.HABITS[h.id].name, L + 4, y + 12, { col: on ? C.ink : CHALK }); cap(x, h.check ? 'CHECKING BACK' : seen ? `SEEN ${times(seen, 'TIME')}` : CO.goodNights(save, h.id) ? 'GETTING THERE' : 'NEW', R - 2, y + 12, on ? '#8a1c30' : DIM, 'right'); hot.push({ x: L - 4, y, w: R - L + 8, h: 19, act: () => { if (planN === i) confirm(); else pickHabit(i - planN); } }); });
+    const h = P5.list[planN], e = CO.exampleOf(h), g = CO.goodNights(save, h.id); rect(x, 'rgba(242,246,238,.25)', L, 91, R - L, .5);
+    if (e) { const l = wrap(e.q, R - L); text(x, l[0] + (l.length > 1 ? ' ..' : ''), L, 103, { f: 'txt', col: DIM }); const a = cap(x, 'YOU ', L, 116, DIM, 'left'), b = text(x, String(e.yours), L + a + 3, 116, { col: RED }), k = L + a + b + 14, c = cap(x, 'BETTER ', k, 116, DIM, 'left'); text(x, String(e.right), k + c + 3, 116, { col: GREEN }); }
+    else { const l = wrap(h.fights ? `From your fights. ${CO.HABITS[h.id].rule}` : CO.HABITS[h.id].rule, R - L); l.slice(0, 2).forEach((s, i) => text(x, s, L, 103 + i * 11, { f: 'txt', col: CHALK })); }
+    cap(x, 'GOOD NIGHTS', L, 139, DIM, 'left'); nights(x, L + 78, 130, g); cap(x, '3 MENDS IT', R, 139, DIM, 'right');
+  }
+  const nights = (x, X, y, g, pop = 0) => { for (let i = 0; i < CO.CURE; i++) { const on = i < g, k = on && i === g - 1 ? pop * 3 : 0; rect(x, on ? GOLD : '#40564f', X + i * 16 - k / 2, y - k / 2, 12 + k, 11 + k); if (on) rect(x, '#fff3c0', X + i * 16 + 2, y + 2, 4, 2); } };
+  const pickHabit = d => { planN = (planN + d + P5.list.length) % P5.list.length; age = 0; sfx('move'); aboutHabit(); };
+  function coachEnd(x) {
+    slate(x, BX, 6, BW, 146); const M = BX + BW / 2, r = job.res, days = r.coach.days.filter(a => a.id === job.habit).slice(-7), L = BX + 14, R = BX + BW - 14; cap(x, CO.HABITS[job.habit].name, M, 24, GOLD); text(x, `${job.good} OF ${job.of}`, L + 52, 58, { f: 'big', scale: 2, align: 'center', col: job.good >= CO.GOOD ? GREEN : CHALK });
+    for (let i = 0; i < job.of; i++) rect(x, marks[i] ? GREEN : RED, L + 3 + i * 12.5, 66, 10, 7); cap(x, r.prev ? `LAST TIME ${r.prev.good}` : 'FIRST TIME', L + 52, 88, DIM);
+    const X = L + 122, base = 78, u = (R - X) / 7; rect(x, CHALK, X, base, R - X, 1); for (let k = X; k < R; k += 5) rect(x, GOLD, k, base - CO.GOOD / job.of * 44, 2.5, 1); days.forEach((a, i) => { const H = a.good / a.of * 44 * (i === days.length - 1 ? clamp(age * 1.6) : 1), now5 = i === days.length - 1; rect(x, a.good >= CO.GOOD ? GREEN : now5 ? CHALK : '#5f8f7c', X + i * u + 2, base - H, u - 4, H); cap(x, a.good, X + i * u + u / 2, base + 10, now5 ? GOLD : DIM); });
+    cap(x, r.mended ? 'MENDED!' : 'GOOD NIGHTS', L, 110, r.mended ? GOLD : DIM, 'left'); nights(x, L + 78, 101, Math.min(CO.CURE, r.nights), Math.max(0, 1 - Math.abs(age - .8) * 2)); cap(x, r.streak > 1 ? `${r.streak} NIGHTS IN A ROW` : `TOOK ${clock(hold)}`, R, 110, CHALK, 'right');
+    cap(x, `+${job.earned.xp} XP   +${job.earned.coins} COINS`, M, 136, GOLD);
+  }
   function talk(x, more) { // Vega's words, always in the same place
     rect(x, 'rgba(8,4,18,.5)', 9, 162, 384, 43); rect(x, '#1a0e18', 5, 157, 390, 45); rect(x, '#c04a86', 6, 158, 388, 43); rect(x, '#fffaf0', 9, 160, 383, 39); tape(x, 'VEGA', 14, 150, { col: '#ff9ac8' }); let left = Math.floor(n);
     wrap(line, 368).slice(0, 3).forEach((l, i) => { text(x, l.slice(0, Math.max(0, left)), 16, 173 + i * 11.5, { f: 'txt', col: C.ink }); left -= l.length; }); hot.push({ x: 6, y: 158, w: 388, h: 43, act: confirm }); void more;
   }
   function menu(x) {
-    const X = 206, W2 = 188; slate(x, X, 22, W2, 176); text(x, 'THE CRAFT', X + 12, 41, { f: 'big', col: CHALK }); cap(x, 'NO CLOCK', X + W2 - 12, 40, GOLD, 'right');
+    const X = 206, W2 = 188; slate(x, X, 22, W2, 176); text(x, 'THE CRAFT', X + 12, 39, { f: 'big', col: CHALK }); cap(x, 'NO CLOCK', X + W2 - 12, 38, GOLD, 'right');
     ITEMS.forEach((it, i) => {
-      const y = 48 + i * 28.5, on = i === pickN, m = mine()[it.id], lv = m?.level || 0; if (on) { rect(x, '#ffd45a', X + 8, y, W2 - 16, 27); rect(x, '#d8324a', X + 8, y, 3, 27); }
-      text(x, it.name, X + 16, y + 10.5, { col: on ? C.ink : GOLD }); text(x, it.line, X + 16, y + 22.5, { f: 'txt', col: on ? C.ink : CHALK });
-      if (it.id === 'six') cap(x, m ? `BEST ${m.best}/6` : 'NEW', X + W2 - 13, y + 10.5, on ? '#8a1c30' : GREEN, 'right'); else for (let k = 0; k < 5; k++) { const c = k < lv ? (on ? '#8a4c00' : GOLD) : on ? '#d8b04a' : '#40564f'; rect(x, c, X + W2 - 48 + k * 7.5, y + 4, 5.5, 6); }
-      hot.push({ x: X + 8, y, w: W2 - 16, h: 27, act: () => { if (pickN === i) confirm(); else { pickN = i; sfx('move'); } } });
+      const on = i === pickN, y = 45 + i * 19.8 + (i > pickN ? 12 : 0), m = mine()[it.id], lv = m?.level || 0; if (on) { rect(x, '#ffd45a', X + 8, y, W2 - 16, 30); rect(x, '#d8324a', X + 8, y, 3, 30); }
+      text(x, it.name, X + 16, y + 12, { col: on ? C.ink : GOLD }); if (on) text(x, it.line, X + 16, y + 24, { f: 'txt', col: C.ink });
+      if (it.id === 'card') cap(x, `${M.cardOf(save).filter(a => a.state !== 'blank').length} OF 6`, X + W2 - 13, y + 12, on ? '#8a1c30' : '#ff9ac8', 'right'); else if (it.id === 'coach') { const t = CO.plan(save).done; cap(x, t ? `DONE ${t.good}/${t.of}` : '5 MIN', X + W2 - 13, y + 12, on ? '#8a1c30' : t ? GREEN : '#ff9ac8', 'right'); } else if (it.id === 'six') cap(x, m ? `BEST ${m.best}/6` : 'NEW', X + W2 - 13, y + 12, on ? '#8a1c30' : GREEN, 'right'); else for (let k = 0; k < 5; k++) { const c = k < lv ? (on ? '#8a4c00' : GOLD) : on ? '#d8b04a' : '#40564f'; rect(x, c, X + W2 - 48 + k * 7.5, y + 6, 5.5, 6); }
+      hot.push({ x: X + 8, y, w: W2 - 16, h: on ? 31 : 19.8, act: () => { if (pickN === i) confirm(); else { pickN = i; sfx('move'); } } });
     });
   }
   function ending(x) {
@@ -271,19 +398,25 @@ export function createCorner(ctx, args = {}) {
   function confirm() {
     if (typing()) { n = line.length; return; }
     if (mode === 'menu') return start(ITEMS[pickN].id);
+    if (mode === 'plan') return startCoach();
+    if (mode === 'brief') return page.go();
+    if (mode === 'card') return page.after?.go ? page.after.go() : back();
+    if (mode === 'why') return sayWhy(whyN);
+    if (mode === 'debrief') { if (debN > 1) { sfx('confirm'); return ctx.exit(); } debN++; sfx('select'); return say(debN === 1 ? `Now, the one to fix. ${deb.fix.say}` : `And tomorrow: ${deb.drill.name.toLowerCase()}. ${deb.drill.say}`); }
+    if (mode === 'told' && later) { say(later); later = ''; return void sfx('select', { vol: .5 }); }
     if (mode === 'show') { if (q.live && !q.finished) return void sfx('back'); step++; stepAt = now; sfx('select', { vol: .5 }); return step < job.steps.length ? showStep() : next(); }
     if (mode === 'intro') return next(); if (mode === 'ask') return answer(); if (mode === 'told') return next();
-    if (mode === 'end') { if (job.id === 'cool') return ctx.exit(); mode = 'menu'; zoomTo = 0; const i = ITEMS.findIndex(a => a.id === job.id); if (job.good >= job.of * .6) pickN = Math.min(i + 1, ITEMS.length - 1); job = q = view = null; say(pickOf(HELLO)); sfx('paper'); }
+    if (mode === 'end') { if (job.id === 'cool') return ctx.exit(); if (job.id === 'train') { sfx('confirm'); return job.pass ? (job.on ? ctx.go('office', { day: job.to.id }) : ctx.exit()) : openTrain(); } if (job.id === 'test') { if (job.res.free) return openCard(); mode = 'menu'; zoomTo = 0; pickN = 0; job = q = view = null; sfx('paper'); return say(pickOf(HELLO)); } if (job.id === 'coach' && M.debriefDue(save, night)) return openDebrief(); mode = 'menu'; zoomTo = 0; const i = ITEMS.findIndex(a => a.id === job.id); if (job.id === 'coach') { pickN = 0; job = q = view = null; say('Kettle. Then a fight, if you like. Use it before you lose it.'); return void sfx('paper'); } if (job.good >= job.of * .6) pickN = Math.min(i + 1, ITEMS.length - 1); job = q = view = null; say(pickOf(HELLO)); sfx('paper'); }
   }
   const skip = () => { if (mode !== 'show') return false; sfx('paper'); next(); return true; };
   const KEYS = { KeyW: ['bid', 1], KeyS: ['bid', -1], ArrowUp: ['ask', 1], ArrowDown: ['ask', -1], ArrowRight: ['both', 1], KeyD: ['both', 1], ArrowLeft: ['both', -1], KeyA: ['both', -1] };
-  if (args.cool) cool(); else { say(mine().seen ? pickOf(HELLO) : "This is my corner. No clock, nobody watching. I show you one, then you do six. Start at the top."); if (!mine().seen) keep({ seen: 1 }); D.set([5, 2], 1); if (args.drill) start(args.drill); }
+  if (args.cool) cool(); else { say(mine().seen ? pickOf(HELLO) : "This is my corner. No clock, nobody watching. I show you one, then you do six. Start at the top."); if (!mine().seen) keep({ seen: 1 }); D.set([5, 2], 1); if (args.tryout || (args.coach && M.tryoutDue(save))) openTryout(); else if (args.train) openTrain(); else if (args.test) openTest(); else if (args.debrief) openDebrief(); else if (args.card) openCard(); else if (args.coach) openPlan(); else if (args.drill) start(args.drill); }
 
   const A = [new THREE.Vector3(-.2, 1.75, 7.1), new THREE.Vector3(-.2, 1.42, 0)], Z = [new THREE.Vector3(-.25, 1.62, 5.0), new THREE.Vector3(-.25, 1.02, 0)], eye = V(0, 0, 0), look = V(0, 0, 0);
   return {
     scene, camera, hot, bg: '#120b22', grade: { exposure: 1.08, vignette: .5, bloom: .75 }, ui: { get mode() { return mode; }, get q() { return q; }, get view() { return view; }, get job() { return job; }, get price() { return [bid, ask]; }, get out() { return out; }, set(b, a) { bid = b; ask = a; }, type(s) { typed = s; }, get line() { return line; } },
     update(dt, t, beat) {
-      now += dt; age += dt; if (out) out.t += dt; if (stay > 0 && (stay -= dt) <= 0) vega.pose(mode === 'show' ? 'point' : 'hips');
+      now += dt; age += dt; if (job && ['ask', 'told'].includes(mode)) hold += dt; if (mode === 'ask' && left5 > 0 && (left5 -= dt) <= 0) { left5 = 0; sfx('bell', { vol: .6 }); answer(true); } if (out) out.t += dt; if (stay > 0 && (stay -= dt) <= 0) vega.pose(mode === 'show' ? 'point' : 'hips');
       if (dt && typing()) { const f = n; n = Math.min(line.length, n + dt * 62); ctx.audio.speak?.('vega', line, f, n, { vol: .7 }); } vega.talking = typing();
       zoom = lerp(zoom, zoomTo, 1 - Math.exp(-5 * dt)); eye.lerpVectors(A[0], Z[0], zoom); look.lerpVectors(A[1], Z[1], zoom); camera.position.copy(eye); camera.position.x += Math.sin(t * .23) * .03; camera.lookAt(look); camera.updateMatrixWorld();
       vega.update(dt, t, beat?.phase || 0); you.update(dt, t, beat?.phase || 0); D.update(dt); shade.rotation.z = Math.sin(t * .8) * .025;
@@ -295,20 +428,30 @@ export function createCorner(ctx, args = {}) {
         tape(x, "VEGA'S CORNER", 7, 7); menu(x); const p = vega.headAt(), [hx, hy] = project(camera, p.x, p.y + .4, p.z), L = wrap(line, 150); bubble(x, L, 8, 26, hx, Math.max(hy, 26 + L.length * 11 + 16), { shown: n });
         add('UP DOWN', 'PICK', () => { pickN = (pickN + 1) % ITEMS.length; }); add('ENTER', 'SIT DOWN', confirm, GREEN); add('Q', 'LEAVE', () => ctx.exit()); return;
       }
-      if (mode === 'end') { ending(x); talk(x); add('ENTER', job.id === 'cool' ? 'BACK TO THE GYM' : 'BACK TO THE BOARD', confirm, GREEN); return; }
-      const it = ITEMS.find(a => a.id === job.id); tape(x, it ? it.name : 'YOUR OWN PRICES', 7, 7); if (job.level) tape(x, `LEVEL ${job.level}`, 7, 22, { col: '#ffcf4a' }); if (mode === 'intro') tape(x, `V ${job.rival === RIVALS.lenny ? 'LENNY' : job.rival === RIVALS.moe ? 'MOE' : job.rival === RIVALS.jack ? 'JACK' : job.rival === RIVALS.nano ? 'NANO' : 'THE WHALE'}`, 7, 22, { col: '#ffcf4a' });
+      if (mode === 'plan') { tape(x, "TONIGHT'S FIVE", 7, 7, { col: '#ff9ac8' }); planBoard(x); talk(x); add('UP DOWN', 'PICK', () => pickHabit(1)); add('ENTER', P5.done ? 'GO AGAIN' : 'START', confirm, GREEN); add('Q', 'NOT NOW', () => back()); return; }
+      if (mode === 'end') { ({ coach: coachEnd, train: trainEnd, test: testEnd }[job.id] || ending)(x); talk(x); add('ENTER', job.id === 'cool' ? 'BACK TO THE GYM' : job.id === 'train' ? (job.pass ? (job.on ? 'GO THERE NOW' : 'BACK TO THE GYM') : 'TRAIN AGAIN') : job.id === 'test' && job.res.free ? 'SEE YOUR CARD' : job.id === 'coach' && M.debriefDue(save, night) ? "TONIGHT'S DEBRIEF" : 'BACK TO THE BOARD', confirm, GREEN); return; }
+      if (mode === 'brief') { tape(x, page.train ? 'TRAINING' : page.title, 7, 7, { col: '#ff9ac8' }); briefing(x); talk(x); add('ENTER', page.key, confirm, GREEN); add('Q', 'NOT NOW', () => back()); return; }
+      if (mode === 'card') { card(x); talk(x); add('ENTER', page.after?.key || 'BACK', confirm, GREEN); return; }
+      if (mode === 'debrief') { tape(x, "TONIGHT'S DEBRIEF", 7, 7, { col: '#ff9ac8' }); debriefing(x); talk(x); add('ENTER', debN > 1 ? 'GOOD NIGHT' : 'GO ON', confirm, GREEN); return; }
+      if (q.kind === 'pick') { sayings(x); talk(x); if (mode === 'ask') { add(TOUCH.on ? 'UP DOWN' : '1-4', TOUCH.on ? 'PICK' : 'WHAT YOU SAY', () => {}); add('ENTER', 'SAY IT', confirm, GREEN); } else add('ENTER', marks.length >= job.of ? 'FINISH' : 'NEXT', confirm, GREEN); return; }
+      const it = ITEMS.find(a => a.id === job.id); tape(x, job.id === 'coach' ? CO.HABITS[q.habit || job.habit].name : job.id === 'tryout' ? `TRYOUT: ${M.TRY[Math.min(marks.length, 5)][1]}` : job.id === 'test' ? 'SURPRISE TEST' : job.id === 'train' ? 'TRAINING' : it ? it.name : 'YOUR OWN PRICES', 7, 7); if (job.level) tape(x, `LEVEL ${q.habit && q.habit !== job.habit ? P5.level[q.habit] : job.level}`, 7, 22, { col: '#ffcf4a' }); if (job.id === 'coach' && mode !== 'show') { tape(x, clock(hold), 7, 37, { col: '#b9c8c0' }); tape(x, job.help === 1 ? `HINTS LEFT: ${job.hints}` : M.HELP[job.help || 0], 7, 52, { col: ['#7dffb8', '#ffcf4a', '#ff9a8a'][job.help || 0] }); } if (job.id === 'test') tape(x, clock(Math.ceil(left5)), 7, 22, { col: left5 < 15 ? '#ff9a8a' : '#ffcf4a' }); if (mode === 'intro') tape(x, `V ${job.rival === RIVALS.lenny ? 'LENNY' : job.rival === RIVALS.moe ? 'MOE' : job.rival === RIVALS.jack ? 'JACK' : job.rival === RIVALS.nano ? 'NANO' : 'THE WHALE'}`, 7, 22, { col: '#ffcf4a' });
       board(x); talk(x); const pricing = (mode === 'ask' && q.kind === 'price') || (q.live && !q.finished);
       if (TOUCH.on && (pricing || (q.live && !q.finished))) { TOUCH.pair('BID', 'KeyS', 'KeyW'); TOUCH.pair('ASK', 'ArrowDown', 'ArrowUp'); }
-      if (q.live && !q.finished) add('LEFT RIGHT', 'BOTH', () => {}); else if (mode === 'ask' && q.kind !== 'price') { add('0-9', 'TYPE IT', () => {}); add('ENTER', 'THAT ONE', confirm, GREEN); } else { if (pricing) add('LEFT RIGHT', 'BOTH', () => nudge('both', 1)); add('ENTER', mode === 'ask' ? "THAT'S MY PRICE" : mode === 'told' ? (marks.length >= job.of ? 'FINISH' : 'NEXT') : 'GO ON', confirm, GREEN); }
+      if (mode === 'why') { add(TOUCH.on ? 'UP DOWN' : '1-3', TOUCH.on ? 'PICK' : 'WHAT YOU THOUGHT', () => {}); add('ENTER', 'THAT ONE', confirm, GREEN); return; }
+      if (q.live && !q.finished) add('LEFT RIGHT', 'BOTH', () => {}); else if (mode === 'ask' && q.kind !== 'price') { add('0-9 . -', 'TYPE IT', () => {}); add('ENTER', 'THAT ONE', confirm, GREEN); } else { if (pricing) add('LEFT RIGHT', 'BOTH', () => nudge('both', 1)); add('ENTER', mode === 'ask' ? "THAT'S MY PRICE" : mode === 'told' ? (later ? 'GO ON' : marks.length >= job.of ? 'FINISH' : 'NEXT') : 'GO ON', confirm, GREEN); }
+      if (mode === 'ask' && job.help === 1 && job.hints > 0 && !job.hinted) add('H', 'HINT', hint, '#ffcf4a');
       if (mode === 'show') add('X', 'SKIP THE LESSON', skip, '#d9cfee');
       if (pricing) text(x, `${num(ask - bid)} WIDE, MOST ${view.width}`, 392, 217, { align: 'right', col: '#ffe06a', out: NIGHT });
     },
     confirm, press(c, repeat) {
-      if (mode === 'menu') { const d = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[c]; if (d) { pickN = (pickN + d + ITEMS.length) % ITEMS.length; sfx('move'); return true; } if (/^Digit[1-5]$/.test(c)) { pickN = +c[5] - 1; sfx('move'); return true; } return false; }
-      if (c === 'KeyX' && !repeat) return skip();
-      if (mode === 'ask' && q.kind !== 'price') { const m = /^(?:Digit|Numpad)(\d)$/.exec(c); if (m) { if (typed.length < 5) typed += m[1]; sfx('tick', { vol: .4 }); return true; } if (c === 'Period' || c === 'NumpadDecimal' || c === 'Comma') { if (!typed.includes('.')) typed += '.'; return true; } if (c === 'Backspace') { typed = typed.slice(0, -1); return true; } return false; }
+      if (mode === 'menu') { const d = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[c]; if (d) { pickN = (pickN + d + ITEMS.length) % ITEMS.length; sfx('move'); return true; } if (/^Digit[1-7]$/.test(c)) { pickN = +c[5] - 1; sfx('move'); return true; } return false; }
+      if (mode === 'plan') { const d = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[c]; if (d) pickHabit(d); return !!d; }
+      if (c === 'KeyX' && !repeat) return skip(); if (c === 'KeyH' && !repeat) return hint() || mode === 'ask';
+      if (mode === 'why' || (mode === 'ask' && q.kind === 'pick')) { const d = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[c], g = /^(?:Digit|Numpad)([1-4])$/.exec(c), n0 = mode === 'why' ? 3 : q.picks.length, at0 = mode === 'why' ? whyN : sel4, to = d ? (at0 < 0 ? 0 : (at0 + d + n0) % n0) : g && +g[1] <= n0 ? g[1] - 1 : -1; if (to < 0) return false; if (mode === 'why') whyN = to; else sel4 = to; sfx('move'); return true; }
+      if (mode === 'ask' && q.kind !== 'price') { const m = /^(?:Digit|Numpad)(\d)$/.exec(c); if (m) { if (typed.length < (q.kind === 'word' ? 8 : 5)) typed += m[1]; sfx('tick', { vol: .4 }); return true; } if (c === 'Period' || c === 'NumpadDecimal' || c === 'Comma') { if (!typed.includes('.')) typed += '.'; return true; } if (c === 'Minus' || c === 'NumpadSubtract') { typed = typed[0] === '-' ? typed.slice(1) : '-' + typed; return true; } if (c === 'Backspace') { typed = typed.slice(0, -1); return true; } return false; }
       if (KEYS[c]) { nudge(...KEYS[c]); return true; } return false;
     },
-    back() { if (mode === 'menu') { ctx.exit(); return true; } if (mode === 'end' || job?.id === 'cool') return false; mode = 'menu'; zoomTo = 0; job = q = view = out = null; say('Leave it there, then. It keeps.'); sfx('back'); return true; },
+    back() { return back(); },
   };
+  function back() { if (mode === 'menu') { ctx.exit(); return true; } if (mode === 'debrief') { ctx.exit(); return true; } if (mode === 'end' || job?.id === 'cool' || job?.id === 'test') return false; mode = 'menu'; zoomTo = 0; job = q = view = out = null; say('Leave it there, then. It keeps.'); sfx('back'); return true; }
 }

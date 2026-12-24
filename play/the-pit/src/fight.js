@@ -8,7 +8,8 @@ import { createStage } from './ring.js';
 import { who as whoIs } from './cast.js';
 import { replay, worst as dearest } from './corner-rules.js';
 import { COACH, TERMS, REASON, WHY, LEAK } from './lines.js';
-import { DRILL_FOR, DRILL_NAMES } from './goals.js';
+import { DRILL_FOR, DRILL_NAMES, nightOf } from './goals.js';
+import { countLeaks } from './coach-rules.js';
 
 const f1 = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
 const sg = x => (x > 0 ? '+' : x < 0 ? '-' : '') + f1(Math.abs(Math.round(x * 2) / 2));
@@ -277,7 +278,7 @@ export function createFightScreen(ctx, { rival = 'lenny', demo = false } = {}) {
     // Saved as soon as the review is up, so nothing is lost by leaving from here.
     const out = { winner: res.winner, by: res.by, grade: res.grade, demo, cleanRate: res.cleanRate, skill: { market: res.cleanRate } };
     ctx.record?.(out);
-    if (!demo && ctx.save?.data && (plain || R.crowd)) ctx.save.put({ rooms: { ...ctx.save.data.rooms, fight: { ...told(), leak: drillFor(res.leaks[0]) ? res.leaks[0].reason : '' } } }); // the notebook sends you to that drill
+    if (!demo && ctx.save?.data && (plain || R.crowd)) ctx.save.put({ rooms: { ...ctx.save.data.rooms, fight: { ...told(), leak: drillFor(res.leaks[0]) ? res.leaks[0].reason : '', leaks: countLeaks(told().leaks, res.leaks), leakAt: nightOf() } } }); // the notebook sends you to that drill, and Vega the coach counts them
     for (u.page = 0; ; u.page++) { await press(); if (u.page === 2) break; sfx('paper'); }
     sfx('confirm'); ctx.exit(out);
   }

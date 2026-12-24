@@ -1,4 +1,4 @@
-// THE FULL DAY: the rules. Three invented firms, five rounds, five marks, one verdict. Pure and seeded: no page code.
+// THE FULL DAY: the rules. Six invented firms, two at each step up, five rounds, five marks, one verdict. Pure and seeded: no page code.
 // Everything a round asks comes from rooms that are already tested; this file picks, marks, remembers and explains.
 import * as O from './office-rules.js';
 import { sumOf, isRight as sumRight } from './jaw-rules.js';
@@ -11,23 +11,50 @@ const { rng, shuffle, clamp } = O, pick = (u, a) => a[Math.floor(u() * a.length)
 export const num = x => O.show(x, 2);
 const pct = x => `${Math.round(x * 100)}%`, holding = q => (q < 0 ? `owing ${-q}` : `holding ${q}`), held2 = q => (q < 0 ? `owed ${-q}` : `held ${q}`), chance = x => `${O.show(x * 100, 1)}%`, cut = (s, n) => (s.length > n ? s.slice(0, n - 2) + '..' : s);
 
-// ---------- the firms. Invented, all three. weight: what each round counts for, out of 100. floor: no round may be under it
+// ---------- the firms. Invented, all six. tier: the step up, 0 to 2. weight: what each round counts for, out of 100. floor: no round may be under it
 export const ROUNDS = ['numbers', 'talk', 'market', 'pick', 'chat'];
 export const NAMES = { numbers: 'NUMBERS', talk: 'TALK ME THROUGH IT', market: 'MAKE ME A MARKET', pick: 'LUCKY DIP', chat: 'THE CHAT' };
 export const FIRMS = [
-  { id: 'zip', name: 'ZIPWHISTLE', taste: 'CARES ABOUT SPEED', line: 'Everybody here walks fast. The floor has lanes. The slow lane is for visitors.', bar: 65, floor: 40, level: 2, quick: 0.45, weight: { numbers: 30, talk: 15, market: 20, pick: 15, chat: 20 }, col: '#c8e020', dark: '#2a4a10', night: '#1c3a2a' },
-  { id: 'pon', name: 'PONDERBY & HUSH', taste: 'CARES ABOUT THINKING', line: 'A library with a trading desk in it. Somebody will ask you why. Then why again.', bar: 69, floor: 43, level: 4, quick: 0.15, weight: { numbers: 10, talk: 30, market: 20, pick: 20, chat: 20 }, col: '#ffb45a', dark: '#5a2c1c', night: '#3a2030' },
-  { id: 'bro', name: 'BROLLYWICK ROWE', taste: 'CARES ABOUT RISK', line: 'They sell umbrellas to the market. They have never once been wet.', bar: 74, floor: 46, level: 5, quick: 0.2, weight: { numbers: 10, talk: 15, market: 30, pick: 25, chat: 20 }, col: '#7ab8ff', dark: '#1c2c5a', night: '#1a2448' },
+  { id: 'zip', tier: 0, name: 'ZIPWHISTLE', taste: 'CARES ABOUT SPEED', line: 'Everybody here walks fast. The floor has lanes. The slow lane is for visitors.', bar: 65, floor: 40, level: 2, quick: 0.45, weight: { numbers: 30, talk: 15, market: 20, pick: 15, chat: 20 }, col: '#c8e020', dark: '#2a4a10', night: '#1c3a2a' },
+  { id: 'pon', tier: 1, name: 'PONDERBY & HUSH', taste: 'CARES ABOUT THINKING', line: 'A library with a trading desk in it. Somebody will ask you why. Then why again.', bar: 69, floor: 43, level: 4, quick: 0.15, weight: { numbers: 10, talk: 30, market: 20, pick: 20, chat: 20 }, col: '#ffb45a', dark: '#5a2c1c', night: '#3a2030' },
+  { id: 'bro', tier: 2, name: 'BROLLYWICK ROWE', taste: 'CARES ABOUT RISK', line: 'They sell umbrellas to the market. They have never once been wet.', bar: 74, floor: 46, level: 5, quick: 0.2, weight: { numbers: 10, talk: 15, market: 30, pick: 25, chat: 20 }, col: '#7ab8ff', dark: '#1c2c5a', night: '#1a2448' },
 ];
-export const firmOf = id => FIRMS.find(f => f.id === id);
-/** mem: rooms.office.day in the save. A firm opens when the one before it has made you an offer. */
-export const isOpen = (mem, id) => { const i = FIRMS.findIndex(f => f.id === id); return i <= 0 || !!mem?.offers?.[FIRMS[i - 1].id]; };
+/** The other firm at each step: as hard to get into, and it cares about different things. You meet it when the first one says no. */
+export const SISTERS = [
+  { id: 'tup', tier: 0, name: 'TUPPENNY & DAUGHTER', taste: 'CARES ABOUT CARE', line: 'They still count the change. Twice. In all these years, never a penny out.', bar: 65, floor: 40, level: 2, quick: 0.2, weight: { numbers: 20, talk: 20, market: 25, pick: 20, chat: 15 }, col: '#ffcf4a', dark: '#5a3a10', night: '#2a2440' },
+  { id: 'mos', tier: 1, name: 'MOSS & LANTERN', taste: 'CARES ABOUT NEWS', line: 'A greenhouse that got into trading. Nothing happens for weeks. Then everything does.', bar: 69, floor: 43, level: 4, quick: 0.15, weight: { numbers: 10, talk: 20, market: 30, pick: 15, chat: 25 }, col: '#7ae08a', dark: '#1a4a34', night: '#14302c' },
+  { id: 'sal', tier: 2, name: 'SALTBOX NINE', taste: 'CARES ABOUT STAYING IN', line: 'Nine traders in a lighthouse. The light goes round. So does the biscuit tin.', bar: 74, floor: 46, level: 5, quick: 0.2, weight: { numbers: 15, talk: 20, market: 25, pick: 20, chat: 20 }, col: '#ff8a6a', dark: '#5a2430', night: '#1c2040' },
+];
+export const ALL = [...FIRMS, ...SISTERS], firmOf = id => ALL.find(f => f.id === id), sisterOf = id => { const f = firmOf(id); return ALL.find(x => x.tier === f.tier && x !== f); };
+/** mem: rooms.office.day in the save. Has either firm at this step made you an offer? A step opens when the one before it has. */
+export const wonTier = (mem, tier) => ALL.some(f => f.tier === tier && mem?.offers?.[f.id]);
+export const isOpen = (mem, id) => { const { tier } = firmOf(id); return !tier || wonTier(mem, tier - 1); };
+/** Whose door you see at a step: the first firm, until training after a "no" has sent you to the other one (mem.apply). */
+export const doorAt = (mem, tier) => ALL.find(f => f.tier === tier && f.id === mem?.apply?.[tier]) || FIRMS[tier];
 /** go: sit it. on: a day you left half way tonight. done: tried tonight. shut: needs an offer first. */
 export function stateOf(mem, id, night) {
   if (!isOpen(mem, id)) return 'shut';
   if (mem?.place?.firm === id && mem.place.night === night) return 'on';
   return mem?.tries?.[id] === night ? 'done' : 'go';
 }
+/**
+ * Not hired: which round cost you the job? A round under the floor first (the lowest), because one of those is a no by itself.
+ * Otherwise the one that lost the most of the firm's 100 points.
+ */
+export function costRound(firm, marks) {
+  const under = ROUNDS.filter(r => marks[r] < firm.floor).sort((a, b) => marks[a] - marks[b]), lost = r => firm.weight[r] * (100 - marks[r]);
+  return under[0] || [...ROUNDS].sort((a, b) => lost(b) - lost(a))[0];
+}
+const FAULT = { tight: 'tight', wide: 'wide', centre: 'fair', stale: 'fair', lean: 'lean', big: 'size', small: 'size' }, HABIT = { mental: 'sums', prob: 'chance', bets: 'stake', options: 'payoff', stats: 'proof', market: 'fair' };
+/** What Vega trains you on after a no: the round, the habit in it that lost the most, and the one thing you did that lost the most. */
+export function trainFor(firm, log, L) {
+  const round = costRound(firm, L.marks), all = log.filter(e => e.r === round), by = {}, lost = e => e.w * (1 - e.s);
+  for (const e of all) { const h = round === 'chat' ? 'chat' : FAULT[e.fault] || (e.r === 'numbers' && e.drill === 'speed' ? 'sums' : HABIT[e.skill]) || 'fair'; by[h] = (by[h] || 0) + lost(e); }
+  const worst = [...all].sort((a, b) => lost(b) - lost(a))[0], points = Math.round(firm.weight[round] * (100 - L.marks[round]) / 100);
+  return { firm: firm.id, night: L.night, round, habit: Object.keys(by).sort((a, b) => by[b] - by[a])[0] || 'fair', marks: L.marks, total: L.total, points, under: L.marks[round] < firm.floor, did: cut(worst?.did || '', 150), right: cut(String(worst?.right ?? ''), 60), done: 0 };
+}
+/** Trained: the other firm at that step will see you. Returns the new memory. */
+export const applied = (mem, night) => ({ ...mem, train: { ...mem.train, done: 1, on: night }, apply: { ...mem.apply, [firmOf(mem.train.firm).tier]: sisterOf(mem.train.firm).id } });
 
 // ---------- the clock on the wall: when each round starts and stops, in minutes after midnight
 export const HOURS = { numbers: [555, 595], talk: [625, 690], market: [725, 800], pick: [855, 910], chat: [950, 1010] }, ARRIVE = 535, HOME = 1020;
@@ -129,8 +156,16 @@ export function judge(s, bid, ask, lots, q = 0) {
 export function marketDay(firm, seed, avoid = []) {
   const r = O.marketRound(firm.level, seed ^ 0x4444, avoid), u = rng(seed ^ 0x5555), who = shuffle(u, [CLIENTS[0], CLIENTS[1], CLIENTS[2], pick(u, CLIENTS), CLIENTS[1]]);
   r.fee = Math.max(0.25, Math.round(r.stages[0].c.sd * 0.05 * 4) / 4);
-  r.stages.forEach((s, i) => { s.n = i; s.who = who[i]; s.peek = who[i].peek; s.fee = r.fee; s.knows = u() < s.peek; s.side = u() < 0.5 ? 1 : -1; s.roll = u(); s.want = pick(u, WANTS); s.limit = Math.max(3, Math.round(s.c.sd * 2.2)); s.gone = Math.max(1, Math.round(who[i].reach * s.c.sd * 2) / 2); s.scale = Math.max(0.3 * s.c.sd, best(s).w); });
+  r.stages.forEach((s, i) => dress(r, s, i, who[i], u));
   return r;
+}
+/** Who is asking, and everything that follows from it. */
+function dress(r, s, i, who, u) {
+  s.n = i; s.who = who; s.peek = who.peek; s.fee = r.fee; s.knows = u() < s.peek; s.side = u() < 0.5 ? 1 : -1; s.roll = u(); s.want = pick(u, WANTS); s.limit = Math.max(3, Math.round(s.c.sd * 2.2)); s.gone = Math.max(1, Math.round(who.reach * s.c.sd * 2) / 2); s.scale = Math.max(0.3 * s.c.sd, best(s).w);
+}
+/** The practice before a first day: one price, for the client who usually knows more than you. It counts for nothing. */
+export function practiceMarket(firm, seed) {
+  const r = marketDay(firm, seed); r.stages = r.stages.slice(0, 1); dress(r, r.stages[0], 0, CLIENTS[2], rng(seed ^ 0x7777)); return r;
 }
 /** What happens to a price: side 1 they buy from you, -1 they sell to you, 0 nothing. */
 export function trade(r, i, bid, ask, lots) {
@@ -240,6 +275,8 @@ const LONGER = { 'A war broke out over the weekend.': 'A war broke out over the 
 /** The crash question comes with a quiz from the facts in the Crash Room, whichever way the story was told. */
 export function crashQuiz(u) { const t = pick(u, BLACK_MONDAY.tell); return { ask: `Good. Black Monday, then. ${t.ask[0]}${t.ask.slice(1).toLowerCase()}`, picks: shuffle(u, t.cards.map(c => [LONGER[c.text] || c.text, c.ok ? 1 : 0, c.ok ? 'Right, and short enough to say aloud.' : c.why])) }; }
 const RUSHED = 'I was rushed. I would take more time.', RUSHED2 = 'I was rushed. I would slow down, read it twice, and ask for a moment before I gave you any number.';
+/** Practice for the chat: n questions with things to say, and why each one lands or does not. */
+export function chatDrill(n, seed) { const u = rng(seed ^ 0xcccc), quiz = shuffle(u, BLACK_MONDAY.tell).map(t => ({ ask: `Black Monday. ${t.ask[0]}${t.ask.slice(1).toLowerCase()}`, picks: t.cards.map(c => [LONGER[c.text] || c.text, c.ok ? 1 : 0, c.ok ? 'Right, and short enough to say aloud.' : c.why]) })); const hard = shuffle(u, LOSING), out = []; for (let i = 0; i < n; i++) out.push(i % 3 === 2 ? quiz[(i / 3 | 0) % quiz.length] : hard[(i - (i / 3 | 0)) % hard.length]); return out.map(q => ({ ask: q.ask, picks: shuffle(u, q.picks) })); }
 /** Would you do it again? Owning up AND mending it is best after a bad one; standing firm with a reason is best after a good one. */
 export function againQuestion(e, u) {
   const list = e.ok ? [[e.stand, 1, 'It was right, and you said why. Do not fold because somebody asked twice.'], [e.alt, 0.15, `It was right the first time. ${e.why}`], [u() < 0.7 ? 'Yes. I was confident at the time, and I still am. In this job you have to back yourself.' : 'Yes. I was confident at the time.', 0.5, 'It was right, but confidence is not a reason. Say why.'], ['It depends how it turned out.', 0.1, 'Judge it on what you knew then, not on the result.']]
@@ -280,7 +317,7 @@ export function marksOf(log) {
 export function verdict(firm, marks) {
   const total = Math.round(sum(ROUNDS.map(r => firm.weight[r] * marks[r])) / 100), under = ROUNDS.filter(r => marks[r] < firm.floor), over = total >= firm.bar;
   const result = over && !under.length ? 'hired' : total >= firm.bar - 7 && under.length < 2 && under.every(r => marks[r] >= firm.floor - 12) ? 'waiting' : 'rejected';
-  const reasons = result === 'hired' ? [`${total} out of 100. The bar here is ${firm.bar}.`, `No round under ${firm.floor}.`] : [over ? `${total} is over our bar of ${firm.bar}.` : `${total} out of 100. Our bar is ${firm.bar}.`, under.length ? `${under.map(r => `${NAMES[r]} was ${marks[r]}`).join(', ')}. No round may be under ${firm.floor}.` : `No round was under ${firm.floor}. You were ${firm.bar - total} short.`];
+  const reasons = result === 'hired' ? [`${total} out of 100. The bar here is ${firm.bar}.`, `No round under ${firm.floor}.`] : [over ? `${total} is over our bar of ${firm.bar}.` : `${total} out of 100. Our bar is ${firm.bar}.`, under.length > 2 ? `${under.length === 5 ? 'Every round' : `${['Three', 'Four'][under.length - 3]} of the five rounds`} came in under ${firm.floor}. No round may.` : under.length ? `${under.map(r => `${NAMES[r]} was ${marks[r]}`).join(', ')}. No round may be under ${firm.floor}.` : `No round was under ${firm.floor}. You were ${firm.bar - total} short.`];
   return { total, result, under, reasons };
 }
 /** The moment that won most and the one that cost most, in points out of the firm's 100. Among equal ones, the harder. */
