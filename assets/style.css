@@ -147,6 +147,10 @@ i.sell, .bar i.sell { background: var(--sell); }
 .intro { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px 64px; align-items: end; padding: clamp(20px, 3vw, 44px) var(--side) clamp(28px, 3vw, 44px); }
 .intro h1 { font-size: clamp(46px, 7.4vw, 108px); line-height: .92; font-stretch: 112%; }
 .intro p { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.42; max-width: 34em; }
+.intro .ask { font-size: clamp(25px, 2.5vw, 36px); line-height: 1.15; font-weight: 680; font-stretch: 106%; max-width: 20em; text-wrap: balance; }
+.intro .stack { gap: 10px; }
+.intro .stack p:not(.ask) { font-size: clamp(18px, 1.4vw, 20px); }
+.intro:has(.ask) { padding-top: clamp(12px, 1.4vw, 24px); padding-bottom: clamp(20px, 2vw, 32px); align-items: center; }
 
 .game-head { display: flex; flex-wrap: wrap; gap: 10px 48px; align-items: baseline; justify-content: space-between; padding: 22px var(--side); }
 .game-head h2 { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; font-stretch: 108%; }
@@ -179,6 +183,7 @@ i.sell, .bar i.sell { background: var(--sell); }
 .cards h3 a { text-decoration: none; }
 .cards h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .more { padding: 10px 0; font-weight: 650; }
+.mores { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .mini { display: flex; flex-direction: column; gap: 14px; font-size: 15px; }
 .mini .pair { display: grid; grid-template-columns: 44px minmax(0, 1fr) 54px; gap: 4px 10px; align-items: center; }
 .mini .pair i { height: 14px; background: var(--ink); }
@@ -190,7 +195,12 @@ i.sell, .bar i.sell { background: var(--sell); }
 .mini .line + i.open { background: none; border: 2px solid var(--ink); }
 .showcase { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); align-items: center; }
 .showcase img { aspect-ratio: 16 / 9; object-fit: cover; }
-.showcase .stack { padding: clamp(32px, 5vw, 80px); gap: 18px; }
+.showcase .stack { padding: clamp(28px, 3vw, 56px) clamp(20px, 4vw, 64px); gap: 16px; }
+.showcase h2 { font-size: clamp(32px, 3.3vw, 54px); }
+@media (min-width: 1000px) { .showcase { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+/* The Pit needs a keyboard: `keyboard` shows where there is a mouse or trackpad, `touch` where there isn't. The game itself uses the same test. */
+.touch { display: none; }
+@media not all and (any-pointer: fine) { .keyboard { display: none; } p.touch { display: block; } .links.touch { display: flex; } }
 
 /* Games and About */
 .play { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px 56px; align-items: start; padding: clamp(28px, 3.5vw, 52px) var(--side) var(--gap); }
