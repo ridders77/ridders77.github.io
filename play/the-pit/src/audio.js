@@ -1899,6 +1899,32 @@ const ROOMS = {
       figure(q, 'dusk', 'felt', late, 62, 0.65);
     },
   },
+  // E flat minor, for the hall of machines. Quiet: a warm piano and vibes over a slow kick. When the price moves the machines wake: a sixteenth pulse,
+  // relays and a falling line in plucked strings take over, and the tune lets go, like the buyers do.
+  crash10: {
+    bpm: 95, swing: 0.56, trim: 0.84, crackle: 0.06, layered: true, air: [5200, 14000],
+    fades: { lead: [0.4, 0.7, 1, 0.15], keys: [0.5, 0.85, 1, 0.45], knock: [0.2, 0.5, 1, 0], snare: [0.2, 0.5, 0, 1], hat: [0.1, 0.5, 0.4, 1], pulse: [0.12, 0.6, 0.1, 1], relay: [0.25, 0.7, 0.15, 1], drop: [0.4, 0.75, 0, 1], push: [0.5, 0.75, 0, 1] },
+    form: [['A', 'Eb:m9 B:maj9L Ab:m9 Bb:sus Eb:m9 B:maj9L F:half Bb:alt'], ['A2', 'Eb:m9 B:maj9L Ab:m9 Bb:sus Eb:m9 B:maj9L F:half Bb:alt'], ['B', 'Ab:m9 Ab:m9 Gb:maj9 Gb:maj9 B:maj9L B:maj9L F:half Bb:alt'],
+      ['C', 'Eb:m9 B:maj9L Ab:m9 Bb:sus'], ['A3', 'Eb:m9 B:maj9L Ab:m9 Bb:sus Eb:m9 B:maj9L F:half Bb:alt'], ['B2', 'Ab:m9 Ab:m9 Gb:maj9 Gb:maj9 B:maj9L B:maj9L F:half Bb:alt']],
+    kit: ['kickH', 'snareH', 'ghost', 'rim', 'hatC', 'relay', 'pulse', 'sub', 'felt', 'vibes', 'pizz', 'velvet', 'crackle'],
+    lanes: { kick: [0.52, 0, 0], push: [0.5, 0, 0], snare: [0.56, 0.03, 0.06, 0, 3600], knock: [0.5, 0.1, 0.2], hat: [0.75, 0.2, 0.03, 0, 8000], relay: [0.34, -0.32, 0.06, 0, 4200], bass: [0.32, 0, 0, 1], pulse: [0.42, -0.06, 0.04, 1, 1500],
+      keys: [0.27, -0.14, 0.24, 1, 3000], lead: [0.24, 0.17, 0.34, 1, 3600], pad: [0.1, 0.1, 0.3, 1, 1700], drop: [0.42, 0.3, 0.2, 1, 3600] },
+    // a line that steps down a plank at a time, and once climbs back
+    head: [[[2, 82, 1.6], [4, 80, 1.6], [6, 78, 5]], [[6, 78, 1.6], [8, 75, 5]], [[2, 78, 1.6], [4, 75, 1.6], [6, 73, 5]], [[8, 75, 1.6], [10, 77, 4]], [[2, 82, 1.6], [4, 80, 1.6], [6, 78, 5]], [[6, 80, 1.6], [8, 82, 6]], [[2, 80, 1.6], [4, 77, 1.6], [6, 75, 5]], [[4, 74, 6]]],
+    code: [[0, 3, 4, 7, 10, 11, 14], [2, 3, 6, 8, 11, 12, 15], [0, 3, 6, 7, 9, 12, 14], [1, 3, 4, 8, 10, 13]],
+    play(q) {
+      const { b, sec, last, c } = q, brk = sec === 'C', alt = c.deg[2] === 4 && c.deg[1] === 1;
+      q.hit('kick', 'kickH', 0, 0.95); if (!brk) { q.hit('kick', 'kickH', [10, 7, 10, 6][b.i % 4], 0.75); [[3, 0.55], [11, 0.65]].forEach(([s, v]) => { if (!(last && s > 10)) q.hit('push', 'kickH', s, v); }); [4, 12].forEach((s) => { q.hit('snare', 'snareH', s, 0.82, { late: 0.004 }); q.hit('knock', 'rim', s, 0.6); }); } else q.hit('knock', 'rim', 12, 0.55);
+      for (let s = 0; s < 16; s += 2) q.hit('hat', 'hatC', s, (s % 4 ? 0.34 : 0.5) * (0.9 + q.rng() * 0.15), { take: s % 4 ? 0 : 1 });
+      this.code[(b.i + q.cyc) % 4].forEach((s, k) => q.hit('relay', 'relay', s, (k % 3 ? 0.36 : 0.5) * (0.9 + q.rng() * 0.2), { take: k % 3 }));
+      const low = c.root + (c.root < 44 ? 12 : 0); for (let s = 0; s < 16; s += brk ? 2 : 1) q.note('pulse', 'pulse', s, low, 0.8, s % 8 === 0 ? 0.85 : s % 4 === 0 ? 0.65 : s % 2 ? 0.36 : 0.5);
+      q.bassLine(alt ? [[[0, 'R', 9], [12, '>', 3, 0.8]]] : [[[0, 'R', 6], [10, 'R', 3, 0.8]], [[0, 'R', 6], [7, 'R', 1.4, 0.7], [10, '5', 4, 0.8]]], 0.85, 'sub');
+      comp(q, 'felt', brk ? [[[0, 13, 0.7]]] : [[[0, 6, 0.75], [10, 4, 0.5]], [[2, 9, 0.68]], [[0, 3, 0.7], [6, 7, 0.58]]], 1);
+      if (sec === 'B' || brk) q.chord('velvet', 0, 15.5, 0.7, open(c), 'pad');
+      if (b.id === 'A' ? q.cyc % 2 === 0 : b.id === 'A2' || (b.id === 'A3' && q.odd)) tune(q, 'lead', 'vibes', this.head, 0.75); else if (sec === 'B' && !alt) figure(q, 'lead', 'vibes', b.i % 2 ? [[6, 4, 1.6], [8, 2, 5]] : [[0, 4, 3], [6, 2, 1.6], [8, 1, 5]], 65, 0.6);
+      const falls = [...c.h].sort((x, y) => y - x); (brk ? [0, 8] : [0, 3, 6, 8, 11, 14]).forEach((s, k) => q.note('drop', 'pizz', s, falls[k % falls.length] + 12, 1.6, 0.75 - k * 0.05, { late: 0.004 }));
+    },
+  },
   // One for round twelve ------------------------------------------------------------------------------------
   // G sharp minor, written as A flat. A hall with nobody in it, January 2021, rain, and everyone at home on a bad line: felt piano, a stick on the
   // rim, somebody practising a blown keyboard in a kitchen. One long note goes up a step a bar for eight bars and starts again: the balloon.

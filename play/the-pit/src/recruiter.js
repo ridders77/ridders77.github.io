@@ -8,12 +8,13 @@ export const RECRUITER = new URLSearchParams(location.search).has('recruiter');
 export const VISITOR = { v: 2, rank: 4, met: { vega: 1 } };
 export const wholeGame = () => { location.href = './'; };
 
+// Six fit. Autumn 1998 is left out, but it is still on Vega's hook, one step away from any of the other crash days.
 // [name, what it is, what it is about, screen, its arguments]
 const PARTS = [
   ['BLACK MONDAY', 'Make prices through the crash of October 1987.', 'MARKET MAKING, ABOUT 5 MIN', 'crash', { day: 'monday87' }, '#d8327e'],
+  ['THE FLASH CRASH', 'The floor falls out in minutes. Quote, or run?', 'MARKET MAKING', 'crash', { day: 'may10' }, '#c8562a'],
   ['GAMESTOP, 2021', 'Hang on as a short seller, or let go?', 'SHORT SELLING, ABOUT 10 MIN', 'crash', { day: 'january21' }, '#6a4ab8'],
   ['BACKTEST DETECTIVE', 'Four brilliant strategies. Which ones are lying?', 'TESTING IDEAS, ABOUT 5 MIN', 'detective', {}, '#5a78d8'],
-  ['AUTUMN 1998', 'Everybody has borrowed too much. Will you?', 'RISK', 'crash', { day: 'autumn98' }, '#2f8f86'],
   ['A FIRST FIGHT', 'Quote a buy and a sell price, with a coach.', 'MARKET MAKING FROM SCRATCH', 'fight', { rival: 'lenny', demo: true }, '#d8324a'],
   ['THE FULL INTERVIEW DAY', 'Five rounds at a made-up firm, then their answer.', 'INTERVIEW, ABOUT 20 MIN', 'office', { at: 'day' }, '#b8501a'],
 ];
