@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you spot a wrong price? | Ridley Dawrant</title>
+<meta name="description" content="A prediction market game with play money: twenty invented questions, some with the wrong price. Bet, then see how much was luck.">
+<link rel="canonical" href="https://ridders77.github.io/prediction-markets/play/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/prediction-markets/play/">
+<meta property="og:title" content="Can you spot a wrong price? | Ridley Dawrant">
+<meta property="og:description" content="A prediction market game with play money: twenty invented questions, some with the wrong price. Bet, then see how much was luck.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+:root { color-scheme: light; }
+[hidden] { display: none !important; }
+.intro { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 20px 24px; }
+.intro h1 { font-size: clamp(36px, 4.6vw, 64px); line-height: .98; }
+.intro p { max-width: 58em; font-size: 18px; }
+.ask { padding: 18px var(--side) 22px; }
+.ask div { display: flex; flex-wrap: wrap; gap: 4px 28px; justify-content: space-between; font-size: 16px; font-variant-numeric: tabular-nums; }
+.ask h2 { padding-top: 14px; min-height: calc(2.08em + 14px); display: flex; align-items: center; font-size: clamp(28px, 3.6vw, 50px); }
+.rule { padding-top: 6px; font-size: 16px; min-height: 1.55em; }
+.quotes button { display: flex; flex-direction: column; width: 100%; padding: clamp(16px, 2vw, 28px) clamp(16px, 5vw, 80px); border: 0; text-align: left; touch-action: manipulation; }
+.quotes button:disabled { opacity: 1; }
+.quotes button.not { background: #c9c9c9; color: var(--ink); }
+.quotes button:focus-visible { outline-offset: -8px; }
+.quotes span { display: block; font-size: clamp(16px, 1.4vw, 20px); font-weight: 600; line-height: 1.3; }
+.quotes strong { display: block; padding: 6px 0 12px; font-size: clamp(56px, 10vw, 136px); line-height: .9; font-weight: 750; font-stretch: 112%; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.quotes .small { min-height: 2.6em; font-size: 16px; font-weight: 500; }
+.say { padding: 18px var(--side) 0; flex-wrap: nowrap; }
+.say p { min-height: 2.8em; }
+.say button { flex: none; min-width: 116px; }
+.say button.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.strip { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: clamp(2px, .4vw, 6px); padding: 18px var(--side) 0; margin: 0; list-style: none; }
+.strip li { display: grid; place-items: center; height: 34px; background: var(--grey); font-size: 16px; font-weight: 750; }
+.strip .yes { background: var(--buy); color: #fff; } .strip .no { background: var(--sell); color: #fff; }
+.strip .now { box-shadow: inset 0 0 0 3px var(--ink); }
+.under { display: flex; flex-wrap: wrap; gap: 4px 28px; justify-content: space-between; padding: 8px var(--side) 28px; font-size: 15px; }
+.link { padding: 8px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
+.money .row { grid-template-columns: clamp(128px, 21vw, 290px) minmax(0, 1fr) clamp(76px, 9vw, 120px); }
+.money .you { font-weight: 750; }
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 24px 80px; padding-top: 36px; }
+.verdict p { padding-top: 8px; }
+.again { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 32px; }
+.again button { border: 0; }
+.bands .row { grid-template-columns: clamp(108px, 15vw, 210px) minmax(0, 1fr) clamp(60px, 7vw, 100px); }
+.bands .track { background: var(--grey); }
+.bands small { display: block; min-height: 1.25em; font-size: 14px; font-weight: 650; }
+.y { color: var(--buy); } .n { color: var(--sell); }
+.wide-gap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 40px 80px; align-items: start; }
+@media (max-width: 600px) { body { font-size: 17px; } .ask h2 { min-height: calc(3.12em + 14px); } .strip { grid-template-columns: repeat(10, minmax(0, 1fr)); } .rule { min-height: 3.1em; } .say p { font-size: 17px; flex: 1 1 0; min-height: 4.2em; } .say { gap: 16px; } .say button { padding: 0 18px; min-width: 96px; } .money .row { gap: 10px; font-size: 15px; } .row b { font-size: 17px; } .again button { flex: 1 1 100%; justify-content: center; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../../#projects" aria-current="page">Projects</a>
+<a href="../../games/">Games</a>
+<a href="../../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="intro">
+<h1>Can you spot a wrong price?</h1>
+<p>In a prediction market, a "yes" at 20¢ pays $1 if the thing happens, so it should happen one time in five. You get twenty questions and $10 to bet on each. Some prices are wrong, and always in the same way. The questions, prices and results are all invented.</p>
+</section>
+
+<section class="ask grey">
+<div><span id="where"></span><b id="cash"></b></div>
+<h2 id="q" tabindex="-1" style="outline:0"></h2>
+<p class="rule" id="rule"></p>
+</section>
+<section class="quotes" aria-label="Your bet">
+<button class="buy" id="yes"><span>Bet on Yes</span><strong id="py"></strong><span class="small" id="ty"></span></button>
+<button class="sell" id="no"><span>Bet on No</span><strong id="pn"></strong><span class="small" id="tn"></span></button>
+</section>
+<div class="say"><p id="say" role="status"></p><button id="next"></button></div>
+<ol class="strip" id="strip" aria-label="Your bets so far"></ol>
+<div class="under"><span><b class="y">Blue</b> is a bet on Yes, <b class="n">red</b> on No. ✓ won, ✕ lost.</span><button class="link" id="end">Stop here and see how I did</button></div>
+
+<section class="band grey" id="result" hidden>
+<div class="split"><div><h2 id="rh" tabindex="-1" style="outline:0"></h2><p id="rs" style="padding-top:12px"></p></div></div>
+<h3 style="padding-bottom:14px">What each approach makes on average</h3>
+<div class="rows money" id="money"></div>
+<div class="verdict"><div><h3>What you did</h3><p id="v1"></p></div><div><h3>What to try next</h3><p id="v2"></p></div></div>
+<div class="again"><button class="button" id="fresh">Play twenty new questions</button></div>
+</section>
+
+<section class="band" id="study" hidden>
+<div class="split"><div><h2>The cheap side was always too dear</h2><p style="padding-top:12px">The black line is the average price of a "yes". The blue bar is how often it wins in this game. At low prices the bar stops short of the line, so Yes costs too much. At high prices it goes past, so No does. Your bets are under each price.</p></div></div>
+<div class="rows bands" id="bands"></div>
+<div class="verdict">
+<div><h3>Why it's called the long-shot bias</h3><p>People like a small bet with a big payout, so they can push long shots above what they're worth. That leaves favourites a little too cheap. Researchers have looked for this in horse racing and in prediction markets.</p></div>
+<div><h3>Does it happen in real markets?</h3><p>That's what my study asked, using thousands of finished markets. The answer is less tidy than this game. <a href="../../prediction-markets/">Read what I found.</a></p></div>
+</div>
+</section>
+
+<section class="band grey">
+<div class="wide-gap">
+<div class="stack">
+<h2>Everything here is made up</h2>
+<p>That goes for every question, name, price and result. None of it is copied from a real market or from my study's figures, and the wording is no clue because prices are dealt at random.</p>
+<p>This is play money. The page was written with Claude Code, an AI coding assistant, under my direction.</p>
+</div>
+<div class="stack">
+<h3>The rule behind it</h3>
+<p>Turn the price into odds, raise them to the power 1.3, and turn them back into a chance. At 50¢ nothing changes. The further from 50¢, the more the cheap side is overpriced for what it costs.</p>
+<p>The 1.3 is a round number, big enough to notice over twenty questions. Real markets also charge fees and have a gap between buying and selling prices, which this leaves out.</p>
+</div>
+</div>
+</section>
+<script src="engine.js"></script>
+<script src="questions.js"></script>
+<script src="play.js"></script>
+</main>
+<footer class="foot buy">
+<p><a href="../../prediction-markets/">Back to the study</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
