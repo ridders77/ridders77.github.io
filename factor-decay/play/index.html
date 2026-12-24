@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fool Yourself | Ridley Dawrant</title>
+<meta name="description" content="A strategy-hunting game on invented prices. Search 900 strategies, find the one idea that is real, and trade it. You get three goes.">
+<link rel="canonical" href="https://ridders77.github.io/factor-decay/play/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/factor-decay/play/">
+<meta property="og:title" content="Fool Yourself | Ridley Dawrant">
+<meta property="og:description" content="A strategy-hunting game on invented prices. Search 900 strategies, find the one idea that is real, and trade it. You get three goes.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+:root { color-scheme: light; }
+[hidden] { display: none !important; }
+.intro { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 20px; padding-bottom: 22px; }
+.intro h1 { font-size: clamp(36px, 4.6vw, 64px); line-height: .98; }
+.intro p { max-width: 58em; font-size: 18px; }
+.lab { padding: 20px var(--side); display: flex; flex-direction: column; gap: 16px; }
+.say-it { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; font-size: clamp(19px, 1.8vw, 24px); font-weight: 650; }
+select { font: inherit; font-size: clamp(17px, 1.6vw, 21px); font-weight: 650; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; min-height: 48px; padding: 4px 8px; max-width: 100%; }
+select:focus-visible, input:focus-visible { outline: 3px solid var(--buy); outline-offset: 2px; }
+.lab-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.toggle button { min-height: 44px; padding: 0 16px; font-size: 16px; }
+.act { min-height: 52px; padding: 0 24px; border: 0; background: var(--ink); color: #fff; font-weight: 650; }
+.result { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 28px 56px; padding: 24px var(--side) 28px; align-items: start; }
+.head { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: end; justify-content: space-between; padding-bottom: 14px; }
+.head strong { display: block; font-size: clamp(44px, 6vw, 84px); line-height: .95; font-weight: 750; font-stretch: 110%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; padding-bottom: .14em; }
+.head p { font-size: 16px; line-height: 1.35; }
+.up { color: var(--buy); } .down { color: var(--sell); }
+.mid { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; padding-bottom: 10px; }
+.mid label { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; }
+.mid input { width: 22px; height: 22px; accent-color: var(--ink); }
+canvas { display: block; width: 100%; height: clamp(240px, 27vw, 340px); }
+.bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(4px, 1vw, 14px); height: clamp(240px, 27vw, 340px); }
+.bars div { position: relative; }
+.bars i { position: absolute; left: 0; right: 0; }
+.bars b { position: absolute; left: -4px; right: -4px; text-align: center; font-size: clamp(12px, 1.2vw, 16px); font-variant-numeric: tabular-nums; }
+.bars span { position: absolute; left: -4px; right: -4px; bottom: 0; text-align: center; font-size: clamp(12px, 1.1vw, 15px); }
+.top10 h2 { font-size: 26px; }
+.top10 ol { list-style: none; margin: 10px 0 0; padding: 0; }
+.top10 button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; width: 100%; min-height: 46px; padding: 7px 8px 7px 0; border: 0; border-top: 1px solid #c9c9c9; background: none; text-align: left; font-size: 15px; line-height: 1.3; align-items: center; }
+.top10 button:hover { background: var(--grey); }
+.top10 [aria-pressed="true"] { background: var(--ink); color: #fff; padding-left: 8px; }
+.top10 [aria-pressed="true"]:hover { background: var(--ink); }
+.top10 button b { font-variant-numeric: tabular-nums; font-size: 17px; }
+.top10 > p { font-size: 16px; padding-top: 10px; }
+.live { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: center; justify-content: space-between; padding: 22px var(--side); }
+.live p { flex: 1 1 420px; max-width: 44em; font-weight: 550; }
+.live .act { background: #fff; color: var(--ink); }
+.live .act:focus-visible { outline-color: #fff; }
+.outcome { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 32px 80px; align-items: start; }
+.outcome .squares { grid-template-columns: repeat(20, minmax(0, 1fr)); }
+.squares i.w { background: var(--buy); }
+.squares i.wait { background: #d9d9d9; }
+.key { padding-top: 12px; font-size: 16px; font-weight: 600; }
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 28px 48px; padding-top: 28px; }
+.people section { border-top: 3px solid var(--ink); padding-top: 12px; }
+.people h3 { font-size: 21px; padding-bottom: 6px; }
+.people p { font-size: 17px; line-height: 1.45; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 12px 12px 12px 0; border-bottom: 1px solid #c9c9c9; text-align: right; vertical-align: top; line-height: 1.3; }
+th { font-size: 15px; font-weight: 650; border-bottom: 3px solid var(--ink); vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; } td:last-child, th:last-child { padding-right: 0; }
+td small { display: block; font-size: 15px; padding-top: 3px; }
+td b { font-size: 19px; white-space: nowrap; }
+.answer .stack { padding-bottom: 32px; }
+@media (max-width: 900px) { .result { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  body { font-size: 17px; } .say-it select { flex: 1 1 100%; } .act { width: 100%; } .lab .toggle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .toggle button { padding: 0 8px; } .mid .toggle { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 15px; } .mid .toggle button { font-size: 15px; line-height: 1.15; }
+  th, td { font-size: 14px; padding-right: 10px; } th { font-size: 13px; } td b { font-size: 15px; } td small { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../../#projects" aria-current="page">Projects</a>
+<a href="../../games/">Games</a>
+<a href="../../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="intro">
+<h1>One of these strategies really works</h1>
+<p>You have eight years of prices from five invented markets. Build a strategy, test it on the past, then trade it for the next five years. One idea here has a real edge. The rest only look like they do. You get three goes.</p>
+</section>
+
+<section class="lab grey" aria-label="Your strategy">
+<div class="say-it"><label for="when">At the close on</label><select id="when"></select><select id="way" aria-label="What to do"></select><label for="hold">and hold for</label><select id="hold"></select></div>
+<div class="lab-row"><div class="toggle" id="scope" role="group" aria-label="Which market to test in"></div><button class="act" id="search">Search</button></div>
+</section>
+
+<section class="result" id="result">
+<div>
+<div class="head"><p><strong id="total">–</strong><span id="sub"></span></p><p id="facts"></p></div>
+<div class="mid"><div class="toggle" id="view" role="group" aria-label="How to show it"><button value="growth">Growth</button><button value="years">Each year</button><button value="markets">Each market</button></div>
+<label for="costs"><input type="checkbox" id="costs">Take off trading costs</label></div>
+<canvas id="c" role="img" aria-label="Value of the strategy over time"></canvas>
+<div class="bars" id="bars" hidden></div>
+</div>
+<div class="top10"><h2 id="th"></h2><p id="tp"></p><ol id="top"></ol></div>
+</section>
+
+<section class="live buy" id="livebar">
+<p id="lp"></p><button class="act" id="go">Trade it for five years</button>
+</section>
+
+<section class="band grey" id="outcome" hidden tabindex="-1">
+<div class="outcome">
+<div class="stack"><h2 id="oh"></h2><p id="o1"></p><p id="o2"></p><button class="act" id="again">Back to the strategies</button></div>
+<div><p class="key" style="padding:0 0 12px">The next five years, rerun 200 times with new luck</p><div class="squares" id="sq" role="img" aria-label="200 reruns"></div><p class="key" id="sk"></p></div>
+</div>
+</section>
+
+<section class="band answer" id="answer" hidden>
+<div class="stack"><h2 id="ah"></h2><p id="a1"></p><button class="act" id="fresh2">Play a new market</button></div>
+<table><thead><tr><th>Average profit a year on £10,000</th><th>Past, no costs</th><th>Past, after costs</th><th>Next five years</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="small" style="padding-top:14px">The last column averages 200 reruns of the future, after costs, in all five markets, and shows how many of the 200 made money. The first three ideas are tested in all five markets. The search winner's past is from the one market it was found in.</p>
+</section>
+
+<section class="band" id="notes">
+<h2>Who else trades here</h2>
+<p style="padding-top:12px;max-width:42em">Some of these groups move the price. Some are too small to matter, and things change over eight years.</p>
+<div class="people" id="people"></div>
+</section>
+
+<section class="band grey">
+<div class="three">
+<div class="stack"><h2>The rules</h2><p>Every strategy is sized so that it swings by about 15% a year on £10,000, and profits aren't reinvested. You trade at the day's closing price.</p><p>Buying or selling costs 0.06% each time. When you trade the next five years, you always pay it.</p><p>A month is 21 trading days. The five markets move separately, and none has a long-run trend up or down.</p></div>
+<div class="stack"><h2>What's invented</h2><p>All of it: the markets, the prices and the people. Knowing what I put in is the only way to say for certain which strategy is real.</p><p>Each market is picked so its past gives a fair hunt: the real idea can be seen in all five markets together, and doesn't make the top ten when you search the first one. The future is never used to pick a market.</p><p>I count a strategy as real if it makes money in at least 90% of 200 reruns of the future, across all five markets. A few settings close to the real idea pass too.</p></div>
+<div class="stack"><h2>Why I made it</h2><p>In <a href="../../factor-decay/">my study of 165 published stock signals</a>, they kept about 66% of their return once the paper's data ended, and 43% after publication. This game shows three reasons a strategy can fade: it was luck, other people found it, or costs ate it.</p><p>With real data you can't rerun the future, so the causes are hard to separate. When I compared published and unpublished signals in the same month, I found no clear extra drop from being published. Those returns are before costs.</p><p>The game was written with Claude Code, an AI coding assistant, under my direction.</p></div>
+</div>
+<p style="padding-top:36px"><button class="act" id="fresh">Give up and play a new market</button></p>
+</section>
+<script src="engine.js"></script>
+<script src="seeds.js"></script>
+<script src="game.js"></script>
+</main>
+<footer class="foot buy">
+<p><a href="../../factor-decay/">Back to the study</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
