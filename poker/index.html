@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The bot that taught itself to bluff | Ridley Dawrant</title>
+<meta name="description" content="A poker bot that starts with only the rules, learns by playing itself in your browser, and then plays you.">
+<link rel="canonical" href="https://ridders77.github.io/poker/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/poker/">
+<meta property="og:title" content="The bot that taught itself to bluff | Ridley Dawrant">
+<meta property="og:description" content="A poker bot that starts with only the rules, learns by playing itself in your browser, and then plays you.">
+<meta property="og:image" content="https://ridders77.github.io/assets/poker.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=404d6613">
+<style>
+:root { color-scheme: light; --check: #7f97f0; --none: #c4c4c4; }
+[hidden] { display: none !important; }
+.open { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 64px; align-items: center; padding: clamp(28px, 4vw, 60px) var(--side); }
+.open h1 { font-size: clamp(38px, 5.4vw, 80px); }
+.open p { font-size: clamp(17px, 1.5vw, 20px); padding: 18px 0 22px; max-width: 34em; }
+.card { display: inline-flex; flex-direction: column; justify-content: space-between; width: var(--w, 92px); aspect-ratio: 5 / 7; padding: 7% 9%; border-radius: calc(var(--w, 92px) * .09); background: #fff; color: var(--ink); font-size: calc(var(--w, 92px) * .52); line-height: .9; font-weight: 780; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.seats .card { text-align: left; }
+.card i { font-style: normal; align-self: flex-end; font-size: .8em; line-height: .9; }
+.card.red { color: var(--sell); }
+.card.back { background: repeating-linear-gradient(45deg, #fff 0 5px, var(--ink) 5px 11px); border: 5px solid #fff; }
+.card.gap { background: none; border: 2px dashed rgba(255,255,255,.55); box-shadow: none; }
+.deck { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 14px 22px; --w: clamp(62px, 9.5vw, 132px); }
+.deck div { display: grid; }
+.deck .card { grid-area: 1 / 1; }
+.deck .card + .card { transform: translate(16%, 13%); }
+.deck p { grid-column: 1 / -1; padding: clamp(14px, 2vw, 26px) 0 0; font-size: 16px; text-align: center; }
+
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 14px 40px; padding: 24px var(--side); font-size: 16px; line-height: 1.42; margin: 0; }
+.rules dt { font-weight: 750; font-size: 18px; } .rules dd { margin: 2px 0 0; }
+
+.lab { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 36px 64px; padding-top: 26px; align-items: start; }
+.now { display: grid; grid-template-columns: 5.2fr 4fr; gap: 14px 24px; }
+.now b { display: block; font-size: clamp(33px, 3.7vw, 50px); line-height: 1; font-weight: 750; font-stretch: 108%; font-variant-numeric: tabular-nums; }
+.now div { font-size: 16px; line-height: 1.3; }
+.go { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 0 20px; }
+.go button, .again { min-height: 52px; padding: 0 22px; border: 2px solid var(--ink); background: none; font-weight: 650; }
+.go .main { background: var(--ink); color: #fff; }
+.graph { padding-top: 10px; } .graph h3 { font-size: 17px; line-height: 1.3; }
+.graph svg { display: block; width: 100%; height: 190px; overflow: visible; } .graph.low svg { height: 130px; }
+.graph text { font: 13px Archivo, Arial, sans-serif; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.scrub { display: block; font-size: 15px; padding: 10px 0 0 40px; } .scrub input { display: block; width: 100%; height: 34px; margin: 0; accent-color: var(--ink); }
+.plan { display: grid; grid-template-columns: minmax(84px, 1.1fr) repeat(3, minmax(0, 1.25fr)); gap: 10px 10px; align-items: center; font-size: 15px; line-height: 1.25; }
+.plan .top3 { text-align: center; font-weight: 750; font-size: 17px; }
+.plan h3 { grid-column: 1 / -1; font-size: 19px; padding-top: 14px; border-top: 3px solid var(--ink); }
+.plan h3 + p { grid-column: 1 / -1; }
+.mix { display: flex; height: 40px; background: var(--grey); color: #fff; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; position: relative; }
+.mix i { display: flex; align-items: center; justify-content: center; font-style: normal; overflow: hidden; }
+.f { background: var(--none); color: var(--ink); } .c { background: var(--check); color: var(--ink); } .r { background: var(--sell); }
+.cell small { display: block; height: 17px; font-size: 13px; font-weight: 700; color: var(--sell); text-align: center; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; } .key span::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 7px; vertical-align: -2px; background: var(--k); }
+.pick { display: inline-flex; gap: 6px; } .pick button { min-width: 48px; min-height: 44px; border: 2px solid var(--ink); background: none; font-weight: 700; }
+.pick [aria-pressed="true"] { background: var(--ink); color: #fff; }
+.found { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 0 48px; }
+.found li { padding: 12px 0; border-top: 1px solid var(--ink); font-size: 16px; line-height: 1.4; } .found b { display: block; font-size: 18px; } .found em { font-style: normal; font-weight: 650; color: var(--sell); }
+.found .wait { opacity: .7; }
+
+.who { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 0 0; }
+.who button { min-height: 48px; padding: 6px 16px; border: 2px solid #fff; background: none; font-weight: 650; font-size: 16px; line-height: 1.2; }
+.who [aria-pressed="true"] { background: #fff; color: var(--buy); }
+.felt { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 56px; padding-top: 24px; align-items: start; }
+.seats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: center; --w: clamp(78px, 11vw, 138px); font-size: 16px; line-height: 1.3; }
+.seats b { display: block; font-size: 18px; } .seats div { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.say2 { min-height: 3em; font-size: clamp(19px, 1.7vw, 23px); line-height: 1.35; font-weight: 650; padding: 18px 0 12px; }
+.moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.moves button { min-height: 62px; padding: 6px; border: 2px solid #fff; background: none; font-weight: 700; font-size: 18px; line-height: 1.15; touch-action: manipulation; }
+.moves [data-m="1"] { background: #fff; color: var(--ink); } .moves [data-m="2"] { background: var(--sell); border-color: var(--sell); }
+.moves .next { grid-column: 1 / -1; background: #fff; color: var(--ink); } .moves small { display: block; font-weight: 500; font-size: 14px; }
+.moves button:disabled { opacity: .3; }
+.opt { display: flex; gap: 10px; align-items: center; min-height: 48px; font-size: 16px; } .opt input { width: 22px; height: 22px; accent-color: var(--ink); }
+.review { background: #fff; color: var(--ink); padding: 18px 20px; font-size: 16px; line-height: 1.42; min-height: 290px; }
+.review h3 { font-size: 20px; } .review section { border-top: 1px solid var(--ink); margin-top: 12px; padding-top: 10px; }
+.review section h4 { margin: 0 0 4px; font-size: 17px; line-height: 1.3; } .bad { color: var(--sell); }
+.try3 { display: grid; grid-template-columns: 66px minmax(0, 1fr) 118px; gap: 5px 10px; align-items: center; padding: 6px 0; font-variant-numeric: tabular-nums; font-size: 15px; }
+.try3 i { display: block; height: 16px; background: var(--sell); min-width: 2px; } .try3 .best { background: var(--buy); } .try3 span:nth-child(3n) { text-align: right; }
+
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 45%), 1fr)); gap: 20px 32px; padding: 22px 0 8px; }
+.totals b { display: block; font-size: clamp(34px, 4vw, 54px); line-height: 1.05; font-weight: 750; font-stretch: 108%; font-variant-numeric: tabular-nums; } .totals div { font-size: 16px; line-height: 1.35; }
+.leaks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 34px 64px; padding-top: 24px; } .leaks h3 { font-size: 21px; padding-bottom: 14px; } .leaks > div > p { font-size: 16px; }
+.leaks .row { grid-template-columns: minmax(118px, 1.1fr) minmax(0, 1.5fr) 58px; font-size: 15px; } .leaks .track { height: 26px; } .leaks .you .track i { background: var(--sell); } .leaks .you { font-weight: 750; } .leaks .track i { background: var(--ink); left: 0; } .leaks .row b { font-size: 17px; }
+.bars3 { display: flex; flex-direction: column; gap: 18px; } .bars3 .bar i { min-width: 3px; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 0 56px; margin: 20px 0 0; } .words dt { font-weight: 750; padding-top: 14px; border-top: 1px solid var(--ink); } .words dd { margin: 4px 0 14px; max-width: 46em; font-size: 17px; }
+.look { padding-top: 30px; } .look summary { font-weight: 650; min-height: 44px; cursor: pointer; } .look select { font: inherit; font-size: 16px; min-height: 48px; max-width: 100%; width: 34em; padding: 0 10px; border: 2px solid var(--ink); background: #fff; margin: 8px 0 14px; } .look .plan { max-width: 640px; }
+input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+@media (max-width: 860px) { .open, .felt { grid-template-columns: minmax(0, 1fr); } .deck { justify-content: start; } .deck p { text-align: left; } }
+@media (max-width: 600px) { body { font-size: 17px; } .who { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .who button { grid-column: span 2; padding: 4px; font-size: 15px; } .who button:nth-child(n+4) { grid-column: span 3; } .plan { grid-template-columns: 78px repeat(3, minmax(0, 1fr)); gap: 8px 6px; font-size: 14px; } .mix { font-size: 13px; } .say2 { padding: 12px 0 8px; } .band { padding-block: 40px; } .felt { padding-top: 16px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../games/" aria-current="page">Games</a>
+<a href="../#projects">Projects</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="open buy">
+<div>
+<h1>The bot that taught itself to bluff</h1>
+<p>It starts out knowing only the rules of a six-card poker game. Nobody tells it what a good hand is. It plays itself, works out which moves would have gone better, and makes those more often. Watch it learn, then take a seat against it.</p>
+<div class="links"><a class="button light" href="#learn">Watch it learn</a><a class="button line" href="#play">Play it now</a></div>
+</div>
+<div class="deck" id="deck" role="img" aria-label="The whole deck: two Jacks, two Queens and two Kings"></div>
+</section>
+
+<dl class="rules grey">
+<div><dt>One card each</dt><dd>You and the bot each put in 1 chip and get one hidden card. King beats Queen beats Jack.</dd></div>
+<div><dt>First round of betting</dt><dd>Bets are 2 chips. You can check (pass), bet, call (match a bet), raise (put in more) or fold (give up the pot).</dd></div>
+<div><dt>One card for the table</dt><dd>A card is turned up that belongs to both of you. If it matches yours you have a pair, and a pair beats everything.</dd></div>
+<div><dt>Second round</dt><dd>Now bets are 4 chips. Then the better hand takes the pot. Each round allows one bet and one raise.</dd></div>
+</dl>
+
+<section class="band" id="learn">
+<h2>Watch it learn</h2>
+<p style="padding-top:10px;max-width:46em">It is dealt cards, plays both seats, and at each turn asks how every other move would have gone. The learning happens here on your device, and takes about half a minute.</p>
+<div class="lab">
+<div>
+<div class="now"><div><b id="count">0</b>hands dealt to itself</div><div><b id="beat"></b>chips a perfect opponent would win from it every 100 hands</div></div>
+<div class="go"><button class="main" id="run">Start learning</button><button id="fresh" hidden>Start again with new cards</button></div>
+<div class="graph"><h3>How beatable it is, in chips per 100 hands</h3><svg id="g1" role="img" aria-label="Line falling as the bot plays more hands"></svg></div>
+<div class="graph low"><h3>How often it bets with a Jack, the worst card, after you check</h3><svg id="g2" role="img" aria-label="Line showing how often the bot bluffs with a Jack as it learns"></svg></div>
+<label class="scrub" for="scrub"><span id="scrubText">Drag to look back at any moment</span><input id="scrub" type="range" min="0" max="0" value="0" step="1" disabled></label>
+</div>
+<div>
+<div class="plan" id="plan"></div>
+<p class="key" style="padding-top:12px"><span style="--k:var(--none)">Fold</span><span style="--k:var(--check)">Check or call</span><span style="--k:var(--sell)">Bet or raise</span></p>
+<p class="small" style="padding-top:8px">Numbers are how often it picks each move, in %. “Bluff” marks betting or raising with the worst hand it could hold.</p>
+</div>
+</div>
+<h3 style="padding-top:38px">What it has worked out so far</h3>
+<ul class="found" id="found"></ul>
+<details class="look"><summary>Look up any situation</summary><label for="spot" class="small">The bot's position</label><br><select id="spot"></select><div class="plan" id="any"></div></details>
+</section>
+
+<section class="band buy" id="play">
+<h2>Now play it</h2>
+<p style="padding-top:10px;max-width:46em">Pick how much practice your opponent has had. After each hand you see its card, and what each of your choices was worth given what you could know at the time.</p>
+<div class="who" id="who" role="group" aria-label="Opponent"></div>
+<div class="felt">
+<div>
+<div class="seats" id="seats"></div>
+<p class="say2" id="say" aria-live="polite"></p>
+<div class="moves" id="moves"></div>
+<label class="opt" for="live"><input type="checkbox" id="live"> Tell me the cost straight after each move</label>
+</div>
+<div class="review" id="review"></div>
+</div>
+</section>
+
+<section class="band grey">
+<div class="split" style="margin-bottom:0"><div><h2>Bad luck or bad play?</h2><p style="padding-top:10px">Your result mixes the two. Here they are pulled apart. Between two perfect players, luck alone typically swings 100 hands by about 35 chips either way, so your mistakes tell you more than your score.</p></div><button class="again" id="clear">Reset my score</button></div>
+<div class="totals" id="totals"></div>
+<div class="leaks">
+<div><h3>Where your chips go</h3><div class="rows" id="leaks"></div></div>
+<div><h3>Chips given away per 100 hands</h3><div class="rows" id="styles"></div><p id="stylesNote" style="padding-top:12px"></p></div>
+</div>
+</section>
+
+<section class="band">
+<div class="two" style="align-items:start">
+<div class="stack"><h2>What if nobody bluffed?</h2>
+<p>Two more bots learned the same way, with one move taken away: betting or raising with the worst hand they could hold.</p>
+<p>The first <strong>never bluffs, but plays against someone who does</strong>. Its bets only ever mean a good hand, so a sharp opponent stops paying them off. That costs a little on average, for ever.</p>
+<p>The second <strong>grew up where nobody bluffs</strong>. It believes every bet, so anyone willing to lie can push it out of pot after pot. Not bluffing is a small leak. Never expecting a bluff is a huge one.</p></div>
+<figure class="chart bars3" id="why"><figcaption>Chips a perfect opponent wins per 100 hands</figcaption></figure>
+</div>
+</section>
+
+<section class="band grey">
+<h2>How it works, and what it isn't</h2>
+<dl class="words">
+<div><dt>Regret</dt><dd>For each move in each of the game's 288 situations it keeps a running total: how much better would that move have done? It then picks moves in proportion to their regret. The method is called counterfactual regret minimisation, and versions of it are behind Libratus and Pluribus, the bots that beat top professionals at full-size poker.</dd></div>
+<div><dt>Perfect play</dt><dd>A strategy that nobody can beat on average, even someone who knows exactly how it plays. It doesn't try to spot your habits and punish them. It simply gives you nothing to exploit.</dd></div>
+<div><dt>What a mistake costs</dt><dd>At each of your turns the page works out every card the bot could hold, how likely each is given its bets, and the average result of each move if you play well from then on. The cost is the gap between your move and the best one. It never uses the bot's actual card.</dd></div>
+<div><dt>Mixing</dt><dd>Often two moves are equally good, and perfect play switches between them at random so that it can't be read. Neither counts as a mistake.</dd></div>
+<div><dt>The game</dt><dd>It's called Leduc hold'em, a small poker made for research. Its best strategies don't carry over to real poker, though the ideas do.</dd></div>
+<div><dt>Checked</dt><dd>“How beatable” is an exact sum over every deal, not a sample, and matches OpenSpiel, a separate open-source games library. With perfect play the player who speaks first loses about 8.6 chips per 100 hands, just from speaking first.</dd></div>
+</dl>
+<p style="padding-top:18px;max-width:46em">This page was written with Claude Code, an AI coding assistant, under my direction.</p>
+</section>
+<script src="engine.js"></script>
+<script src="bots.js"></script>
+<script src="page.js"></script>
+</main>
+<footer class="foot buy">
+<p><a href="../games/">Back to the games</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>

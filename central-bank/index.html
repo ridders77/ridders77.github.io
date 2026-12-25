@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run the central bank | Ridley Dawrant</title>
+<meta name="description" content="You set the interest rate in an invented country for four years, while oil shocks, strikes and rumours get in the way.">
+<link rel="canonical" href="https://ridders77.github.io/central-bank/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/central-bank/">
+<meta property="og:title" content="Run the central bank | Ridley Dawrant">
+<meta property="og:description" content="You set the interest rate in an invented country for four years, while oil shocks, strikes and rumours get in the way.">
+<meta property="og:image" content="https://ridders77.github.io/assets/central-bank.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=404d6613">
+<style>
+main { color-scheme: light; --ink: #15151b; --buy: #1d3fd1; --sell: #d3281a; --grey: #f1f1f1; --mute: #5c5c62; --side: clamp(14px, 2.4vw, 36px); }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+main { background: #fff; color: var(--ink); font: 16px/1.45 Archivo, "Helvetica Neue", Arial, sans-serif; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: .35; cursor: default; }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--buy); outline-offset: 2px; }
+.solid { min-height: 50px; padding: 0 22px; border: 0; background: var(--ink); color: #fff; font-weight: 680; font-size: 17px; }
+.line { min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); background: #fff; font-weight: 650; font-size: 15px; }
+.solid:hover:enabled, .line:hover:enabled { text-decoration: underline; text-underline-offset: 4px; }
+svg text { font-family: Archivo, "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+
+/* start */
+#start { max-width: 1240px; margin: 0 auto; }
+#start .hero { padding: 0; }
+#start svg { display: block; width: 100%; height: auto; }
+.ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 14px 56px; align-items: end; padding: 26px var(--side) 22px; }
+h1 { font-size: clamp(36px, 5vw, 64px); line-height: .98; font-weight: 750; font-stretch: 110%; letter-spacing: -.02em; }
+.ask p { font-size: 18px; max-width: 36em; }
+.starts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; padding: 0 var(--side) 32px; }
+.starts button { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; justify-content: flex-start; padding: 18px 20px 20px; border: 0; text-align: left; background: var(--grey); min-height: 118px; }
+.starts button:first-child { background: var(--buy); color: #fff; }
+.starts b { font-size: 24px; line-height: 1.1; font-stretch: 106%; }
+.starts button:hover b { text-decoration: underline; text-underline-offset: 5px; }
+.starts em { font-style: normal; font-size: 14px; font-weight: 650; margin-top: auto; }
+
+/* the game */
+#game { max-width: 1400px; margin: 0 auto; }
+.clock { display: flex; align-items: center; gap: 8px 18px; padding: 8px var(--side); font-variant-numeric: tabular-nums; }
+.clock strong { font-size: 18px; font-stretch: 105%; }
+.clock span { color: var(--mute); font-size: 15px; }
+.clock i { flex: 1; height: 6px; background: var(--grey); }
+.clock i::before { content: ""; display: block; height: 100%; width: var(--done); background: var(--ink); }
+.clock .line { min-height: 40px; }
+.board { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(350px, 1fr); gap: 0 24px; padding: 0 var(--side) 20px; align-items: start; }
+#scene { overflow: hidden; }
+#scene svg { display: block; width: 100%; height: auto; }
+.left, .right { display: flex; flex-direction: column; gap: 14px; }
+#chart { position: relative; }
+#chart svg { display: block; width: 100%; height: 252px; touch-action: pan-y; }
+#tip { position: absolute; top: 4px; pointer-events: none; background: var(--ink); color: #fff; padding: 7px 10px; font-size: 13px; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gauges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gauges div { background: var(--grey); padding: 9px 11px 10px; font-size: 13px; line-height: 1.25; }
+.gauges b { display: block; font-size: 29px; line-height: 1.12; font-weight: 750; font-stretch: 106%; font-variant-numeric: tabular-nums; }
+.gauges .bad { background: var(--sell); color: #fff; }
+.gauges label { font-weight: 680; font-size: 14px; }
+.news { border-top: 3px solid var(--ink); padding-top: 9px; min-height: 104px; }
+.news h2 { font-size: 22px; line-height: 1.12; font-weight: 720; font-stretch: 104%; }
+.news p { font-size: 14.5px; line-height: 1.4; padding-top: 4px; }
+.news .warn { color: var(--sell); font-weight: 680; }
+.advice { display: flex; flex-direction: column; gap: 8px; }
+.advice > div { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 10px; align-items: center; }
+.advice svg { display: block; width: 54px; height: 54px; }
+.advice p { background: var(--grey); padding: 8px 12px; font-size: 14.5px; line-height: 1.35; min-height: 54px; display: flex; flex-direction: column; justify-content: center; }
+.advice small { font-size: 13px; font-weight: 680; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 8px 24px; font-size: 14.5px; }
+.tools fieldset { border: 0; margin: 0; padding: 0; }
+.tools legend { padding: 0 0 5px; font-weight: 680; }
+.seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+.seg button { min-height: 44px; padding: 4px 6px; border: 0; background: var(--grey); font-size: 14px; line-height: 1.15; font-weight: 620; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.tools p { font-size: 13.5px; line-height: 1.35; padding-top: 5px; color: var(--mute); }
+.decide { background: #fff; border-top: 3px solid var(--ink); padding-top: 9px; display: flex; flex-direction: column; gap: 8px; }
+.look i { font-style: normal; } .decide .look { font-size: 14.5px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.step { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 4px; }
+.step button { min-height: 56px; border: 0; background: var(--grey); font-size: 32px; line-height: 1; font-weight: 600; }
+.step button:hover:enabled { background: #dedede; }
+.step output { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 34px; line-height: 1; font-weight: 750; font-stretch: 108%; font-variant-numeric: tabular-nums; }
+.step small { font-size: 13px; font-weight: 600; font-stretch: 100%; padding-top: 3px; line-height: 1; }
+.go { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.go .solid.up { background: var(--sell); } .go .solid.down { background: var(--buy); }
+.go .line { min-height: 50px; font-size: 14px; line-height: 1.15; }
+.hint { background: #fff3c9; padding: 9px 12px; font-size: 14.5px; line-height: 1.38; }
+details { border-top: 1px solid var(--ink); }
+.words { max-width: 1240px; margin: 12px auto 32px; padding: 0 var(--side); }
+summary { padding: 13px 0; font-weight: 680; cursor: pointer; }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 14px 44px; padding-bottom: 20px; font-size: 15px; }
+dt { font-weight: 720; }
+.words p { max-width: 50em; font-size: 15px; padding-bottom: 14px; }
+
+dialog { width: min(560px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow: auto; border: 0; padding: 0; background: #fbf8f0; color: var(--ink); }
+dialog::backdrop { background: rgba(21, 21, 27, .6); }
+dialog > div { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 12px; }
+dialog .mast { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 3px double var(--ink); padding-bottom: 8px; font-size: 14px; }
+dialog .mast span { white-space: nowrap; } dialog .mast b { font-size: 20px; font-stretch: 112%; font-weight: 780; }
+dialog h2 { font-size: clamp(28px, 6vw, 38px); line-height: 1.02; font-weight: 760; font-stretch: 100%; letter-spacing: -.01em; }
+dialog ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+dialog h3 { font-size: 18px; }
+.choices { display: flex; flex-direction: column; gap: 8px; }
+.choices button { text-align: left; padding: 11px 14px; border: 2px solid var(--ink); background: #fff; line-height: 1.3; }
+.choices button:hover { background: var(--ink); color: #fff; }
+.choices b { display: block; font-size: 17px; }
+.choices span { font-size: 14.5px; }
+
+/* the end */
+#end { max-width: 1240px; margin: 0 auto; padding: 26px var(--side) 34px; display: flex; flex-direction: column; gap: 26px; }
+#end .outcome { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px 64px; align-items: end; }
+#end h1 { padding-bottom: 12px; }
+#end .outcome p { font-size: 18px; max-width: 34em; }
+.miss { display: flex; flex-direction: column; gap: 9px; }
+.miss div { display: grid; grid-template-columns: 132px minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 15px; line-height: 1.2; }
+.miss i { display: block; height: 32px; background: #b9b9bd; }
+.miss .you i { background: var(--ink); } .miss .rule i { background: var(--buy); }
+.miss b { font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+.miss p { font-size: 14px !important; color: var(--mute); }
+.trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px 28px; }
+.trio h3 { font-size: 17px; } .trio small { font-weight: 450; font-size: 13.5px; color: var(--mute); padding-left: 6px; }
+.trio svg { display: block; width: 100%; height: 190px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 14.5px; }
+.key span::before { content: ""; display: inline-block; width: 24px; border-top: 3px var(--s, solid) var(--c); vertical-align: middle; margin-right: 8px; }
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 16px 36px; }
+.why div { border-top: 3px solid var(--ink); padding-top: 9px; }
+.why h3 { font-size: 18px; line-height: 1.2; padding-bottom: 4px; }
+.why p { font-size: 15.5px; }
+.again { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; width: 100%; } th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid #ddd; } th:first-child, td:first-child { text-align: left; padding-left: 0; } th { font-weight: 680; line-height: 1.2; vertical-align: bottom; }
+
+.flag { transform-origin: 142px 0; animation: wave 3s ease-in-out infinite alternate; }
+.bob { animation: bob 4s ease-in-out infinite alternate; }
+@keyframes wave { to { transform: skewY(3deg) scaleX(.96); } }
+@keyframes bob { to { transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+@media (max-width: 899px) {
+  .board { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0; }
+  .left, .right { display: contents; }
+  .board > *, .left > *, .right > * { margin: 0 var(--side); }
+  #scene { order: 1; margin: 0; } .gauges { order: 2; } .news { order: 3; } .hint { order: 4; } .advice { order: 5; } .tools { order: 6; } #chart { order: 7; }
+  .decide { order: 9; position: sticky; bottom: 0; margin: 0; padding: 8px var(--side) max(10px, env(safe-area-inset-bottom)); gap: 6px; z-index: 2; }
+  .decide .look { font-size: 13.5px; }
+  .step button, .step output { min-height: 48px; } .step output { font-size: 29px; }
+  .news { min-height: 0; }
+}
+@media (max-width: 480px) { dialog .mast b { font-size: 17px; } .look span { display: none; } .look i { text-transform: capitalize; } .clock span { display: none; } .clock { padding-block: 5px; } .gauges div { padding: 7px 9px 8px; } .gauges b { font-size: 25px; } .gauges label { font-size: 13px; } .news h2 { font-size: 20px; } }
+@media (min-width: 900px) { #start .hero { display: flex; align-items: flex-end; overflow: hidden; max-height: max(418px, calc(100vh - 300px)); } }   /* leave the three starts in view under the menu */
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../games/" aria-current="page">Games</a>
+<a href="../#projects">Projects</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section id="start">
+  <div class="hero" id="poster"></div>
+  <div class="ask">
+    <h1>Run the central bank</h1>
+    <p>You have four years and one main tool, the interest rate. Keep prices calm and people in work while storms, strikes and rumours get in the way. You need to know nothing about economics to begin.</p>
+  </div>
+  <div class="starts" id="starts"></div>
+</section>
+
+<section id="game" hidden>
+  <div class="clock"><strong id="when"></strong><span id="count"></span><i id="done"></i><button class="line" id="quit">Leave</button></div>
+  <div class="board">
+    <div class="left">
+      <div id="scene"></div>
+      <div id="chart"><svg id="plot" role="img" aria-label="Inflation, unemployment and your rate so far, with the staff forecast dashed"></svg><div id="tip" hidden></div></div>
+      <div class="tools">
+        <fieldset id="sayBox" hidden><legend>What you say about the months ahead</legend>
+          <div class="seg" id="say"><button value="-1">Rates may fall</button><button value="0">Nothing</button><button value="1">Rates may rise</button></div><p id="sayNote"></p></fieldset>
+        <fieldset id="buyBox" hidden><legend>Buying bonds</legend>
+          <div class="seg" id="buy" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button value="0">Not buying</button><button value="1">Buy bonds</button></div><p id="buyNote"></p></fieldset>
+      </div>
+    </div>
+    <div class="right">
+      <div class="gauges" id="gauges"></div>
+      <div class="news" id="news" aria-live="polite"></div>
+      <p class="hint" id="hint" hidden></p>
+      <div class="advice" id="advice"></div>
+      <div class="decide">
+        <p class="look" id="look"></p>
+        <div class="step"><button id="less" aria-label="Lower by a quarter point">&minus;</button><output id="rate"></output><button id="more" aria-label="Higher by a quarter point">+</button></div>
+        <div class="go"><button class="solid" id="announce"></button><button class="line" id="skip">Hold for<br>3 months</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="end" hidden></section>
+
+<div class="words">
+  <details><summary>What the words mean</summary><dl id="glossary"></dl></details>
+  <details><summary>How the game works, and what it leaves out</summary>
+    <p>Calder and everyone in it are invented, and so are the numbers. They are not fitted to any real country. Underneath is a small model of the kind taught in economics courses: the interest rate, less the inflation people expect, pushes spending up or down. Spending moves jobs, then prices. What people expect depends on whether they trust the bank.</p>
+    <p>Your score is the average miss: how many points inflation is from 2%, plus how many points unemployment is above 4.5%, each month. Lower is better.</p>
+    <p>The standard rule is the one John Taylor published in 1993, set up for Calder: 1, plus inflation, plus half of how far inflation is above 2, plus half of how far spending is above what the economy can supply. It moves in quarter points, by at most one point a month, like you. It meets exactly the same shocks and uses your answers to the bank run and the minister. It never says what comes next and never buys bonds.</p>
+    <p>Real life is harder. Nobody can see how hot the economy is running, the first figures get revised, and rate changes usually take longer to work than they do here. Real central banks look at rules like this one but don't follow them mechanically.</p>
+    <p>This page was written with Claude Code, an AI coding assistant, under my direction.</p>
+  </details>
+</div>
+<dialog id="paper" aria-labelledby="paperTitle"></dialog>
+<script src="engine.js"></script>
+<script src="words.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+</main>
+<footer class="foot buy">
+<p><a href="../games/">Back to the games</a></p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
