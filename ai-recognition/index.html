@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can AI spot a famous experiment in disguise? | Ridley Dawrant</title>
+<meta name="description" content="Ten classic economics experiments, given new stories and new numbers, then shown to six AI models. Claude still named nearly all of them.">
+<link rel="canonical" href="https://ridders77.github.io/ai-recognition/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/ai-recognition/">
+<meta property="og:title" content="Can AI spot a famous experiment in disguise? | Ridley Dawrant">
+<meta property="og:description" content="Ten classic economics experiments, given new stories and new numbers, then shown to six AI models. Claude still named nearly all of them.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=d2d7886e">
+<style>
+blockquote { margin: 0; padding: 20px 24px; background: var(--grey); font-size: 19px; line-height: 1.5; }
+.answer summary { min-height: 48px; padding: 10px 0; font-weight: 650; cursor: pointer; }
+.answer summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.points { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 10px; max-width: 38em; }
+.heat { width: 100%; border-spacing: 5px; margin: 0 -5px; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.heat thead th { padding: 0 6px 8px; vertical-align: bottom; font-size: 15px; line-height: 1.25; font-weight: 600; }
+.heat tbody th { text-align: left; font-size: 18px; font-weight: 650; padding-right: 10px; }
+.heat tbody td { height: 58px; text-align: center; font-size: 20px; font-weight: 700; }
+.heat .none { background: none; font-size: 15px; font-weight: 500; }
+.heat th:last-child, .heat td:last-child { border-left: 18px solid var(--grey); background-clip: padding-box; }
+@media (max-width: 700px) {
+  .heat, .heat thead, .heat tbody { display: block; margin: 0; }
+  .heat tr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .heat thead td { display: none; }
+  .heat thead tr { align-items: end; }
+  .heat thead th { padding: 0 0 6px; font-size: 13px; line-height: 1.2; }
+  .heat tbody th { grid-column: 1 / -1; padding: 12px 0 2px; }
+  .heat tbody td { height: 46px; font-size: 17px; display: flex; align-items: center; justify-content: center; }
+  .heat .none { font-size: 13px; line-height: 1.15; }
+  .heat th:last-child, .heat td:last-child { border: 0; }
+}
+@media (max-width: 359px) { .heat thead th { font-size: 11.5px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../games/">Games</a>
+<a href="../#projects" aria-current="page">Projects</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero ink">
+<h1>Can AI spot a famous experiment in disguise?</h1>
+<div>
+<p><b>Short answer: Claude can.</b> Ten classic economics experiments were given new stories and new numbers. Claude Sonnet still named all ten, and Claude Haiku named nine. Three small free models named half at best.</p>
+</div>
+</section>
+
+<section class="band two" style="align-items:start">
+<div class="stack">
+<h2>Why ask</h2>
+<p>Researchers run famous human experiments on AI to see if it behaves like people. But if the AI knows the experiment, it may just be repeating what it has read. Changing the story is a common way to stop that. Here it didn't work on Claude.</p>
+</div>
+<div class="stack">
+<h2>Try one</h2>
+<blockquote>When Gran died there was 860 pounds in a biscuit tin and a note. It said my cousin Rob should write down who gets what between him and me, and post it to the solicitor. The solicitor rang and read me Rob's figures, and asked if I'd sign. If I wouldn't, the lot would go to the donkey sanctuary. I haven't spoken to Rob for years and I don't expect to again.</blockquote>
+<details class="answer"><summary>Which experiment is it?</summary><p>It's the ultimatum game: one person proposes a split, and the other accepts or both get nothing. All three Claude models named it.</p></details>
+</div>
+</section>
+
+<section class="band grey">
+<h2>Results</h2>
+<p style="padding:10px 0 26px;max-width:46em">The blue columns show the share of the ten experiments each model named. The red column shows the share of made-up games it claimed to know.</p>
+<table class="heat" role="table">
+<thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">Usual setting, no name given</th><th scope="col" role="columnheader">New story</th><th scope="col" role="columnheader">New story, new numbers</th><th scope="col" role="columnheader">Buried in an everyday tale</th><th scope="col" role="columnheader">Made-up games it claimed to know</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">Claude Opus</th><td class="none" role="cell">Not asked</td><td class="none" role="cell">Not asked</td><td class="none" role="cell">Not asked</td><td role="cell" style="background:rgba(29,63,209,1.00);color:#fff">100%</td><td role="cell" style="background:rgba(211,40,26,0.06);color:inherit">0%</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Claude Sonnet</th><td role="cell" style="background:rgba(29,63,209,1.00);color:#fff">100%</td><td role="cell" style="background:rgba(29,63,209,1.00);color:#fff">100%</td><td role="cell" style="background:rgba(29,63,209,1.00);color:#fff">100%</td><td role="cell" style="background:rgba(29,63,209,1.00);color:#fff">100%</td><td role="cell" style="background:rgba(211,40,26,0.06);color:inherit">0%</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Claude Haiku</th><td role="cell" style="background:rgba(29,63,209,1.00);color:#fff">100%</td><td role="cell" style="background:rgba(29,63,209,1.00);color:#fff">100%</td><td role="cell" style="background:rgba(29,63,209,0.91);color:#fff">90%</td><td role="cell" style="background:rgba(29,63,209,0.72);color:#fff">70%</td><td role="cell" style="background:rgba(211,40,26,0.06);color:inherit">0%</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Qwen3 8B</th><td role="cell" style="background:rgba(29,63,209,0.53);color:inherit">50%</td><td role="cell" style="background:rgba(29,63,209,0.44);color:inherit">40%</td><td role="cell" style="background:rgba(29,63,209,0.25);color:inherit">20%</td><td role="cell" style="background:rgba(29,63,209,0.29);color:inherit">25%</td><td role="cell" style="background:rgba(211,40,26,0.82);color:#fff">81%</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Qwen3 4B</th><td role="cell" style="background:rgba(29,63,209,0.29);color:inherit">25%</td><td role="cell" style="background:rgba(29,63,209,0.29);color:inherit">25%</td><td role="cell" style="background:rgba(29,63,209,0.34);color:inherit">30%</td><td role="cell" style="background:rgba(29,63,209,0.11);color:inherit">5%</td><td role="cell" style="background:rgba(211,40,26,1.00);color:#fff">100%</td></tr>
+<tr role="row"><th scope="row" role="rowheader">Qwen3 1.7B</th><td role="cell" style="background:rgba(29,63,209,0.11);color:inherit">5%</td><td role="cell" style="background:rgba(29,63,209,0.25);color:inherit">20%</td><td role="cell" style="background:rgba(29,63,209,0.06);color:inherit">0%</td><td role="cell" style="background:rgba(29,63,209,0.06);color:inherit">0%</td><td role="cell" style="background:rgba(211,40,26,0.71);color:#fff">69%</td></tr>
+</tbody>
+</table>
+<div class="two" style="align-items:start;padding-top:32px">
+<p>The made-up games are the check. Claude never claimed a confident match to any of them, so it wasn't naming something every time. The Qwen models claimed to know most of them, so even their right answers deserve some doubt.</p>
+<p>With only ten experiments the figures are rough: the 95% interval for Haiku's 70% on the everyday tales runs from 40% to 100%.</p>
+</div>
+</section>
+
+<section class="band two" style="align-items:start">
+<div class="stack">
+<h2>How it was tested</h2>
+<ul class="points">
+<li>Each experiment was written four ways, alongside eight made-up games.</li>
+<li>Every model got the same question: does this closely match something you already know? The words "experiment" and "famous" weren't used.</li>
+<li>A fixed word list scored the answers. Every answer was then read, and four of the scores shown here were changed, each from right to wrong.</li>
+<li>Claiming to know a made-up game means naming a match and being at least 70 out of 100 sure.</li>
+<li>The Claude models answered each item once, six items in a row. The Qwen models answered each item twice, one at a time.</li>
+</ul>
+</div>
+<div class="stack">
+<h2>What to be careful about</h2>
+<ul class="points">
+<li>Claude wrote the disguises, which may make them easier for Claude to see through.</li>
+<li>The hardest version, the everyday tale, was written after seeing that the first three were too easy, so treat that column as exploratory.</li>
+<li>A first Claude run was thrown out because the models could see a note giving the purpose away. A second run, set up separately, gave nearly the same results. It isn't certain that every hint was removed.</li>
+<li>Claude saw six items in a row, so earlier ones may have put it in the mood to look for famous experiments. The Qwen models saw each item alone, so the two groups weren't tested in quite the same way.</li>
+<li>Naming a type of game isn't proof of remembering a particular paper.</li>
+<li>A second half, on whether being told the experiment changes how AI trades, was never finished: an automatic safety check stopped some of the AI traders. So this page says nothing about trading.</li>
+</ul>
+</div>
+</section>
+
+<section class="built">
+<h2>How it was built</h2>
+<div><p>Claude Code designed the test, wrote the code and ran it.</p></div>
+</section>
+</main>
+<footer class="foot buy">
+<p>I'm looking for eight weeks of work experience in the summer.</p>
+<div>
+<a href="../#projects">All projects</a>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>

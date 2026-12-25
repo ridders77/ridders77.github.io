@@ -255,3 +255,11 @@ html { -webkit-tap-highlight-color: transparent; }
 .year .sell { background: var(--sell); }
 .market .note { font-size: 15px; max-width: 60em; }
 @media (max-width: 600px) { .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; } .quick b { font-size: 28px; } }
+
+/* A smaller project, one line under the main ones on the home page */
+.aside { display: flex; flex-wrap: wrap; gap: 12px 64px; align-items: center; justify-content: space-between; margin: 0 var(--side) clamp(56px, 7vw, 104px); padding-top: 20px; border-top: 3px solid var(--ink); font-size: 17px; }
+.aside > div { flex: 1 1 420px; }
+.aside h3 { padding-bottom: 8px; }
+.aside h3 a { text-decoration: none; }
+.aside h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.cards:has(+ .aside) { padding-bottom: 48px; }
