@@ -14,8 +14,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=0349cac0">
+<link rel="stylesheet" href="assets/style.css?v=404d6613">
 <script type="module" src="assets/dice.js"></script>
+<script type="module" src="assets/market.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -97,6 +98,27 @@
 </div>
 <div class="mores"><a class="more" href="factor-decay/">Read the signals study</a><a class="more" href="factor-decay/play/">Play Fool Yourself</a></div>
 </article>
+</section>
+
+<section class="band grey market" id="market" data-from="https://raw.githubusercontent.com/ridders77/ridders77.github.io/market-data/latest.json" hidden>
+<h2>Markets</h2>
+<div class="quick">
+<div data-tile="usd"><span>Pound in dollars</span><b></b><span></span></div>
+<div data-tile="eur"><span>Pound in euros</span><b></b><span></span></div>
+<div data-tile="us10y"><span>US 10-year yield</span><b></b><span></span></div>
+<div data-tile="mover"><span>Biggest currency move</span><b></b><span></span></div>
+</div>
+<h3 class="over">The past three months</h3>
+<div class="trends">
+<div data-trend="pound"><h4></h4><p></p></div>
+<div data-trend="dollar"><h4></h4><p></p></div>
+<div data-trend="us10y"><h4></h4><p></p></div>
+</div>
+<div class="week" hidden>
+<div class="stack"><h3></h3><p></p></div>
+<figure><div class="year" role="img"></div><figcaption><span>Size of its weekly moves over a year</span><b>Latest</b></figcaption></figure>
+</div>
+<p class="note">Updates by itself each weekday, and the weekly move changes once a week. Sources: European Central Bank reference rates and US Treasury. Changes are my calculations from their figures. For information only.</p>
 </section>
 
 <section id="game" aria-label="One-minute market-making game">

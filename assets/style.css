@@ -234,3 +234,24 @@ i.sell, .bar i.sell { background: var(--sell); }
 }
 /* No blue flash at every tap on Android. */
 html { -webkit-tap-highlight-color: transparent; }
+
+/* Market box: hidden until market.js has recent figures */
+.market { display: flex; flex-direction: column; gap: 28px; }
+.market[hidden], .market .week[hidden] { display: none; }
+.market h2 { font-size: clamp(28px, 2.6vw, 38px); }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 24px 40px; }
+.quick div { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 3px solid var(--ink); font-size: 17px; line-height: 1.35; }
+.quick b { font-size: 36px; line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; }
+.trends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px 40px; }
+.trends h4 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; font-weight: 680; text-wrap: balance; }
+.trends p { font-size: 17px; line-height: 1.45; }
+.market .over { margin-bottom: -12px; padding-top: 12px; }
+.week { padding-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 24px 80px; align-items: end; }
+.week figure { display: flex; flex-direction: column; gap: 8px; }
+.week figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.year { display: flex; gap: 2px; align-items: flex-end; height: 120px; }
+.year i { flex: 1; background: #a9a9ad; }
+.year .buy { background: var(--buy); }
+.year .sell { background: var(--sell); }
+.market .note { font-size: 15px; max-width: 60em; }
+@media (max-width: 600px) { .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; } .quick b { font-size: 28px; } }
