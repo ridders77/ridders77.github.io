@@ -6,7 +6,6 @@
   const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* the game works without saving */ } } };
   let g = null, world, path = [], news = null, move = 0, say = 0, buy = false, over = null, best = store.get().best || {};
 
-  const begun = () => $('start').hidden;
   const now = () => path[path.length - 1];
   const save = () => store.set({ g: g && !over ? g : null, best });
   const danger = p => { let n = 0; for (const s of p.slice(1)) { n = E.danger(s) ? n + 1 : 0; if (n >= 3) return true; } return false; };
@@ -16,7 +15,7 @@
 
   function begin(start, seed) {
     g = { start, seed: seed || 1 + Math.floor(Math.random() * 1e6), acts: [], choices: {}, seen: {} };
-    $('start').hidden = $('end').hidden = true; $('game').hidden = false; load(); scrollTo(0, begun() ? $('main').offsetTop : 0);
+    $('start').hidden = $('end').hidden = true; $('game').hidden = false; load(); scrollTo(0, $('start').hidden ? $('main').offsetTop : 0);
     if (START_CARDS[start].paper) intro(); else meet();
   }
   function load() {               // rebuild the path from the saved decisions
@@ -28,9 +27,9 @@
   }
 
   /* papers */
-  function paper(title, body, buttons, extra = '') {
-    const s = now();
-    $('paper').innerHTML = `<div><div class="mast"><b>The Calder Courier</b><span>${MONTH[s.month % 12]}, year ${1 + Math.floor(Math.min(47, s.month) / 12)}</span></div><h2 id="paperTitle">${esc(title)}</h2>${body}${extra}<div class="choices"></div></div>`;
+  function paper(title, body, buttons, mast, back) {
+    const s = mast ? { month: 0 } : now(); onClose = back || meet;
+    $('paper').innerHTML = `<div><div class="mast"><b>${mast ? mast[0] : 'The Calder Courier'}</b><span>${mast ? mast[1] : `${MONTH[s.month % 12]}, year ${1 + Math.floor(Math.min(47, s.month) / 12)}`}</span></div><h2 id="paperTitle">${esc(title)}</h2>${body}<div class="choices"></div></div>`;
     const box = $('paper').querySelector('.choices');
     for (const [label, note, act] of buttons) {
       const b = document.createElement('button');
@@ -40,9 +39,9 @@
     pending = true; if (!$('paper').open) $('paper').showModal();
     $('paper').scrollTop = 0;
   }
-  let pending = false;            // Escape can close a dialog without an answer: bring it straight back
+  let pending = false, onClose = null;            // Escape can close a dialog without an answer: bring it straight back
   $('paper').addEventListener('cancel', e => e.preventDefault());
-  $('paper').addEventListener('close', () => { if (pending) { pending = false; meet(); } });
+  $('paper').addEventListener('close', () => { if (pending) { pending = false; onClose(); } });
 
   function intro() {
     const [t, b] = START_CARDS[g.start].paper;
@@ -222,7 +221,7 @@
       <div class="why">${why.map(([h, p]) => `<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
       <details><summary>Every month in numbers</summary><div class="scroll"><table><thead><tr><th>Month</th><th>Your rate</th><th>Inflation</th><th>Out of work</th><th>Rule's rate</th><th>Inflation</th><th>Out of work</th></tr></thead><tbody>${path.slice(1).map((s, i) => { const r = rulePath[i + 1]; return `<tr><td>${i + 1}</td><td>${pct(s.rate, 2)}</td><td>${pct(s.prices)}</td><td>${pct(s.jobless)}</td><td>${pct(r.rate, 2)}</td><td>${pct(r.prices)}</td><td>${pct(r.jobless)}</td></tr>`; }).join('')}</tbody></table></div></details>`;
     over.paths = [path, rulePath];
-    $('game').hidden = true; $('end').hidden = false; small(); scrollTo(0, begun() ? $('main').offsetTop : 0); $('end').querySelector('h1').focus({ preventScroll: true }); save();
+    $('game').hidden = true; $('end').hidden = false; small(); scrollTo(0, $('start').hidden ? $('main').offsetTop : 0); $('end').querySelector('h1').focus({ preventScroll: true }); save();
     $('same').onclick = () => begin(g.start, g.seed); $('fresh').onclick = () => begin(g.start); $('menu').onclick = menu;
   }
   function small() {
@@ -240,7 +239,8 @@
 
   /* start screen */
   function menu() {
-    $('game').hidden = $('end').hidden = true; $('start').hidden = false; scrollTo(0, begun() ? $('main').offsetTop : 0);
+    for (const id of ['game', 'end', 'real', 'realEnd']) $(id).hidden = true;
+    $('start').hidden = false; scrollTo(0, $('start').hidden ? $('main').offsetTop : 0); $('ukLine').textContent = Real.line();
     const old = store.get().g;
     $('starts').innerHTML = Object.entries(START_CARDS).map(([id, c]) => `<button data-s="${id}"><b>${c.name}</b><span>${c.line}</span><em>${best[id] != null ? `Your best: ${best[id].toFixed(2)} average miss` : ''}</em></button>`).join('')
       + (old && old.acts.length ? `<button data-s="resume"><b>Carry on</b><span>${START_CARDS[old.start].name}, month ${old.acts.length + 1} of ${E.MONTHS}.</span></button>` : '');
@@ -263,8 +263,8 @@
     if (e.key === 'ArrowUp') { nudge(.25); e.preventDefault(); } if (e.key === 'ArrowDown') { nudge(-.25); e.preventDefault(); }
     if (e.key === 'Enter' && (e.target === document.body || e.target.tagName === 'H1') && !e.repeat) announce();
   });
-  let wide = 0; const ro = new ResizeObserver(() => { if (wide === innerWidth) return; wide = innerWidth; if (!$('start').hidden) poster(); else if (!$('end').hidden) small(); else draw(); }); ro.observe(document.body);
+  let wide = 0; const ro = new ResizeObserver(() => { if (wide === innerWidth) return; wide = innerWidth; if (!$('start').hidden) poster(); else if (!$('end').hidden) small(); else draw(); if (window.Real) Real.resize(); }); ro.observe(document.body);
   $('glossary').innerHTML = GLOSSARY.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
 
-  menu();
+  window.Table = { menu, paper, start: menu };   // real.js, which loads last, calls start
 }

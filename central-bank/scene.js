@@ -16,21 +16,21 @@ const Scene = (() => {
     for (let i = 0; i < 8; i++) a += `<path d="M${2 + i * 16} -92h16l2 18a8 8 0 0 1 -16 0Z" fill="${i % 2 ? '#fff' : '#d3281a'}"/>`;
     return a + `<path d="M8 0L22 -46H88L100 0Z" fill="#7a5a3a" opacity="0"/>`;
   }
-  const board = (s, hot) => r(-4, -6, 5, 8, '#5b4025') + r(71, -6, 5, 8, '#5b4025') + r(-6, -58, 84, 54, '#23302c', 3, 'stroke="#7a5a3a" stroke-width="4"') + t(36, -37, 'Loaf', 17, '#fff', 'middle', 600) + t(36, -14, s.loaf.toFixed(2), 23, hot ? '#ffb3a6' : '#fff');
+  const board = (s, hot) => r(-4, -6, 5, 8, '#5b4025') + r(71, -6, 5, 8, '#5b4025') + r(-6, -58, 84, 54, '#23302c', 3, 'stroke="#7a5a3a" stroke-width="4"') + t(36, -37, s.shop ? '£100 shop' : 'Loaf', s.shop ? 14.5 : 17, '#fff', 'middle', 600) + t(36, -14, s.shop ? '£' + Math.round(s.shop) : s.loaf.toFixed(2), 23, hot ? '#ffb3a6' : '#fff');
 
-  function bank(s) {
+  function bank(s, name = 'Bank of Calder') {
     let a = r(-10, -8, 300, 8, '#bdb29b') + r(0, -16, 280, 8, '#d2c8b2') + r(8, -132, 264, 116, '#e9e0cc') + r(8, -132, 264, 10, '#cfc4ab');
     for (let i = 0; i < 6; i++) { const x = 18 + i * 46 - (i > 2 ? 0 : 0); a += r(x, -124, 15, 108, '#fbf6ea') + r(x + 10, -124, 5, 108, '#d8cdb5') + r(x - 3, -124, 21, 6, '#fbf6ea') + r(x - 3, -22, 21, 6, '#d8cdb5'); }
     a += r(118, -72, 44, 56, '#3a2c20') + r(139, -72, 2, 56, '#e9e0cc');
     a += r(-4, -146, 288, 15, '#fbf6ea') + r(-4, -134, 288, 3, '#c9bea6') + `<path d="M-8 -146L140 -206L288 -146Z" fill="#fbf6ea"/><path d="M140 -206L288 -146H140Z" fill="#e6dcc6"/><path d="M34 -151L140 -193L246 -151Z" fill="#d8cdb5"/>`;
-    a += t(140, -156, 'Bank of Calder', 21);
+    a += t(140, -156, name, name.length > 14 ? 19 : 21);
     a += r(139, -250, 3, 46, '#6f6c67') + `<path class="flag" d="M142 -250q14 -7 28 0t28 0v22q-14 7 -28 0t-28 0Z" fill="#1d3fd1"/><circle cx="170" cy="-239" r="6" fill="#fff"/>`;
     a += r(76, -124, 128, 50, '#15151b', 3) + t(140, -88, pct(s.rate, 2), 34, '#fff');
     return a;
   }
-  function savings(state) {
+  function savings(state, name = 'Calder Savings') {
     const shut = state === 'shut';
-    return r(0, -118, 122, 118, '#c9d6e6') + r(98, -118, 24, 118, '#aebfd4') + r(-4, -126, 130, 9, '#6d7f99') + r(6, -112, 110, 24, '#1d3fd1') + t(61, -94, 'Calder Savings', 14.5, '#fff')
+    return r(0, -118, 122, 118, '#c9d6e6') + r(98, -118, 24, 118, '#aebfd4') + r(-4, -126, 130, 9, '#6d7f99') + r(6, -112, 110, 24, '#1d3fd1') + t(61, -94, name, 14.5, '#fff')
       + [0, 1].map(i => r(10 + i * 70, -76, 32, 40, shut ? '#77767a' : '#f7e7a9') + (shut ? r(10 + i * 70, -58, 32, 3, '#55545a') : r(25 + i * 70, -76, 2, 40, '#6d7f99'))).join('')
       + r(46, -76, 30, 76, shut ? '#55545a' : '#33415a') + (shut ? r(34, -52, 54, 21, '#d3281a', 2) + t(61, -36, 'Closed', 14.5, '#fff') : '');
   }
@@ -47,7 +47,7 @@ const Scene = (() => {
 
   /* on = shocks that are biting now, by id; run = calm, queue or shut */
   let uid = 0;                    // gradient names must differ: a hidden copy with the same name would blank this one
-  function draw(s, on, run, narrow) {
+  function draw(s, on, run, narrow, names = {}) {
     uid++;
     const mood = Eco.pain(s), grey = mood > 3.5 ? 2 : mood > 1.6 ? 1 : 0;
     const sky = ['#a9d8f2', '#bcd0de', '#a3acb8'][grey], low = ['#fdf0d2', '#e8e6df', '#c4c7cb'][grey], W = narrow ? 640 : 1000, H = narrow ? 470 : 380;
@@ -73,7 +73,7 @@ const Scene = (() => {
     if (on.port) a += at(seaW - (narrow ? 92 : 78), G + (narrow ? 12 : 14), r(-34, -42, 100, 25, '#d3281a', 2) + t(16, -24, 'Port shut', 16, '#fff') + r(-24, -18, 4, 20, '#6f6c67') + r(52, -18, 4, 20, '#6f6c67'));
     const P = narrow ? { bank: [180, G + 8], bakery: [16, 430], board: [176, 446], savings: [272, 430], jobs: [476, 430] } : { bank: [356, G + 2], bakery: [190, G + 6], board: [262, G + 26], savings: [678, G + 6], jobs: [838, G + 6] };
     if (narrow) P.board = [184, 440];
-    a += at(...P.bank, bank(s)) + at(...P.bakery, bakery(s, slump)) + at(...P.savings, savings(run)) + at(...P.jobs, jobs(s));
+    a += at(...P.bank, bank(s, names.bank)) + at(...P.bakery, bakery(s, slump)) + at(...P.savings, savings(run, names.shop)) + at(...P.jobs, jobs(s));
     // people
     const shoppers = Math.max(0, Math.min(5, Math.round(2.5 + s.gap * .5))), by = narrow ? 446 : G + 24;
     a += at(...P.board, board(s, hot));
@@ -83,7 +83,7 @@ const Scene = (() => {
     else for (let i = 0; i < Math.min(3, shoppers); i++) a += person(30 + i * 24, by, i * 2 + 1);
     const q = Math.max(1, Math.min(narrow ? 24 : 30, Math.round((s.jobless - 2.2) * 2.7))), qy = narrow ? 463 : 368;
     for (let i = q - 1; i >= 0; i--) a += person(W - 34 - i * (narrow ? 17 : 17), qy, i);
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The town. A loaf costs ${s.loaf.toFixed(2)} crowns, the bank's rate is ${s.rate.toFixed(2)} per cent, and ${s.jobless.toFixed(1)} per cent are out of work.">${a}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The town. ${s.shop ? `A £100 shop now costs £${Math.round(s.shop)}` : `A loaf costs ${s.loaf.toFixed(2)} crowns`}, the bank's rate is ${s.rate.toFixed(2)} per cent, and ${s.jobless.toFixed(1)} per cent are out of work.">${a}</svg>`;
   }
 
   const talon = `<svg viewBox="0 0 84 84" aria-hidden="true"><path d="M12 84Q14 52 42 52T72 84Z" fill="#2b2b38"/><path d="M33 53L42 74L51 53Z" fill="#fff"/><path d="M42 57l-4 5 4 17 4-17Z" fill="#d3281a"/><path d="M18 34Q18 8 44 8Q68 9 67 34Q66 57 42 57Q18 57 18 34Z" fill="#8a5a34"/><path d="M27 40Q42 30 58 40Q56 57 42 57Q29 57 27 40Z" fill="#f0dcbc"/><path d="M20 22L10 12L28 12Z" fill="#6e4526"/><path d="M36 37Q43 32 51 37Q51 47 43 54Q43 46 36 43Z" fill="#e8a21c"/><path d="M43 54Q43 46 36 43Q43 42 51 42Q50 48 43 54Z" fill="#c07f0d"/><circle cx="31" cy="31" r="6" fill="#fff"/><circle cx="55" cy="31" r="6" fill="#fff"/><circle cx="33" cy="32" r="3" fill="#15151b"/><circle cx="53" cy="32" r="3" fill="#15151b"/><path d="M21 21L39 28M65 21L47 28" stroke="#3d2413" stroke-width="5" stroke-linecap="round"/></svg>`;

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run the central bank | Ridley Dawrant</title>
-<meta name="description" content="You set the interest rate in an invented country for four years, while oil shocks, strikes and rumours get in the way.">
+<meta name="description" content="Set the interest rate in an invented country, then run the Bank of England from 2021 to 2024 and see if you beat it.">
 <link rel="canonical" href="https://ridders77.github.io/central-bank/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ridders77.github.io/central-bank/">
 <meta property="og:title" content="Run the central bank | Ridley Dawrant">
-<meta property="og:description" content="You set the interest rate in an invented country for four years, while oil shocks, strikes and rumours get in the way.">
+<meta property="og:description" content="Set the interest rate in an invented country, then run the Bank of England from 2021 to 2024 and see if you beat it.">
 <meta property="og:image" content="https://ridders77.github.io/assets/central-bank.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
@@ -42,10 +42,15 @@ h1 { font-size: clamp(36px, 5vw, 64px); line-height: .98; font-weight: 750; font
 .starts button:first-child { background: var(--buy); color: #fff; }
 .starts b { font-size: 24px; line-height: 1.1; font-stretch: 106%; }
 .starts button:hover b { text-decoration: underline; text-underline-offset: 5px; }
+.part { padding: 0 var(--side) 14px; }
+.part h2 { font-size: 26px; line-height: 1.1; font-stretch: 106%; }
+.part p { font-size: 16px; max-width: 44em; padding-top: 4px; }
+.starts.uk { grid-template-columns: minmax(0, 1fr); }
+.starts.uk button { background: var(--ink); color: #fff; min-height: 92px; }
 .starts em { font-style: normal; font-size: 14px; font-weight: 650; margin-top: auto; }
 
 /* the game */
-#game { max-width: 1400px; margin: 0 auto; }
+#game, #real { max-width: 1400px; margin: 0 auto; }
 .clock { display: flex; align-items: center; gap: 8px 18px; padding: 8px var(--side); font-variant-numeric: tabular-nums; }
 .clock strong { font-size: 18px; font-stretch: 105%; }
 .clock span { color: var(--mute); font-size: 15px; }
@@ -53,12 +58,12 @@ h1 { font-size: clamp(36px, 5vw, 64px); line-height: .98; font-weight: 750; font
 .clock i::before { content: ""; display: block; height: 100%; width: var(--done); background: var(--ink); }
 .clock .line { min-height: 40px; }
 .board { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(350px, 1fr); gap: 0 24px; padding: 0 var(--side) 20px; align-items: start; }
-#scene { overflow: hidden; }
-#scene svg { display: block; width: 100%; height: auto; }
+.scene { overflow: hidden; }
+.scene svg { display: block; width: 100%; height: auto; }
 .left, .right { display: flex; flex-direction: column; gap: 14px; }
-#chart { position: relative; }
-#chart svg { display: block; width: 100%; height: 252px; touch-action: pan-y; }
-#tip { position: absolute; top: 4px; pointer-events: none; background: var(--ink); color: #fff; padding: 7px 10px; font-size: 13px; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: 252px; touch-action: pan-y; }
+.tip { position: absolute; top: 4px; pointer-events: none; background: var(--ink); color: #fff; padding: 7px 10px; font-size: 13px; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .gauges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .gauges div { background: var(--grey); padding: 9px 11px 10px; font-size: 13px; line-height: 1.25; }
 .gauges b { display: block; font-size: 29px; line-height: 1.12; font-weight: 750; font-stretch: 106%; font-variant-numeric: tabular-nums; }
@@ -90,6 +95,7 @@ h1 { font-size: clamp(36px, 5vw, 64px); line-height: .98; font-weight: 750; font
 .go { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .go .solid.up { background: var(--sell); } .go .solid.down { background: var(--buy); }
 .go .line { min-height: 50px; font-size: 14px; line-height: 1.15; }
+.go.one { grid-template-columns: minmax(0, 1fr); }
 .hint { background: #fff3c9; padding: 9px 12px; font-size: 14.5px; line-height: 1.38; }
 details { border-top: 1px solid var(--ink); }
 .words { max-width: 1240px; margin: 12px auto 32px; padding: 0 var(--side); }
@@ -113,10 +119,10 @@ dialog h3 { font-size: 18px; }
 .choices span { font-size: 14.5px; }
 
 /* the end */
-#end { max-width: 1240px; margin: 0 auto; padding: 26px var(--side) 34px; display: flex; flex-direction: column; gap: 26px; }
-#end .outcome { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px 64px; align-items: end; }
-#end h1 { padding-bottom: 12px; }
-#end .outcome p { font-size: 18px; max-width: 34em; }
+.end { max-width: 1240px; margin: 0 auto; padding: 26px var(--side) 34px; display: flex; flex-direction: column; gap: 26px; }
+.end .outcome { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px 64px; align-items: end; }
+.end h1 { padding-bottom: 12px; }
+.end .outcome p { font-size: 18px; max-width: 34em; }
 .miss { display: flex; flex-direction: column; gap: 9px; }
 .miss div { display: grid; grid-template-columns: 132px minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 15px; line-height: 1.2; }
 .miss i { display: block; height: 32px; background: #b9b9bd; }
@@ -133,7 +139,8 @@ dialog h3 { font-size: 18px; }
 .why h3 { font-size: 18px; line-height: 1.2; padding-bottom: 4px; }
 .why p { font-size: 15.5px; }
 .again { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.scroll { overflow-x: auto; } table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; width: 100%; } th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid #ddd; } th:first-child, td:first-child { text-align: left; padding-left: 0; } th { font-weight: 680; line-height: 1.2; vertical-align: bottom; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; width: 100%; } th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid #ddd; } th:first-child, td:first-child { text-align: left; padding-left: 0; } th { font-weight: 680; line-height: 1.2; vertical-align: bottom; } #realEnd td:first-child { white-space: nowrap; } #realEnd :is(th, td):last-child { text-align: left; padding-left: 18px; white-space: nowrap; }
+.why a, .words a { color: var(--buy, #1d3fd1); text-underline-offset: 3px; }
 
 .flag { transform-origin: 142px 0; animation: wave 3s ease-in-out infinite alternate; }
 .bob { animation: bob 4s ease-in-out infinite alternate; }
@@ -145,7 +152,7 @@ dialog h3 { font-size: 18px; }
   .board { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0; }
   .left, .right { display: contents; }
   .board > *, .left > *, .right > * { margin: 0 var(--side); }
-  #scene { order: 1; margin: 0; } .gauges { order: 2; } .news { order: 3; } .hint { order: 4; } .advice { order: 5; } .tools { order: 6; } #chart { order: 7; }
+  .scene { order: 1; margin: 0; } .gauges { order: 2; } .news { order: 3; } .hint { order: 4; } .advice { order: 5; } .tools { order: 6; } .chart { order: 7; }
   .decide { order: 9; position: sticky; bottom: 0; margin: 0; padding: 8px var(--side) max(10px, env(safe-area-inset-bottom)); gap: 6px; z-index: 2; }
   .decide .look { font-size: 13.5px; }
   .step button, .step output { min-height: 48px; } .step output { font-size: 29px; }
@@ -170,17 +177,20 @@ dialog h3 { font-size: 18px; }
   <div class="hero" id="poster"></div>
   <div class="ask">
     <h1>Run the central bank</h1>
-    <p>You have four years and one main tool, the interest rate. Keep prices calm and people in work while storms, strikes and rumours get in the way. You need to know nothing about economics to begin.</p>
+    <p>You have one main tool, the interest rate. Use it to keep prices calm and people in work. Learn how in an invented country, then take over the Bank of England just before inflation took off. You need to know nothing about economics to begin.</p>
   </div>
+  <div class="part"><h2>Practice in Calder</h2><p>An invented country with invented numbers. Four years, a new set of shocks each time.</p></div>
   <div class="starts" id="starts"></div>
+  <div class="part"><h2>Then try the real thing</h2><p>The Bank of England, June 2021. You see only what was known on the day of each meeting. At the end, compare yourself with what the Bank really did.</p></div>
+  <div class="starts uk"><button id="uk"><b>Bank of England, 2021 to 2024</b><span id="ukLine"></span></button></div>
 </section>
 
 <section id="game" hidden>
   <div class="clock"><strong id="when"></strong><span id="count"></span><i id="done"></i><button class="line" id="quit">Leave</button></div>
   <div class="board">
     <div class="left">
-      <div id="scene"></div>
-      <div id="chart"><svg id="plot" role="img" aria-label="Inflation, unemployment and your rate so far, with the staff forecast dashed"></svg><div id="tip" hidden></div></div>
+      <div id="scene" class="scene"></div>
+      <div id="chart" class="chart"><svg id="plot" role="img" aria-label="Inflation, unemployment and your rate so far, with the staff forecast dashed"></svg><div id="tip" class="tip" hidden></div></div>
       <div class="tools">
         <fieldset id="sayBox" hidden><legend>What you say about the months ahead</legend>
           <div class="seg" id="say"><button value="-1">Rates may fall</button><button value="0">Nothing</button><button value="1">Rates may rise</button></div><p id="sayNote"></p></fieldset>
@@ -202,23 +212,53 @@ dialog h3 { font-size: 18px; }
   </div>
 </section>
 
-<section id="end" hidden></section>
+<section id="end" class="end" hidden></section>
+
+<section id="real" hidden>
+  <div class="clock"><strong id="rWhen"></strong><span id="rCount"></span><i id="rDone"></i><button class="line" id="rQuit">Leave</button></div>
+  <div class="board">
+    <div class="left">
+      <div id="rScene" class="scene"></div>
+      <div id="rChart" class="chart"><svg id="rPlot" role="img" aria-label="Inflation, unemployment and your rate, as known at each meeting"></svg><div id="rTip" class="tip" hidden></div></div>
+    </div>
+    <div class="right">
+      <div class="gauges" id="rGauges"></div>
+      <div class="news" id="rNews" aria-live="polite"></div>
+      <div class="advice" id="rAdvice"></div>
+      <div class="decide">
+        <p class="look" id="rLook"></p>
+        <div class="step"><button id="rLess" aria-label="Lower">&minus;</button><output id="rRate"></output><button id="rMore" aria-label="Higher">+</button></div>
+        <div class="go one"><button class="solid" id="rAnnounce"></button></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="realEnd" class="end" hidden></section>
 
 <div class="words">
   <details><summary>What the words mean</summary><dl id="glossary"></dl></details>
-  <details><summary>How the game works, and what it leaves out</summary>
+  <details><summary>How the practice country works, and what it leaves out</summary>
     <p>Calder and everyone in it are invented, and so are the numbers. They are not fitted to any real country. Underneath is a small model of the kind taught in economics courses: the interest rate, less the inflation people expect, pushes spending up or down. Spending moves jobs, then prices. What people expect depends on whether they trust the bank.</p>
     <p>Your score is the average miss: how many points inflation is from 2%, plus how many points unemployment is above 4.5%, each month. Lower is better.</p>
     <p>The standard rule is the one John Taylor published in 1993, set up for Calder: 1, plus inflation, plus half of how far inflation is above 2, plus half of how far spending is above what the economy can supply. It moves in quarter points, by at most one point a month, like you. It meets exactly the same shocks and uses your answers to the bank run and the minister. It never says what comes next and never buys bonds.</p>
     <p>Real life is harder. Nobody can see how hot the economy is running, the first figures get revised, and rate changes usually take longer to work than they do here. Real central banks look at rules like this one but don't follow them mechanically.</p>
     <p>This page was written with Claude Code, an AI coding assistant, under my direction.</p>
   </details>
+  <details><summary>Where the real figures come from, and how your choices change them</summary>
+    <p><b>What you see.</b> Inflation is the 12-month consumer prices figure. Unemployment is the rate as it was first published, which is what the Bank had to go on. The Office for National Statistics has revised many of those rates since. The news, the forecasts and the votes are summarised in our own words from the Bank's published record of each meeting.</p>
+    <p><b>What changes if you choose differently.</b> The war, the gas prices and the budgets still happen. The gap between your rate and the real one works through with a delay: each extra point, kept up, ends by taking about 0.46 points off inflation and adding about 0.66 to unemployment, and most of that takes a year or more. Those numbers come from the Bank's November 2022 forecast, which it published twice, once with rates rising to 5.25% and once with them held at 3%.</p>
+    <p><b>How far to trust it.</b> It is one estimate, and others are bigger or smaller. It assumes twice the change has twice the effect. It has no loss of trust, so it is probably too kind to someone who does nothing. It also leaves out the Bank's bond buying and selling, which carries on as it really did.</p>
+    <p>Sources: Office for National Statistics, series <a href="https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23">D7G7</a> and D7BT, and its monthly labour market overviews. Bank Rate and meeting records: <a href="https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/monetary-policy-summary-and-minutes">Bank of England</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. This game has no connection with the Bank of England or the ONS, and neither has endorsed it.</p>
+  </details>
 </div>
 <dialog id="paper" aria-labelledby="paperTitle"></dialog>
 <script src="engine.js"></script>
 <script src="words.js"></script>
 <script src="scene.js"></script>
+<script src="history.js"></script>
+<script src="meetings.js"></script>
 <script src="game.js"></script>
+<script src="real.js"></script>
 </main>
 <footer class="foot buy">
 <p><a href="../games/">Back to the games</a></p>
