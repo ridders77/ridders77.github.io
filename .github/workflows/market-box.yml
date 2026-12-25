@@ -1,0 +1,36 @@
+# Works out the market box each weekday night and puts it on the `market-data` branch, which the home page reads.
+# It never touches main, so it can't break the site or get in the way of other changes. If it fails, the old file
+# stays, the box hides itself after six days, and GitHub emails the owner.
+name: Market box
+on:
+  schedule:
+    - cron: "23 5 * * 2-6"  # Tuesday to Saturday morning, after both sources have the previous day
+    - cron: "41 9 * * 2-6"  # a second go, in case the first was skipped or a source was late
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: market-box
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Test the sums
+        run: |
+          pip install --quiet pytest
+          python -m pytest -q .github
+      - name: Work out the box
+        run: python .github/market_box.py "$RUNNER_TEMP/latest.json"
+      - name: Save it to the market-data branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin market-data; then git checkout -B market-data FETCH_HEAD; else git checkout --orphan market-data && git rm -rfq .; fi
+          cp "$RUNNER_TEMP/latest.json" latest.json
+          git add latest.json
+          git commit -m "Market box for $(date -u +%F)"
+          git push origin market-data
