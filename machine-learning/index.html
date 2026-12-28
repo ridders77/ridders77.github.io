@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does machine learning beat a plain average? | Ridley Dawrant</title>
+<meta name="description" content="Machine learning against a plain average of 165 published stock signals, tested on 2005 to 2025. It didn't win, and it lost once moving money had a cost.">
+<link rel="canonical" href="https://ridders77.github.io/machine-learning/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/machine-learning/">
+<meta property="og:title" content="Does machine learning beat a plain average? | Ridley Dawrant">
+<meta property="og:description" content="Machine learning against a plain average of 165 published stock signals, tested on 2005 to 2025. It didn't win, and it lost once moving money had a cost.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=a11a702c">
+<style>
+.lines { display: block; width: 100%; height: auto; overflow: visible; }
+.lines text { font-size: 19px; font-weight: 650; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 24px; font-weight: 600; }
+.key span { display: flex; align-items: center; gap: 8px; }
+.key i { width: 22px; height: 6px; }
+.key i:not(.buy) { background: var(--ink); }
+.hero > div > p { flex-basis: 100%; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../games/">Games</a>
+<a href="../#projects" aria-current="page">Projects</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero grey">
+<h1>Machine learning didn't beat a plain average</h1>
+<div>
+<p>Finance papers have published lots of signals for picking shares. The simplest way to use them is to put the same amount into each. This test asks whether machine learning can do better by choosing how much to put into each one, over the 21 years from 2005 to 2025.</p>
+<p><b>Short answer: it didn't.</b> The two were too close to tell apart, and once moving money cost even 0.10%, machine learning lost.</p>
+</div>
+</section>
+
+<section class="band two">
+<div class="stack">
+<h2>Before costs, too close to call</h2>
+<p>The Sharpe ratio is the average return divided by how much it bounces around, so higher is better. From 2005 to 2025 the plain average scored 1.40 and machine learning 1.31.</p>
+<p>The gap is 0.09 in favour of the average. Its 95% range runs from 0.39 worse for machine learning to 0.26 better, so it could easily be luck.</p>
+</div>
+<figure class="chart">
+<figcaption>Sharpe ratio, 2005 to 2025, before trading costs</figcaption>
+<div class="bar"><div><span>Plain average</span><b>1.40</b></div><i class="" style="width:93.2%"></i><span class="small">95% range 0.97 to 1.88</span></div>
+<div class="bar"><div><span>Machine learning</span><b>1.31</b></div><i class="buy" style="width:87.1%"></i><span class="small">95% range 0.99 to 1.74</span></div>
+<div class="bar"><div><span>Linear regression</span><b>1.28</b></div><i class="" style="width:85.6%"></i><span class="small">95% range 0.96 to 1.72</span></div>
+</figure>
+</section>
+
+<section class="band two grey">
+<div class="stack">
+<h2>With costs, it loses</h2>
+<p>Machine learning kept changing its mind. It moved about 18 times as much money between signals each month as the average did.</p>
+<p>So even a small charge hurts. At 0.10% of the money moved, machine learning falls behind by 0.43, and the 95% range is 0.08 to 0.75 behind. That gap is no longer easy to put down to luck.</p>
+</div>
+<figure class="chart">
+<figcaption>Sharpe ratio, by the cost of moving money between signals</figcaption>
+<div class="key"><span><i></i>Plain average</span><span><i class="buy"></i>Machine learning</span></div>
+<svg class="lines" viewBox="0 0 480 390" role="img" aria-label="Sharpe ratio by the cost of moving money: at 0.00% the average had 1.40 and machine learning 1.31; at 0.10% the average had 1.36 and machine learning 0.93; at 0.25% the average had 1.29 and machine learning 0.36; at 0.50% the average had 1.18 and machine learning −0.56">
+<line x1="20" x2="460" y1="237.5" y2="237.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 5"/>
+<text x="20" y="228.5">Zero</text>
+<polyline points="46.0,34.8 122.0,41.0 236.0,50.5 426.0,66.8" fill="none" stroke="#15151b" stroke-width="5"/><circle cx="46.0" cy="34.8" r="7" fill="#15151b"/><text x="46.0" y="18.8" fill="#15151b" text-anchor="middle">1.40</text><circle cx="122.0" cy="41.0" r="7" fill="#15151b"/><text x="122.0" y="25.0" fill="#15151b" text-anchor="middle">1.36</text><circle cx="236.0" cy="50.5" r="7" fill="#15151b"/><text x="236.0" y="34.5" fill="#15151b" text-anchor="middle">1.29</text><circle cx="426.0" cy="66.8" r="7" fill="#15151b"/><text x="426.0" y="50.8" fill="#15151b" text-anchor="middle">1.18</text>
+<polyline points="46.0,48.1 122.0,103.0 236.0,185.1 426.0,319.4" fill="none" stroke="#1d3fd1" stroke-width="5"/><circle cx="46.0" cy="48.1" r="7" fill="#1d3fd1"/><text x="46.0" y="80.1" fill="#1d3fd1" text-anchor="middle">1.31</text><circle cx="122.0" cy="103.0" r="7" fill="#1d3fd1"/><text x="122.0" y="135.0" fill="#1d3fd1" text-anchor="middle">0.93</text><circle cx="236.0" cy="185.1" r="7" fill="#1d3fd1"/><text x="236.0" y="217.1" fill="#1d3fd1" text-anchor="middle">0.36</text><circle cx="426.0" cy="319.4" r="7" fill="#1d3fd1"/><text x="426.0" y="351.4" fill="#1d3fd1" text-anchor="middle">−0.56</text>
+<text x="46.0" y="380" text-anchor="middle">0.00%</text><text x="122.0" y="380" text-anchor="middle">0.10%</text><text x="236.0" y="380" text-anchor="middle">0.25%</text><text x="426.0" y="380" text-anchor="middle">0.50%</text>
+</svg>
+</figure>
+</section>
+
+<section class="band three">
+<div class="stack"><h2>Why it didn't win</h2><p>It did find better signals, and earned about twice the return. But they were mostly signals that had done well lately, and those tend to move together. The average was spread over the equivalent of about 23 separate bets, and machine learning about 12. The extra risk used up the extra return.</p></div>
+<div class="stack"><h2>How it was kept fair</h2><p>The rules were written down first. A signal could only be used from the year after its paper came out. Settings were chosen on 1995 to 2004, then fixed. The later years were tested once, each one forecast using only earlier data. On invented data with a hidden pattern, the same code did find it and beat the average.</p></div>
+<div class="stack"><h2>What this can't tell you</h2><p>Too close to call doesn't mean equal: the plan worked out that only a gap of about 0.8 would be caught reliably. This also combines ready-made signals. <a href="https://www.nber.org/papers/w25398">Studies that forecast single shares</a> have found bigger wins. Trading inside each signal isn't charged for, so every score here is too high for real life.</p></div>
+</section>
+
+<section class="band two grey">
+<div class="stack">
+<h2>One idea to test next</h2>
+</div>
+<div class="stack">
+<p>Putting less money into signals that move together seemed to help more than forecasting them better. That turned up after the test, so it's a lead and not a result. In larger companies most of the gain had gone once moving money cost 0.25%.</p>
+<a class="more" href="../factor-decay/">See what happens to signals after they're published</a>
+</div>
+</section>
+
+<section class="built">
+<h2>How it was built</h2>
+<div>
+<p>Claude Code, an AI coding assistant, planned the test, wrote the code and ran it for me. The machine learning is a random forest, which averages many decision trees. It was picked over boosted trees and a small neural network using only the years before the test, and neither of those beat the average either. The regression has a penalty that stops it leaning too hard on any one clue, and it got the same 12 facts about each signal.</p>
+<p>The signals come from <a href="https://huggingface.co/datasets/OpenSourceAP/CrossSection">Open Source Asset Pricing</a> by Chen and Zimmermann, 2026.10 release, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The results on this page are calculated from their data, and they haven't checked or endorsed them.</p>
+</div>
+</section>
+</main>
+<footer class="foot buy">
+<p>I'm looking for eight weeks of work experience in the summer.</p>
+<div>
+<a href="../#projects">All projects</a>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>

@@ -263,3 +263,4 @@ html { -webkit-tap-highlight-color: transparent; }
 .aside h3 a { text-decoration: none; }
 .aside h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .cards:has(+ .aside) { padding-bottom: 48px; }
+.aside:has(+ .aside) { margin-bottom: 32px; }
