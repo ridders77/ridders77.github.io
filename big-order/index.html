@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do you sell a huge order? | Ridley Dawrant</title>
+<meta name="description" content="Ten ways to sell $240 million of Bitcoin over four hours, from an even split to machine learning. Real prices and volumes, with a simulated market reaction.">
+<link rel="canonical" href="https://ridders77.github.io/big-order/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/big-order/">
+<meta property="og:title" content="How do you sell a huge order? | Ridley Dawrant">
+<meta property="og:description" content="Ten ways to sell $240 million of Bitcoin over four hours, from an even split to machine learning. Real prices and volumes, with a simulated market reaction.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=a11a702c">
+<script type="module" src="../assets/toggle.js"></script>
+<style>
+.track i.ink { background: var(--ink); }
+.track i.open { border: 3px solid var(--ink); }
+.slices { position: relative; display: flex; gap: clamp(2px, .5vw, 6px); align-items: flex-end; height: 300px; border-bottom: 3px solid var(--ink); }
+.slices i { flex: 1; background: var(--buy); }
+.slices em { position: absolute; left: 0; right: 0; bottom: 20.8%; border-top: 3px dashed var(--ink); font-style: normal; font-size: 15px; font-weight: 650; }
+.slices em span { position: absolute; right: 12%; bottom: 6px; }
+.slices-key { display: flex; justify-content: space-between; gap: 12px; margin-top: -10px; font-size: 15px; }
+.row.wide { grid-template-columns: clamp(124px, 24vw, 330px) minmax(0, 1fr) clamp(60px, 6vw, 90px); }
+.built + .built { padding-top: 28px; }
+@media (max-width: 600px) {
+  .row.wide { grid-template-columns: minmax(0, 1fr) 68px; gap: 2px 12px; }
+  .row.wide > span:first-child { grid-column: 1 / -1; }
+  .row.wide.head > span:nth-child(2) { display: none; }
+  .row.wide.head { grid-template-columns: 1fr auto; }
+  .row.wide.head > span:first-child { grid-column: auto; }
+  .rows { gap: 12px; }
+  .track { height: 26px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../games/">Games</a>
+<a href="../#projects" aria-current="page">Projects</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero ink">
+<h1>How do you sell a huge order without moving the price?</h1>
+<div>
+<p><b>Short answer: follow a good plan and forecast how busy the market will be.</b> In this test, that cut the cost of selling about $240 million of Bitcoin by 18%. Machine learning made it about 1% cheaper again. The prices and trading volumes are real, but the market's reaction to the selling is simulated.</p>
+</div>
+</section>
+
+<section class="band two">
+<div class="stack">
+<h2>Sell fast and you push the price down. Sell slowly and it might fall anyway</h2>
+<p>The order is a tenth of everything that normally trades in four hours. It is sold in 16 pieces, one every 15 minutes. The cost counts how far the selling pushes the price, plus a charge for the risk carried while waiting.</p>
+<p>The best plans sell a big piece first, trickle the rest, then finish with another big piece. That gives the price time to recover in between. The small jumps come every hour, on the hour, when the market usually absorbs a sale most easily.</p>
+</div>
+<figure class="chart">
+<figcaption>Share of the order sold in each 15 minutes, on average, using the machine learning forecast</figcaption>
+<div class="slices" role="img" aria-label="Sixteen bars. The first is 27% of the order and the last 12%. The ones between are 2% to 8%. An even split would be 6% each."><i style="height:91.3%"></i><i style="height:18.0%"></i><i style="height:16.3%"></i><i style="height:10.7%"></i><i style="height:25.7%"></i><i style="height:13.3%"></i><i style="height:14.7%"></i><i style="height:8.7%"></i><i style="height:22.0%"></i><i style="height:11.3%"></i><i style="height:12.7%"></i><i style="height:7.3%"></i><i style="height:20.0%"></i><i style="height:10.0%"></i><i style="height:12.0%"></i><i style="height:38.7%"></i><em><span>Even split</span></em></div>
+<div class="slices-key"><span>Start: 27%</span><span>Four hours later: 12%</span></div>
+</figure>
+</section>
+
+<section class="band grey" data-toggle>
+<div class="split">
+<div class="stack"><h2>Forecasting did more than learning by trial and error</h2>
+<p>Each bar shows how much cheaper a plan was than selling the same amount every 15 minutes. Blue bars use machine learning.</p></div>
+<div class="toggle" role="group" aria-label="Coin"><button type="button" value="a" aria-pressed="true">Bitcoin</button><button type="button" value="b" aria-pressed="false">Ether</button></div>
+</div>
+<div class="rows">
+<div class="row wide head"><span>Plan</span><span></span><span>Cost cut</span></div>
+<div class="row wide" data-a="0,12.5,4.5%,ink" data-b="0,12.2,4.4%,ink"><span>Sell faster early on</span><div class="track"><i class="ink" style="left:0%;width:12.5%"></i></div><b>4.5%</b></div>
+<div class="row wide" data-a="0,35.0,12.6%,ink" data-b="0,34.2,12.3%,ink"><span>Textbook plan</span><div class="track"><i class="ink" style="left:0%;width:35.0%"></i></div><b>12.6%</b></div>
+<div class="row wide" data-a="0,42.5,15.3%,buy" data-b="0,40.6,14.6%,buy"><span>Bot that learns from scratch</span><div class="track"><i class="buy" style="left:0%;width:42.5%"></i></div><b>15.3%</b></div>
+<div class="row wide" data-a="0,43.3,15.6%,buy" data-b="0,41.1,14.8%,buy"><span>Bot that starts from the textbook</span><div class="track"><i class="buy" style="left:0%;width:43.3%"></i></div><b>15.6%</b></div>
+<div class="row wide" data-a="0,46.1,16.6%,ink" data-b="0,44.2,15.9%,ink"><span>Textbook, plus time of day</span><div class="track"><i class="ink" style="left:0%;width:46.1%"></i></div><b>16.6%</b></div>
+<div class="row wide" data-a="0,50.8,18.3%,ink" data-b="0,48.3,17.4%,ink"><span>Textbook, plus a simple forecast</span><div class="track"><i class="ink" style="left:0%;width:50.8%"></i></div><b>18.3%</b></div>
+<div class="row wide" data-a="0,53.1,19.1%,buy" data-b="0,50.8,18.3%,buy"><span>Neural network bot</span><div class="track"><i class="buy" style="left:0%;width:53.1%"></i></div><b>19.1%</b></div>
+<div class="row wide" data-a="0,53.6,19.3%,buy" data-b="0,51.1,18.4%,buy"><span>Textbook, plus a machine learning forecast</span><div class="track"><i class="buy" style="left:0%;width:53.6%"></i></div><b>19.3%</b></div>
+<div class="row wide" data-a="0,93.1,33.5%,open" data-b="0,90.3,32.5%,open"><span>Knowing the future (impossible)</span><div class="track"><i class="open" style="left:0%;width:93.1%"></i></div><b>33.5%</b></div>
+</div>
+<p class="note">Average over 16,773 four-hour windows, from January 2025 to November 2026. The plans were built on earlier years and the comparison was fixed before these dates were scored. On Bitcoin, the machine learning forecast was 1.2% cheaper than the simple forecast, with a 95% range of 1.1% to 1.3%. "Sell faster early on" is the Almgren–Chriss model from 2000. The textbook plan follows Obizhaeva and Wang, who allow for the price recovering.</p>
+</section>
+
+<section class="band three">
+<div class="stack"><h2>The learning bot needed a lot of practice</h2><p>The self-learning bot beat the textbook by about 3%, then lost to the textbook with a simple forecast by about 3%. In a simpler practice market it took around 100,000 orders to learn a good plan. At six orders a day, that is 46 years.</p></div>
+<div class="stack"><h2>Machine learning couldn't guess the price</h2><p>Forecasts of where the price would go next had no skill, and using them made orders slightly dearer. What it could forecast was how jumpy the price would be and how easily the market would absorb a sale.</p></div>
+<div class="stack"><h2>Most of its edge was less risk</h2><p>The machine learning forecast didn't push the price any less than the simple one. It pushed about 1% more, but carried about 11% less risk. With no charge for risk, it still came out 1.2% cheaper.</p></div>
+</section>
+
+<section class="band grey" data-toggle>
+<div class="split">
+<div class="stack"><h2>What if the market works differently?</h2>
+<p>The simulated reaction is a guess, so the test was repeated in nine changed markets, with every plan rebuilt for each one. Blue means machine learning was cheaper than the simple forecast, and red means it was dearer.</p></div>
+<div class="toggle" role="group" aria-label="Kind of machine learning"><button type="button" value="a" aria-pressed="true">Forecast</button><button type="button" value="b" aria-pressed="false">Neural network bot</button></div>
+</div>
+<div class="rows">
+<div class="row wide head"><span>Changed market</span><span></span><span>Change in cost</span></div>
+<div class="row wide" data-a="37.5,12.5,−1.0%,buy" data-b="38.75,11.25,−0.9%,buy"><span>Price recovers in 5 minutes</span><div class="track"><i class="buy" style="left:37.5%;width:12.5%"></i><em style="left:50%"></em></div><b>−1.0%</b></div>
+<div class="row wide" data-a="32.5,17.5,−1.4%,buy" data-b="41.25,8.75,−0.7%,buy"><span>Price recovers in 4 hours</span><div class="track"><i class="buy" style="left:32.5%;width:17.5%"></i><em style="left:50%"></em></div><b>−1.4%</b></div>
+<div class="row wide" data-a="27.5,22.5,−1.8%,buy" data-b="25.0,25.0,−2.0%,buy"><span>Half the push fades very slowly</span><div class="track"><i class="buy" style="left:27.5%;width:22.5%"></i><em style="left:50%"></em></div><b>−1.8%</b></div>
+<div class="row wide" data-a="28.75,21.25,−1.7%,buy" data-b="5.0,45.0,−3.6%,buy"><span>Big sales push less per coin</span><div class="track"><i class="buy" style="left:28.75%;width:21.25%"></i><em style="left:50%"></em></div><b>−1.7%</b></div>
+<div class="row wide" data-a="35.0,15.0,−1.2%,buy" data-b="37.5,12.5,−1.0%,buy"><span>Harder to tell how busy it is</span><div class="track"><i class="buy" style="left:35.0%;width:15.0%"></i><em style="left:50%"></em></div><b>−1.2%</b></div>
+<div class="row wide" data-a="31.25,18.75,−1.5%,buy" data-b="30.0,20.0,−1.6%,buy"><span>Only trading volume matters</span><div class="track"><i class="buy" style="left:31.25%;width:18.75%"></i><em style="left:50%"></em></div><b>−1.5%</b></div>
+<div class="row wide" data-a="50.0,7.5,+0.6%,sell" data-b="13.75,36.25,−2.9%,buy"><span>Always equally busy</span><div class="track"><i class="sell" style="left:50.0%;width:7.5%"></i><em style="left:50%"></em></div><b>+0.6%</b></div>
+<div class="row wide" data-a="35.0,15.0,−1.2%,buy" data-b="37.5,12.5,−1.0%,buy"><span>No worry about risk</span><div class="track"><i class="buy" style="left:35.0%;width:15.0%"></i><em style="left:50%"></em></div><b>−1.2%</b></div>
+<div class="row wide" data-a="35.0,15.0,−1.2%,buy" data-b="38.75,11.25,−0.9%,buy"><span>Twice the worry about risk</span><div class="track"><i class="buy" style="left:35.0%;width:15.0%"></i><em style="left:50%"></em></div><b>−1.2%</b></div>
+</div>
+</section>
+
+<section class="band two">
+<div class="stack">
+<h2>A wrong assumption costs far more than machine learning saves</h2>
+<p>Suppose the price really recovers in 5 minutes instead of 30, each sale pushes it about four times as far, and nobody tells the plans. Every plan that relies on the slower recovery now does much worse than an even split.</p>
+<p>So measuring how the market really reacts matters more than a cleverer forecast.</p>
+</div>
+<figure class="chart">
+<figcaption>Extra cost against an even split, when the plan is wrong about the market</figcaption>
+<div class="bar"><div><span>Textbook plan</span><b>23%</b></div><i class="sell" style="width:69.1%"></i></div>
+<div class="bar"><div><span>Textbook, plus a simple forecast</span><b>31%</b></div><i class="sell" style="width:92.9%"></i></div>
+<div class="bar"><div><span>Textbook, plus a machine learning forecast</span><b>34%</b></div><i class="sell" style="width:100.0%"></i></div>
+</figure>
+</section>
+
+<section class="built">
+<h2>What this can't tell you</h2>
+<div>
+<p>No real order was placed. Public data can't show how the market would have reacted to one, so the size of the push and how fast it fades are assumptions. Exchange fees are left out.</p>
+<p>How the plans ranked on 2024 was already known when the final test was written down. Only the 2025 and 2026 results were new.</p>
+</div>
+</section>
+
+<section class="built">
+<h2>How it was built</h2>
+<div>
+<p>Claude Code, an AI coding assistant, suggested the question, designed the test, wrote the code and ran it. I asked for machine learning to be a main part of it.</p>
+<p class="small">Data: <a href="https://data.binance.vision/">Binance Vision</a>, one-minute Bitcoin and Ether futures records from 2020 to 2026, combined and changed for this study. The charts and results on this page are shared under the same licence, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Binance has no connection with this page and hasn't endorsed it.</p>
+</div>
+</section>
+</main>
+<footer class="foot buy">
+<p>I'm looking for eight weeks of work experience in the summer.</p>
+<div>
+<a href="../#projects">All projects</a>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
