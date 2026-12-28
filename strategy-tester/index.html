@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ten famous trading strategies, and none survived | Ridley Dawrant</title>
+<meta name="description" content="Ten published stock strategies, tested on 20 years of real US data with dead companies left in, then attacked with eight checks. None passed.">
+<link rel="canonical" href="https://ridders77.github.io/strategy-tester/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/strategy-tester/">
+<meta property="og:title" content="Ten famous trading strategies, and none survived | Ridley Dawrant">
+<meta property="og:description" content="Ten published stock strategies, tested on 20 years of real US data with dead companies left in, then attacked with eight checks. None passed.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=a11a702c">
+<style>
+.hero > div > p { flex-basis: 100%; }
+.key { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.key span { display: flex; align-items: center; gap: 10px; }
+.key i { height: 22px; border-left: 4px solid var(--ink); }
+.key i.usual { border-left-style: dashed; }
+.grave { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+.grave li, .grave-head { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr) 76px 92px; gap: 6px 20px; align-items: center; }
+.grave-head { font-size: 15px; font-weight: 650; padding-bottom: 14px; }
+.grave-head :last-child, .grave b { text-align: right; }
+.grave li { grid-template-rows: auto 1fr; align-items: start; }
+.grave .who { grid-row: span 2; display: flex; flex-direction: column; line-height: 1.3; }
+.grave h3 { font-size: 20px; }
+.grave b { font-size: 20px; line-height: 34px; font-variant-numeric: tabular-nums; }
+.grave p { grid-column: 2 / -1; font-size: 15px; line-height: 1.3; }
+.grave .track { height: 34px; }
+.grave .track i.open { border: 3px solid var(--ink); }
+.grave .track em.zero { width: 1px; margin-left: -.5px; top: 0; bottom: 0; }
+.grave .track em.usual { width: 0; background: none; border-left: 3px dashed var(--ink); }
+.points { margin: 0; padding-left: 1.5em; display: flex; flex-direction: column; gap: 10px; }
+.points li::marker { font-weight: 700; }
+@media (max-width: 760px) {
+  .grave li { grid-template-rows: none; }
+  .grave li, .grave-head { grid-template-columns: minmax(0, 1fr) 58px 66px; gap: 6px 10px; }
+  .grave .who { grid-column: 1 / -1; grid-row: auto; }
+  .grave p { grid-column: 1 / -1; }
+  .grave b { font-size: 17px; }
+  .grave-head > :first-child, .grave-head > :nth-child(3) { display: none; }
+  .grave-head > :last-child { grid-column: 2 / -1; }
+  .grave { gap: 30px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../games/">Games</a>
+<a href="../#projects" aria-current="page">Projects</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero ink">
+<h1>Ten famous trading strategies, and none survived</h1>
+<div>
+<p>Each of these came from a published finance paper. They were tested on 20 years of real US share prices, with trading costs taken off and the companies that later disappeared left in. Then eight checks tried to kill each one.</p>
+<p><b>Short answer: all ten failed.</b> The closest made 6.2% a year beyond the market, but the evidence was still too weak to rule out luck.</p>
+</div>
+</section>
+
+<section class="band grey">
+<div class="split">
+<div class="stack"><h2>The bar for luck stopped every one</h2>
+<p>Try ten strategies and the best will look good by chance. So each gets a luck score: how many standard errors its return is above zero. Trying ten, it had to beat 3.2.</p>
+<p>That is stricter than the usual bar, which would be 2.57 for ten tries. None of them passes that either.</p></div>
+<div class="key"><span><i></i>The bar set for this test, 3.2</span><span><i class="usual"></i>The usual bar, 2.57</span></div>
+</div>
+<div class="grave-head" aria-hidden="true"><span>Strategy</span><span>Luck score, and what killed it</span><span></span><span>Beyond the market</span></div>
+<ul class="grave">
+<li><div class="who"><h3>Slow growers</h3><span>Buy companies whose assets grew least</span><span class="small">Cooper, Gulen and Schill, 2008</span></div><div class="track"><i class="buy" style="left:50.0%;width:29.5%"></i><em class="zero" style="left:50%"></em><em class="usual" style="left:82.1%"></em><em style="left:90.0%"></em></div><b>+2.36</b><b>+6.2%</b><p>Could be luck</p></li>
+<li><div class="who"><h3>Profitable companies</h3><span>Buy companies with high profit for their assets</span><span class="small">Novy-Marx, 2013</span></div><div class="track"><i class="buy" style="left:50.0%;width:23.75%"></i><em class="zero" style="left:50%"></em><em class="usual" style="left:82.1%"></em><em style="left:90.0%"></em></div><b>+1.90</b><b>+4.8%</b><p>Could be luck</p></li>
+<li><div class="who"><h3>Calm shares</h3><span>Buy shares that move about least</span><span class="small">Ang, Hodrick, Xing and Zhang, 2006</span></div><div class="track"><i class="buy" style="left:50.0%;width:19.38%"></i><em class="zero" style="left:50%"></em><em class="usual" style="left:82.1%"></em><em style="left:90.0%"></em></div><b>+1.55</b><b>+6.5%</b><p>Could be luck</p></li>
+<li><div class="who"><h3>Last year's winners</h3><span>Buy what rose most over a year, skipping the last month</span><span class="small">Jegadeesh and Titman, 1993</span></div><div class="track"><i class="buy" style="left:50.0%;width:14.88%"></i><em class="zero" style="left:50%"></em><em class="usual" style="left:82.1%"></em><em style="left:90.0%"></em></div><b>+1.19</b><b>+5.6%</b><p>Stopped working, needed exact settings, could be luck</p></li>
+<li><div class="who"><h3>Near their yearly high</h3><span>Buy shares close to their highest price in a year</span><span class="small">George and Hwang, 2004</span></div><div class="track"><i class="buy" style="left:50.0%;width:12.88%"></i><em class="zero" style="left:50%"></em><em class="usual" style="left:82.1%"></em><em style="left:90.0%"></em></div><b>+1.03</b><b>+4.2%</b><p>Trading costs, stopped working, could be luck</p></li>
+<li><div class="who"><h3>Long-run losers</h3><span>Buy what fell most over three years, skipping the last one</span><span class="small">De Bondt and Thaler, 1985</span></div><div class="track"><i class="buy" style="left:50.0%;width:11.38%"></i><em class="zero" style="left:50%"></em><em class="usual" style="left:82.1%"></em><em style="left:90.0%"></em></div><b>+0.91</b><b>+3.1%</b><p>Could be luck</p></li>
+<li><div class="who"><h3>No lottery tickets</h3><span>Avoid shares that just had one huge day</span><span class="small">Bali, Cakici and Whitelaw, 2011</span></div><div class="track"><i class="buy" style="left:50.0%;width:4.5%"></i><em class="zero" style="left:50%"></em><em class="usual" style="left:82.1%"></em><em style="left:90.0%"></em></div><b>+0.36</b><b>+1.3%</b><p>Trading costs, one good year, could be luck</p></li>
+<li><div class="who"><h3>Cheap companies</h3><span>Buy companies priced low against their book value</span><span class="small">Fama and French, 1992</span></div><div class="track"><i class="buy" style="left:50.0%;width:3.88%"></i><em class="zero" style="left:50%"></em><em class="usual" style="left:82.1%"></em><em style="left:90.0%"></em></div><b>+0.31</b><b>+1.2%</b><p>One good year, could be luck</p></li>
+<li><div class="who"><h3>Small companies*</h3><span>Buy the smaller companies</span><span class="small">Banz, 1981</span></div><div class="track"><i class="open" style="left:34.0%;width:16.0%"></i><em class="zero" style="left:50%"></em><em class="usual" style="left:82.1%"></em><em style="left:90.0%"></em></div><b>−1.28</b><b>−3.5%</b><p>Made nothing</p></li>
+<li><div class="who"><h3>Last month's losers</h3><span>Buy what fell most last month</span><span class="small">Jegadeesh, 1990</span></div><div class="track"><i class="sell" style="left:7.0%;width:43.0%"></i><em class="zero" style="left:50%"></em><em class="usual" style="left:82.1%"></em><em style="left:90.0%"></em></div><b>−3.44</b><b>−14.5%</b><p>Made nothing</p></li>
+</ul>
+<p class="note">1994 to 2013. The last column is the return a year, after costs, once the market's own moves were taken out. Every strategy buys the best fifth of the list, bets against the worst fifth and trades once a month. *Small companies wasn't a fair test. See below.</p>
+</section>
+
+<section class="band three">
+<div class="stack"><h2>"Could be luck" doesn't mean useless</h2><p>It means the evidence here was too weak, not that a strategy has been proven not to work. All ten were run with one shared recipe, and that isn't exactly what each paper did. A failure here says it didn't survive like this, not that the paper was wrong.</p></div>
+<div class="stack"><h2>Small companies wasn't a fair test</h2><p>The list of companies was picked once a year, but size was ranked every month. So the small end filled up with companies whose shares had been falling, and the test became partly a bet on losers. That result says little about small companies.</p></div>
+<div class="stack"><h2>Profitable companies kept the banks</h2><p>The original paper leaves banks and other financial companies out, and this test didn't. Banks look unprofitable for their size, so many of them would land on the side being bet against. Read its result with that in mind.</p></div>
+</section>
+
+<section class="band two grey">
+<div class="stack">
+<h2>Eight ways to fail</h2>
+<p>Three checks ask if the test is honest. Five ask if the result is real. One failure is enough.</p>
+</div>
+<ol class="points">
+<li>It only uses what was known on the day.</li>
+<li>Companies that later died are in the data.</li>
+<li>It still makes money after trading costs.</li>
+<li>It isn't just the market going up.</li>
+<li>It doesn't depend on one good year.</li>
+<li>It hasn't stopped working.</li>
+<li>It still works if the settings change a little.</li>
+<li>It beats what luck alone would give.</li>
+</ol>
+</section>
+
+<section class="band two">
+<div class="stack">
+<h2>Do the checks themselves work?</h2>
+<p>They were tried first on a made-up market where the truth is known. 320 strategies that looked good had a mistake planted in them, and 80 were left alone.</p>
+<p>That is a best case, because Claude wrote both the mistakes and the checks, and real effects are usually weaker than the planted ones.</p>
+</div>
+<figure class="chart">
+<figcaption>Killed by the checks, on a made-up market</figcaption>
+<div class="bar"><div><span>Flawed strategies</span><b>308 of 320</b></div><i class="buy" style="width:96.2%"></i><span class="small">Higher is better</span></div>
+<div class="bar"><div><span>Good strategies</span><b>9 of 80</b></div><i class="sell" style="width:11.2%"></i><span class="small">Lower is better</span></div>
+</figure>
+</section>
+
+<section class="band three">
+<div class="stack"><h2>The first run had a mistake</h2><p>It ignored the interest that cash earns, which flattered strategies that lean against the market. The closest one had 7.0% a year and a score of 2.65. Fixing it gave 6.2% and 2.36. None survived either run, and only the corrected figures are in the chart.</p></div>
+<div class="stack"><h2>Eleven years are still locked away</h2><p>2014 to 2024 is saved separately and hasn't been opened. Only a survivor gets to sit that exam, once. It isn't perfectly hidden, because these strategies are famous and plenty has been written about how they did later.</p></div>
+<div class="stack"><h2>What this can't tell you</h2><p>It covers one country, and only large companies. Costs come from real quotes, but the test ignores how its own trading would move prices and assumes 1% a year to borrow shares. The lists were rebuilt monthly and kept evenly weighted for free.</p></div>
+</section>
+
+<section class="built">
+<h2>How it was built</h2>
+<div>
+<p>Claude Code, an AI coding assistant, designed the test and wrote the code. I ran it on my own laptop, and Claude has only seen the totals. The recipe and the pass marks were fixed before any real data was looked at, and they weren't changed after the results.</p>
+<p>The data covers the 1,000 largest US companies each June. That is 2,843 companies over the 20 years, and 1,007 of them later left the stock market.</p>
+<p class="small">Calculated based on data from CRSP US Stock Databases, Center for Research in Security Prices, LLC (CRSP), and Compustat, through WRDS.</p>
+</div>
+</section>
+</main>
+<footer class="foot buy">
+<p>I'm looking for eight weeks of work experience in the summer.</p>
+<div>
+<a href="../#projects">All projects</a>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
