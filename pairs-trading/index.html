@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does pairs trading still work? | Ridley Dawrant</title>
+<meta name="description" content="Betting that two similar US shares will close up again made nothing after costs from 2014 to 2024, and machine learning didn't pick better pairs.">
+<link rel="canonical" href="https://ridders77.github.io/pairs-trading/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/pairs-trading/">
+<meta property="og:title" content="Does pairs trading still work? | Ridley Dawrant">
+<meta property="og:description" content="Betting that two similar US shares will close up again made nothing after costs from 2014 to 2024, and machine learning didn't pick better pairs.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=a11a702c">
+<style>
+.hero > div > p { flex-basis: 100%; }
+.run { display: block; width: 100%; height: auto; overflow: visible; }
+.run text { font-size: 17px; }
+.run .end { font-size: 19px; font-weight: 700; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 24px; font-weight: 600; }
+.key span { display: flex; align-items: center; gap: 8px; }
+.key i { width: 26px; border-top: 5px solid var(--ink); background: none; }
+.key i.b { border-color: var(--buy); }
+.key i.r { border-color: var(--sell); }
+.key i.thin { border-top-width: 3px; }
+.key i.dash { border-top-style: dashed; }
+.ask { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.35; }
+.ask th, .ask td { text-align: left; vertical-align: top; padding: 14px 24px 14px 0; font-weight: 400; }
+.ask tr > :first-child { width: 38%; }
+.ask thead th { font-weight: 650; font-size: 15px; border-bottom: 3px solid var(--ink); }
+.ask tbody th { font-weight: 650; }
+.ask tbody tr { border-bottom: 1px solid #b9b9be; }
+.ask small { display: block; font-size: 15px; font-weight: 400; }
+.grey + .built { margin-top: var(--gap); }
+.points { margin: 0; padding-left: 1.5em; display: flex; flex-direction: column; gap: 12px; }
+.points li::marker { font-weight: 700; }
+@media (max-width: 760px) {
+  .ask thead { position: absolute; left: -9999px; }
+  .ask, .ask tbody, .ask tr, .ask tbody th, .ask td { display: block; width: auto; }
+  .ask tbody tr { padding: 18px 0; }
+  .ask tr > :first-child { width: auto; padding: 0 0 8px; font-size: 19px; }
+  .ask td { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 12px; padding: 3px 0; }
+  .ask td::before { content: attr(data-l); font-size: 15px; }
+  .ask td > span { grid-column: 2; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../games/">Games</a>
+<a href="../research/" aria-current="page">Research</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero grey">
+<h1>Pairs trading made nothing, even with machine learning</h1>
+<div>
+<p>Pairs trading looks for two shares that usually move together. When a gap opens between them, you buy the cheaper one and bet against the other, hoping the gap closes. This study asks if that still works on large US shares, and if machine learning can pick better pairs than a simple rule.</p>
+<p><b>Short answer: no to both.</b> From 2014 to 2024 it made nothing after costs. Machine learning looked like a clear winner on the older years, then its lead vanished on the newer ones.</p>
+</div>
+</section>
+
+<section class="band">
+<div class="split"><div class="stack"><h2>A winner in practice, not in the test</h2>
+<p>Everything was built and tuned on the practice years. The test years were kept locked away and used once. "Cheapest to trade" is there as a check: it picks the 20 pairs that cost least to trade and ignores everything else.</p></div>
+<div class="key"><span><i class="b"></i>Machine learning</span><span><i class="thin"></i>Simple rule</span><span><i class="r thin dash"></i>Cheapest to trade</span></div></div>
+<div class="two" style="align-items:start">
+<figure class="chart">
+<figcaption>Practice years, 1999 to 2013</figcaption>
+<svg class="run" viewBox="0 0 480 390" role="img" aria-label="Running profit after costs in the practice years. At the end: cheapest pairs −2%; simple rule −35%; machine learning +22%."><line x1="44" x2="412" y1="350.0" y2="350.0" stroke="currentColor" stroke-width="0.4"/><text x="36" y="356.0" text-anchor="end">−40</text><line x1="44" x2="412" y1="240.0" y2="240.0" stroke="currentColor" stroke-width="0.4"/><text x="36" y="246.0" text-anchor="end">−20</text><line x1="44" x2="412" y1="130.0" y2="130.0" stroke="currentColor" stroke-width="1.5"/><text x="36" y="136.0" text-anchor="end">0</text><line x1="44" x2="412" y1="20.0" y2="20.0" stroke="currentColor" stroke-width="0.4"/><text x="36" y="26.0" text-anchor="end">20</text><text x="93.1" y="380" text-anchor="middle">2000</text><text x="215.7" y="380" text-anchor="middle">2005</text><text x="338.4" y="380" text-anchor="middle">2010</text><polyline points="44.0,130.0 68.5,152.6 93.1,178.4 117.6,150.3 142.1,141.6 166.7,146.5 191.2,137.7 215.7,136.1 240.3,147.1 264.8,183.9 289.3,183.9 313.9,115.2 338.4,120.6 362.9,139.9 387.5,125.1 412.0,139.3" fill="none" stroke="#d3281a" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round"/><text class="end" x="420" y="145.3" fill="#d3281a">−2%</text><polyline points="44.0,130.0 68.5,198.8 93.1,274.1 117.6,265.3 142.1,279.6 166.7,280.7 191.2,279.6 215.7,287.3 240.3,309.3 264.8,336.8 289.3,336.8 313.9,314.8 338.4,313.1 362.9,318.1 387.5,316.4 412.0,323.1" fill="none" stroke="#15151b" stroke-width="3" stroke-dasharray="0" stroke-linejoin="round"/><text class="end" x="420" y="329.1" fill="#15151b">−35%</text><polyline points="44.0,130.0 68.5,116.2 93.1,153.7 117.6,97.5 142.1,81.6 166.7,76.1 191.2,73.3 215.7,66.2 240.3,61.2 264.8,97.0 289.3,58.0 313.9,4.1 338.4,20.0 362.9,22.8 387.5,11.8 412.0,9.0" fill="none" stroke="#1d3fd1" stroke-width="6" stroke-dasharray="0" stroke-linejoin="round"/><text class="end" x="420" y="15.0" fill="#1d3fd1">+22%</text></svg>
+</figure>
+<figure class="chart">
+<figcaption>Test years, 2014 to 2024</figcaption>
+<svg class="run" viewBox="0 0 480 390" role="img" aria-label="Running profit after costs in the test years. At the end: cheapest pairs +9%; simple rule −2%; machine learning −6%."><line x1="44" x2="412" y1="350.0" y2="350.0" stroke="currentColor" stroke-width="0.4"/><text x="36" y="356.0" text-anchor="end">−40</text><line x1="44" x2="412" y1="240.0" y2="240.0" stroke="currentColor" stroke-width="0.4"/><text x="36" y="246.0" text-anchor="end">−20</text><line x1="44" x2="412" y1="130.0" y2="130.0" stroke="currentColor" stroke-width="1.5"/><text x="36" y="136.0" text-anchor="end">0</text><line x1="44" x2="412" y1="20.0" y2="20.0" stroke="currentColor" stroke-width="0.4"/><text x="36" y="26.0" text-anchor="end">20</text><text x="110.9" y="380" text-anchor="middle">2015</text><text x="278.2" y="380" text-anchor="middle">2020</text><text x="412.0" y="380" text-anchor="middle">2024</text><polyline points="44.0,130.0 77.5,124.5 110.9,141.6 144.4,121.2 177.8,114.6 211.3,134.9 244.7,142.7 278.2,143.2 311.6,133.8 345.1,100.8 378.5,89.3 412.0,81.6" fill="none" stroke="#d3281a" stroke-width="3" stroke-dasharray="7 5" stroke-linejoin="round"/><text class="end" x="420" y="87.6" fill="#d3281a">+9%</text><polyline points="44.0,130.0 77.5,119.6 110.9,144.3 144.4,138.8 177.8,153.1 211.3,149.8 244.7,166.8 278.2,150.3 311.6,155.3 345.1,138.2 378.5,126.7 412.0,139.9" fill="none" stroke="#15151b" stroke-width="3" stroke-dasharray="0" stroke-linejoin="round"/><text class="end" x="420" y="141.9" fill="#15151b">−2%</text><polyline points="44.0,130.0 77.5,138.8 110.9,200.4 144.4,186.1 177.8,190.5 211.3,178.4 244.7,183.3 278.2,138.2 311.6,178.9 345.1,185.0 378.5,153.7 412.0,161.3" fill="none" stroke="#1d3fd1" stroke-width="6" stroke-dasharray="0" stroke-linejoin="round"/><text class="end" x="420" y="175.3" fill="#1d3fd1">−6%</text></svg>
+</figure>
+</div>
+<p class="note">Running profit after costs, % of the money committed, to the end of each year. Each chart starts from zero. The cheapest pairs did best in the test, but by little enough to be luck.</p>
+</section>
+
+<section class="band grey">
+<div class="split"><div class="stack"><h2>None of the five questions passed</h2>
+<p>The questions and pass marks were written down before the test years were opened. To pass, the whole 95% range had to be above zero in the test. The ranges are the smaller figures.</p></div></div>
+<table class="ask"><thead><tr><th scope="col">Question</th><th scope="col">Practice</th><th scope="col">Test</th><th scope="col">Passed?</th></tr></thead><tbody>
+<tr><th scope="row">Do gaps close?<small>Simple rule, % a year before costs</small></th><td data-l="Practice"><span>1.1<small>−0.4 to 2.6</small></span></td><td data-l="Test"><span>0.8<small>−0.5 to 2.2</small></span></td><td data-l="Passed?"><span>No</span></td></tr>
+<tr><th scope="row">Does the simple rule make money?<small>% a year after costs</small></th><td data-l="Practice"><span>−2.3<small>−4.3 to −0.6</small></span></td><td data-l="Test"><span>−0.2<small>−1.4 to 1.2</small></span></td><td data-l="Passed?"><span>No</span></td></tr>
+<tr><th scope="row">Does machine learning beat the simple rule?<small>Difference in Sharpe ratio</small></th><td data-l="Practice"><span>1.10<small>0.52 to 1.68</small></span></td><td data-l="Test"><span>−0.07<small>−0.69 to 0.56</small></span></td><td data-l="Passed?"><span>No</span></td></tr>
+<tr><th scope="row">Does machine learning beat the cheapest pairs?<small>Difference in Sharpe ratio</small></th><td data-l="Practice"><span>0.36<small>−0.08 to 0.78</small></span></td><td data-l="Test"><span>−0.40<small>−1.20 to 0.44</small></span></td><td data-l="Passed?"><span>No</span></td></tr>
+<tr><th scope="row">Does machine learning make money?<small>% a year after costs</small></th><td data-l="Practice"><span>1.5<small>−0.5 to 3.5</small></span></td><td data-l="Test"><span>−0.5<small>−2.8 to 1.8</small></span></td><td data-l="Passed?"><span>No</span></td></tr>
+</tbody></table>
+<p class="note">The Sharpe ratio is the average return divided by how much it bounces around.</p>
+</section>
+
+<section class="band three">
+<div class="stack"><h2>Gaps closed no more than chance</h2><p>In the test, 46% of the simple rule's trades ended with the gap closing. When each day's move in the gap was given a random direction instead, 46% still closed.</p></div>
+<div class="stack"><h2>Winning often wasn't enough</h2><p>59% of the simple rule's test trades made money after costs. But the losses were bigger than the wins, so the average trade lost 0.04%.</p></div>
+<div class="stack"><h2>The lead was partly about costs</h2><p>In practice, machine learning beat the simple rule by 3.8 points a year. About 1.5 of those came from picking pairs that were cheap to trade. By the test years, trading had become so cheap that this was worth only 0.2 points. Its pairs also earned less before costs than the simple rule's.</p></div>
+</section>
+
+<section class="band two grey">
+<div class="stack">
+<h2>How it was tested</h2>
+<p>The trading code was checked against a second version, written separately, on 4,700 practice pairs. The two matched exactly.</p>
+</div>
+<ol class="points">
+<li>Take the 1,000 largest US shares, chosen each June. Companies that later disappeared are included, with their final losses.</li>
+<li>Each month, use the past 12 months to list about 3,600 pairs whose prices moved most alike.</li>
+<li>Each method picks 20. The simple rule takes the closest. Machine learning uses 20 facts about each pair, and learns again every January from trades that had already finished.</li>
+<li>For six months, trade when a pair's gap passes two standard deviations. Close when the gap closes, or at the end.</li>
+<li>Charge half the real gap between buying and selling prices plus 0.02% on every trade, and 1% a year to borrow the share being bet against.</li>
+</ol>
+</section>
+
+<section class="band three">
+<div class="stack"><h2>Picking a favourite flattered it</h2><p>Three machine learning models were tried on the practice years, and the best one was kept. So some of its practice score was luck from the start.</p></div>
+<div class="stack"><h2>What was left out</h2><p>The test ignores how big orders move prices, and shares that can't be borrowed. Both would make the results worse. It was also known already that pairs trading had faded, so the test years weren't a complete surprise.</p></div>
+<div class="stack"><h2>What this can't tell you</h2><p>It covers large US shares and daily prices, trading at the close the day after each signal. Smaller shares or faster trading could behave differently. The test years are used up now, so another try would need new data.</p></div>
+</section>
+
+<section class="built">
+<h2>How it was built</h2>
+<div>
+<p>Claude Code, an AI coding assistant, designed the study, wrote the code and ran it on my laptop. The machine learning is gradient-boosted trees, which add up many small decision trees. It was only ever trained on trades that finished before the year it was used in.</p>
+<a class="more" href="../machine-learning/">See machine learning against a plain average of published signals</a>
+<p class="small">Calculated based on data from CRSP US Stock Databases, Center for Research in Security Prices, LLC (CRSP), through WRDS. Wharton Research Data Services (WRDS) was used in preparing this study. This service and the data available thereon constitute valuable intellectual property and trade secrets of WRDS and/or its third-party suppliers.</p>
+</div>
+</section>
+</main>
+<footer class="foot buy">
+<p>I'm looking for eight weeks of work experience in the summer.</p>
+<div>
+<a href="../research/">All research</a>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
