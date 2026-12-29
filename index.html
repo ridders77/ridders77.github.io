@@ -15,8 +15,7 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css?v=a11a702c">
-<script type="module" src="assets/dice.js"></script>
-<script type="module" src="assets/market.js"></script>
+<script>if (location.hash === '#game') location.replace('games/#game')</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -24,7 +23,7 @@
 <a class="name" href="./">Ridley Dawrant</a>
 <nav aria-label="Main">
 <a href="games/">Games</a>
-<a href="./#projects">Projects</a>
+<a href="research/">Research</a>
 <a href="about/">About</a>
 </nav>
 </header>
@@ -100,86 +99,10 @@
 </article>
 </section>
 
-<section class="aside" aria-label="Another study">
-<div><h3><a href="strategy-tester/">Ten famous trading strategies, and none survived</a></h3>
-<p>Tested on 20 years of real US share prices, with costs taken off and dead companies left in. None passed a strict check for luck.</p></div>
-<a class="more" href="strategy-tester/">See what killed each one</a>
-</section>
-
-<section class="aside" aria-label="A machine learning study">
-<div><h3><a href="machine-learning/">Machine learning didn't beat a plain average</a></h3>
-<p>It combined 165 published signals, and was tested on 2005 to 2025. It was too close to call before costs, and it lost after them.</p></div>
-<a class="more" href="machine-learning/">Read the machine learning study</a>
-</section>
-
-<section class="aside" aria-label="A study with a simulated market">
-<div><h3><a href="big-order/">How do you sell a huge order without moving the price?</a></h3>
-<p>A good plan and a simple forecast cut the cost by 18% in a simulated market. Machine learning made it about 1% cheaper again.</p></div>
-<a class="more" href="big-order/">Read the big order study</a>
-</section>
-
-<section class="aside" aria-label="A smaller experiment">
-<div><h3><a href="ai-recognition/">Can AI spot a famous experiment in disguise?</a></h3>
-<p>A smaller experiment. Ten classic economics experiments got new stories and new numbers. Claude still named nearly all of them.</p></div>
-<a class="more" href="ai-recognition/">See how six models did</a>
-</section>
-
-<section class="band grey market" id="market" data-from="https://raw.githubusercontent.com/ridders77/ridders77.github.io/market-data/latest.json" hidden>
-<h2>Markets</h2>
-<div class="quick">
-<div data-tile="usd"><span>Pound in dollars</span><b></b><span></span></div>
-<div data-tile="eur"><span>Pound in euros</span><b></b><span></span></div>
-<div data-tile="us10y"><span>US 10-year yield</span><b></b><span></span></div>
-<div data-tile="mover"><span>Biggest currency move</span><b></b><span></span></div>
-</div>
-<h3 class="over">The past three months</h3>
-<div class="trends">
-<div data-trend="pound"><h4></h4><p></p></div>
-<div data-trend="dollar"><h4></h4><p></p></div>
-<div data-trend="us10y"><h4></h4><p></p></div>
-</div>
-<div class="week" hidden>
-<div class="stack"><h3></h3><p></p></div>
-<figure><div class="year" role="img"></div><figcaption><span>Size of its weekly moves over a year</span><b>Latest</b></figcaption></figure>
-</div>
-<p class="note">Updates by itself each weekday, and the weekly move changes once a week. Sources: European Central Bank reference rates and US Treasury. Changes are my calculations from their figures. For information only.</p>
-</section>
-
-<section id="game" aria-label="One-minute market-making game">
-<div class="game-head ink">
-<h2>Make me a market</h2>
-<p>I've rolled three dice and hidden them. Set the price you'd buy their total at, and the price you'd sell it at. Six traders will each buy, sell or walk away, and two of them have seen the dice.</p>
-</div>
-<div class="quotes">
-<div class="quote buy">
-<div><span id="bid-label">You buy at</span><output id="bid" aria-labelledby="bid-label">9</output></div>
-<div><button type="button" id="bid-down" aria-label="Lower your buying price">−</button><button type="button" id="bid-up" aria-label="Raise your buying price">+</button></div>
-</div>
-<div class="quote sell">
-<div><span id="ask-label">You sell at</span><output id="ask" aria-labelledby="ask-label">12</output></div>
-<div><button type="button" id="ask-down" aria-label="Lower your selling price">−</button><button type="button" id="ask-up" aria-label="Raise your selling price">+</button></div>
-</div>
-</div>
-<div class="floor grey">
-<div class="say">
-<p id="message" aria-live="polite">The average total of three dice is 10.5. Quote too tight and you get picked off; too wide and nobody trades.</p>
-<button type="button" id="next">Show the first trader</button>
-</div>
-<ul class="traders" id="traders">
-<li><span>Trader 1</span><b>Waiting</b><span></span></li>
-<li><span>Trader 2</span><b>Waiting</b><span></span></li>
-<li><span>Trader 3</span><b>Waiting</b><span></span></li>
-<li><span>Trader 4</span><b>Waiting</b><span></span></li>
-<li><span>Trader 5</span><b>Waiting</b><span></span></li>
-<li><span>Trader 6</span><b>Waiting</b><span></span></li>
-</ul>
-<div class="score" id="score" hidden>
-<div><b id="total"></b>your result</div>
-<div><b id="from-blind"></b>from the four who hadn't seen the dice</div>
-<div><b id="from-seen"></b>from the two who had</div>
-<div><b id="robot"></b>a simple robot, same six traders</div>
-</div>
-</div>
+<section class="aside" aria-label="More research">
+<div><h3><a href="research/">More research</a></h3>
+<p>Every study on this site, including trading strategies, machine learning and AI, with what each one found.</p></div>
+<a class="more" href="research/">See all the research</a>
 </section>
 </main>
 <footer class="foot buy">

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research | Ridley Dawrant</title>
+<meta name="description" content="Studies of trading strategies, prediction markets, options and AI, with what each one found and a link to the full write-up.">
+<link rel="canonical" href="https://ridders77.github.io/research/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/research/">
+<meta property="og:title" content="Research | Ridley Dawrant">
+<meta property="og:description" content="Studies of trading strategies, prediction markets, options and AI, with what each one found and a link to the full write-up.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=a11a702c">
+<script type="module" src="../assets/market.js"></script>
+<style>
+/* Each card draws the line on its right and below it. The box around them hides the outermost ones, so lines only run between cards. */
+.grid { --pad: clamp(24px, 2.6vw, 40px); padding: clamp(16px, 2vw, 32px) calc(var(--side) - var(--pad)); }
+.grid > div { overflow: hidden; }
+.grid ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 -1px -1px 0; padding: 0; list-style: none; }
+.grid li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 14px; padding: 40px var(--pad) 28px; border: solid #b9b9be; border-width: 0 1px 1px 0; font-size: 17px; }
+.grid li:nth-child(3n) { border-right-color: transparent; }
+.grid h2 { font-size: 25px; line-height: 1.16; padding-top: 10px; }
+.grid h2 a { text-decoration: none; }
+.grid h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.grid .more { justify-self: start; }
+.figure b { display: block; white-space: nowrap; font-size: 44px; line-height: 1; font-weight: 750; font-stretch: 108%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.figure span { display: block; padding-top: 8px; font-size: 15px; line-height: 1.3; }
+@media (max-width: 1000px) { .grid ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid li:nth-child(3n) { border-right-color: #b9b9be; } .grid li:nth-child(2n) { border-right-color: transparent; } }
+@media (max-width: 680px) { .grid { padding-inline: var(--side); } .grid ul { grid-template-columns: minmax(0, 1fr); } .grid li, .grid li:nth-child(3n) { border-right: 0; padding-inline: 0; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../games/">Games</a>
+<a href="../research/" aria-current="page">Research</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero grey">
+<h1>Research</h1>
+<div>
+<p>Here's what each study found. Open one for the full write-up, including how it was tested and what it can't tell you. Claude Code wrote the code.</p>
+</div>
+</section>
+
+<section class="grid" aria-label="All the studies">
+<div><ul>
+<li><div class="figure"><b>0 of 108</b><span>setups made money</span></div><h2><a href="../market-making/">Quoting at the best price lost money in all 108 setups</a></h2><p>I replayed simple market-making strategies through 20 days of real Bitcoin futures data. Some made money in a simulator, but none did on the real order book.</p><a class="more" href="../market-making/">Read the market-making study</a></li>
+<li><div class="figure"><b>−35%</b><span>on contracts at 15¢ or less</span></div><h2><a href="../prediction-markets/">Cheap Kalshi contracts win less often than they cost</a></h2><p>I tested 50,000 finished markets that had a price a week before the end. Prices are fair on average, but the cheapest Kalshi contracts lost 35% before fees.</p><a class="more" href="../prediction-markets/">Read the prediction-market study</a></li>
+<li><div class="figure"><b>43.3%</b><span>of moves beat the forecast (42.5% would be fair)</span></div><h2><a href="../earnings-moves/">Options price earnings jumps about right</a></h2><p>Across 2,290 US earnings announcements, the usual estimate looks too high. Separate out the ordinary days and it lines up.</p><a class="more" href="../earnings-moves/">Read the earnings study</a></li>
+<li><div class="figure"><b>43%</b><span>of the return was left after publication</span></div><h2><a href="../factor-decay/">Published stock signals lose over half their return</a></h2><p>I followed 165 signals from finance papers, before and after they were published. I found no clear sign that the fade is getting faster.</p><a class="more" href="../factor-decay/">Read the signals study</a></li>
+<li><div class="figure"><b>0 of 10</b><span>strategies survived</span></div><h2><a href="../strategy-tester/">Ten famous trading strategies, and none survived</a></h2><p>Tested on 20 years of real US share prices, with costs taken off. The closest made 6.2% a year beyond the market, but that could still be luck.</p><a class="more" href="../strategy-tester/">See what killed each one</a></li>
+<li><div class="figure"><b>18×</b><span>as much trading as the average</span></div><h2><a href="../machine-learning/">Machine learning didn't beat a plain average</a></h2><p>It combined 165 published signals. Before costs it was too close to call, and it traded so much more than the average that even small costs made it lose.</p><a class="more" href="../machine-learning/">Read the machine learning study</a></li>
+<li><div class="figure"><b>18%</b><span>cheaper than an even split</span></div><h2><a href="../big-order/">How do you sell a huge order without moving the price?</a></h2><p>Follow a good plan and forecast how busy the market will be. That was the saving in a simulated market, and machine learning added only about 1% more.</p><a class="more" href="../big-order/">Read the big order study</a></li>
+<li><div class="figure"><b>10 of 10</b><span>named by Claude Sonnet</span></div><h2><a href="../ai-recognition/">Can AI spot a famous experiment in disguise?</a></h2><p>Ten classic economics experiments got new stories and new numbers. The best model still named every one. Three small free models managed half at most.</p><a class="more" href="../ai-recognition/">See how six models did</a></li>
+</ul></div>
+</section>
+
+<section class="band grey market" id="market" data-from="https://raw.githubusercontent.com/ridders77/ridders77.github.io/market-data/latest.json" hidden>
+<h2>Markets</h2>
+<div class="quick">
+<div data-tile="usd"><span>Pound in dollars</span><b></b><span></span></div>
+<div data-tile="eur"><span>Pound in euros</span><b></b><span></span></div>
+<div data-tile="us10y"><span>US 10-year yield</span><b></b><span></span></div>
+<div data-tile="mover"><span>Biggest currency move</span><b></b><span></span></div>
+</div>
+<h3 class="over">The past three months</h3>
+<div class="trends">
+<div data-trend="pound"><h4></h4><p></p></div>
+<div data-trend="dollar"><h4></h4><p></p></div>
+<div data-trend="us10y"><h4></h4><p></p></div>
+</div>
+<div class="week" hidden>
+<div class="stack"><h3></h3><p></p></div>
+<figure><div class="year" role="img"></div><figcaption><span>Size of its weekly moves over a year</span><b>Latest</b></figcaption></figure>
+</div>
+<p class="note">Updates by itself each weekday, and the weekly move changes once a week. Sources: European Central Bank reference rates and US Treasury. Changes are my calculations from their figures. For information only.</p>
+</section>
+</main>
+<footer class="foot buy">
+<p>I'm looking for eight weeks of work experience in the summer.</p>
+<div>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
