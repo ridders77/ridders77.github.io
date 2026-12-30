@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can the order book predict the next move? | Ridley Dawrant</title>
+<meta name="description" content="The queue of buyers and sellers predicts which way five crypto prices move next. The moves are about a tenth of what a trade costs, or less.">
+<link rel="canonical" href="https://ridders77.github.io/order-book/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ridders77.github.io/order-book/">
+<meta property="og:title" content="Can the order book predict the next move? | Ridley Dawrant">
+<meta property="og:description" content="The queue of buyers and sellers predicts which way five crypto prices move next. The moves are about a tenth of what a trade costs, or less.">
+<meta property="og:image" content="https://ridders77.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=a11a702c">
+<style>
+.hero > div > p { flex-basis: 100%; }
+.run { display: block; width: 100%; height: auto; overflow: visible; }
+.run text { font-size: 17px; }
+.run .end { font-size: 19px; font-weight: 700; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 24px; font-weight: 600; }
+.key span { display: flex; align-items: center; gap: 8px; }
+.key i { width: 26px; border-top: 5px solid var(--ink); background: none; }
+.key i.b { border-color: var(--buy); }
+.key i.r { border-color: var(--sell); }
+.key i.thin { border-top-width: 3px; }
+.key i.dash { border-top-style: dashed; }
+.ask { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 1.35; }
+.ask th, .ask td { text-align: left; vertical-align: top; padding: 14px 24px 14px 0; font-weight: 400; }
+.ask tr > :first-child { width: 38%; }
+.ask thead th { font-weight: 650; font-size: 15px; border-bottom: 3px solid var(--ink); }
+.ask tbody th { font-weight: 650; }
+.ask tbody tr { border-bottom: 1px solid #b9b9be; }
+.ask small { display: block; font-size: 15px; font-weight: 400; }
+.grey + .built { margin-top: var(--gap); }
+.points { margin: 0; padding-left: 1.5em; display: flex; flex-direction: column; gap: 12px; }
+.points li::marker { font-weight: 700; }
+@media (max-width: 760px) {
+  .ask thead { position: absolute; left: -9999px; }
+  .ask, .ask tbody, .ask tr, .ask tbody th, .ask td { display: block; width: auto; }
+  .ask tbody tr { padding: 18px 0; }
+  .ask tr > :first-child { width: auto; padding: 0 0 8px; font-size: 19px; }
+  .ask td { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 12px; padding: 3px 0; }
+  .ask td::before { content: attr(data-l); font-size: 15px; }
+  .ask td > span { grid-column: 2; }
+}
+.key i.g { border-color: #8a8a92; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top ">
+<a class="name" href="../">Ridley Dawrant</a>
+<nav aria-label="Main">
+<a href="../games/">Games</a>
+<a href="../research/" aria-current="page">Research</a>
+<a href="../about/">About</a>
+</nav>
+</header>
+<main id="main">
+<section class="hero ink">
+<h1>The order book predicts the next move, but fees cost far more</h1>
+<div>
+<p>An exchange shows how much is waiting to buy and to sell at the best prices. This study asks if those queues give away the next price move, and if machine learning can read them better than a simple rule. It uses real quotes for five crypto futures on Binance.</p>
+<p><b>Short answer: yes, but you couldn't make money from it.</b> When nearly everyone in the queue was buying, the next price change was up 74% to 83% of the time. But the moves were tiny, and buying then selling cost at least ten times as much.</p>
+</div>
+</section>
+
+<section class="band two" style="align-items:start">
+<div class="stack">
+<h2>The longer queue usually wins</h2>
+<p>The signal is one sum: take the amount waiting to buy, subtract the amount waiting to sell, and divide by the total. It runs from −1, all sellers, to +1, all buyers.</p>
+<p>Always following the longer queue was right 60% to 68% of the time, depending on the coin. The pattern held in each of the three test months for all five coins.</p>
+<div class="key"><span><i class="b"></i>Bitcoin</span><span><i class="g thin"></i>Ether, XRP, Dogecoin, Cardano</span></div>
+</div>
+<figure class="chart">
+<figcaption>How often the next price change was up, %</figcaption>
+<svg class="run" viewBox="0 0 480 390" role="img" aria-label="How often the next price change is up, from a queue of nearly all sellers to nearly all buyers. Bitcoin 17% to 83%; Ether 20% to 79%; XRP 20% to 80%; Dogecoin 25% to 75%; Cardano 24% to 74%."><line x1="44" x2="412" y1="308.8" y2="308.8" stroke="currentColor" stroke-width=".4"/><text x="36" y="314.8" text-anchor="end">20</text><line x1="44" x2="412" y1="226.2" y2="226.2" stroke="currentColor" stroke-width=".4"/><text x="36" y="232.2" text-anchor="end">40</text><line x1="44" x2="412" y1="143.8" y2="143.8" stroke="currentColor" stroke-width=".4"/><text x="36" y="149.8" text-anchor="end">60</text><line x1="44" x2="412" y1="61.2" y2="61.2" stroke="currentColor" stroke-width=".4"/><text x="36" y="67.2" text-anchor="end">80</text><line x1="44" x2="412" y1="185.0" y2="185.0" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 5"/><polyline points="56.0,308.3 95.0,255.5 134.0,229.1 173.0,208.5 212.0,190.4 251.0,182.1 290.0,163.1 329.0,143.8 368.0,118.6 407.0,65.4" fill="none" stroke="#8a8a92" stroke-width="2.5" stroke-linejoin="round"/><polyline points="56.0,307.1 95.0,273.3 134.0,244.0 173.0,220.9 212.0,198.2 251.0,175.1 290.0,151.6 329.0,127.2 368.0,99.6 407.0,62.5" fill="none" stroke="#8a8a92" stroke-width="2.5" stroke-linejoin="round"/><polyline points="56.0,289.0 95.0,252.6 134.0,231.2 173.0,213.5 212.0,197.0 251.0,178.8 290.0,160.7 329.0,143.8 368.0,121.1 407.0,83.1" fill="none" stroke="#8a8a92" stroke-width="2.5" stroke-linejoin="round"/><polyline points="56.0,291.4 95.0,255.5 134.0,234.5 173.0,214.7 212.0,197.8 251.0,181.3 290.0,164.0 329.0,143.3 368.0,122.3 407.0,85.2" fill="none" stroke="#8a8a92" stroke-width="2.5" stroke-linejoin="round"/><polyline points="56.0,322.4 95.0,268.7 134.0,238.2 173.0,212.6 212.0,194.9 251.0,178.0 290.0,159.8 329.0,134.7 368.0,105.0 407.0,47.6" fill="none" stroke="#1d3fd1" stroke-width="6" stroke-linejoin="round"/><text class="end" x="420" y="53.6" fill="#1d3fd1">83%</text><text class="end" x="420" y="91.2" fill="#5d5d66">74%</text><text x="44" y="380">Nearly all sellers</text><text x="412" y="380" text-anchor="end">Nearly all buyers</text></svg>
+<p class="note">Ten equal bands of the signal, on the test days. The dotted line is a coin toss.</p>
+</figure>
+</section>
+
+<section class="band two grey" style="align-items:start">
+<div class="stack">
+<h2>The moves don't cover the fees</h2>
+<p>After its strongest signals, machine learning's price moved about 1 basis point the right way over the next 10 seconds. A basis point is 0.01%.</p>
+<p>A normal customer pays 5 basis points to buy and 5 to sell, plus the gap between the two prices. Even the biggest traders would pay at least 3.4 in total.</p>
+<p>On Bitcoin and Ether the signals did beat the price gap, by about 0.4 basis points a trade, but only with no fees at all. On the other three coins, none of the rules fixed in advance clearly beat even that gap.</p>
+</div>
+<figure class="chart">
+<figcaption>Move over 10 seconds against the cost of a round trip, in basis points</figcaption>
+<div class="rows">
+<div class="row wide"><span>Bitcoin</span><div class="track"><i class="buy" style="left:0;width:5.3%"></i><em style="left:83.5%"></em></div><b>0.6</b></div>
+<div class="row wide"><span>Ether</span><div class="track"><i class="buy" style="left:0;width:5.4%"></i><em style="left:83.7%"></em></div><b>0.6</b></div>
+<div class="row wide"><span>XRP</span><div class="track"><i class="buy" style="left:0;width:9.6%"></i><em style="left:97.5%"></em></div><b>1.2</b></div>
+<div class="row wide"><span>Dogecoin</span><div class="track"><i class="buy" style="left:0;width:6.4%"></i><em style="left:90.4%"></em></div><b>0.8</b></div>
+<div class="row wide"><span>Cardano</span><div class="track"><i class="buy" style="left:0;width:9.2%"></i><em style="left:97.6%"></em></div><b>1.1</b></div>
+</div>
+<p class="note">Bar and figure: the average move after machine learning's strongest signals. Black mark: what buying and then selling costs a normal customer, 10.0 to 11.7.</p>
+</figure>
+</section>
+
+<section class="band">
+<div class="split"><div class="stack"><h2>Machine learning was better, by a little</h2>
+<p>It got 39 inputs, including the last minute of the queues, recent trades and what a second coin was doing. The score is the chance of ranking a random up move above a random down move: 0.5 is a coin toss and 1 is perfect.</p></div></div>
+<table class="ask"><thead><tr><th scope="col">Coin</th><th scope="col">Queue alone</th><th scope="col">Straight-line model</th><th scope="col">Machine learning</th><th scope="col">Passed the bar?</th></tr></thead><tbody>
+<tr><th scope="row">Bitcoin</th><td data-l="Queue alone"><span>0.746</span></td><td data-l="Straight-line model"><span>0.750</span></td><td data-l="Machine learning"><span>0.752</span></td><td data-l="Passed the bar?"><span>No</span></td></tr>
+<tr><th scope="row">Ether</th><td data-l="Queue alone"><span>0.721</span></td><td data-l="Straight-line model"><span>0.725</span></td><td data-l="Machine learning"><span>0.730</span></td><td data-l="Passed the bar?"><span>No</span></td></tr>
+<tr><th scope="row">XRP</th><td data-l="Queue alone"><span>0.645</span></td><td data-l="Straight-line model"><span>0.655</span></td><td data-l="Machine learning"><span>0.661</span></td><td data-l="Passed the bar?"><span>Yes</span></td></tr>
+<tr><th scope="row">Dogecoin</th><td data-l="Queue alone"><span>0.656</span></td><td data-l="Straight-line model"><span>0.662</span></td><td data-l="Machine learning"><span>0.670</span></td><td data-l="Passed the bar?"><span>Yes</span></td></tr>
+<tr><th scope="row">Cardano</th><td data-l="Queue alone"><span>0.643</span></td><td data-l="Straight-line model"><span>0.650</span></td><td data-l="Machine learning"><span>0.657</span></td><td data-l="Passed the bar?"><span>Yes</span></td></tr>
+</tbody></table>
+<p class="note">The bar, set before the test, was a gain of at least 0.01. The gains ran from 0.006 to 0.016, and machine learning was ahead on at least 22 of the 23 test days for every coin. The straight-line model had the same 39 inputs and was close behind, so most of the gain came from better information. The last minute of queue history helped most.</p>
+</section>
+
+<section class="band three grey">
+<div class="stack"><h2>Useful if you have to trade anyway</h2><p>Someone who must buy or sell pays the fee whatever happens. Waiting 10 seconds when the signal says the price is about to improve saved 0.14 to 0.21 basis points, averaged over every trade. That's £14 to £21 on every £1 million, if your order is too small to move the price.</p><a class="more" href="../big-order/">See the study on selling a big order</a></div>
+<div class="stack"><h2>The surprise</h2><p><a href="https://arxiv.org/pdf/1512.03492">Research on Nasdaq shares</a> found this signal works best where the smallest price step is large compared with the price. Here Bitcoin and Ether have the smallest steps of the five, and they were the easiest to predict.</p></div>
+<div class="stack"><h2>Even hindsight didn't help</h2><p>As a last check, every mix of coin, model, holding time and signal strength with at least 100 trades was scored. The best one, picked after seeing the answers, made 3.7 basis points a trade before fees. A normal round trip costs 10 or more.</p></div>
+</section>
+
+<section class="band two">
+<div class="stack">
+<h2>How it was tested</h2>
+<p>The plan and trading rules were saved before the test days were scored, and those days were scored once.</p>
+<p>The code was also tried on invented markets. With nothing to find it scored 0.5, as it should. With a hidden pattern the queue alone couldn't see, machine learning scored 0.90 and the queue 0.50.</p>
+</div>
+<ol class="points">
+<li>Take one random moment in every second, for five coins: Bitcoin, Ether, XRP, Dogecoin and Cardano.</li>
+<li>Learn from 18 days between May and October 2023.</li>
+<li>Choose the settings on 8 days in November and December 2023.</li>
+<li>Test on 23 days between January and March 2024.</li>
+<li>Rebuild two of the test days from the raw files with separate code. Every signal and price matched.</li>
+</ol>
+</section>
+
+<section class="band three grey">
+<div class="stack"><h2>One exchange, one period</h2><p>These detailed files stop in spring 2024, and they cover only Binance futures. Nothing here shows the signal still works today, or works on shares.</p></div>
+<div class="stack"><h2>Only instant trades</h2><p>Every trade takes the price on offer. Waiting in the queue costs less in fees, but then you get filled more often when the price is about to go against you.</p><a class="more" href="../market-making/">See the market-making study</a></div>
+<div class="stack"><h2>Two smaller limits</h2><p>It only sees the best buying and selling price, not the queues behind them. And the lowest fee comes from a third-party table, not from Binance itself. The result doesn't depend on it, because every rule that traded lost at both fee levels.</p></div>
+</section>
+
+<section class="built">
+<h2>How it was built</h2>
+<div>
+<p>Claude Code, an AI coding assistant, designed the study, wrote the code and ran it. The machine learning is gradient-boosted trees, which add up many small decision trees.</p>
+<p class="small">Data: <a href="https://data.binance.vision/">Binance Vision</a>, best prices, queues and trades for five futures from May 2023 to March 2024, combined and changed for this study. The charts and results on this page are shared under the same licence, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Binance has no connection with this page and hasn't endorsed it.</p>
+</div>
+</section>
+</main>
+<footer class="foot buy">
+<p>I'm looking for eight weeks of work experience in the summer.</p>
+<div>
+<a href="../research/">All research</a>
+<a href="https://www.linkedin.com/in/ridley-dawrant-b25b9b441">LinkedIn</a>
+<a href="https://github.com/ridders77">GitHub</a>
+<a href="../about/">About me</a>
+</div>
+</footer>
+</body>
+</html>
