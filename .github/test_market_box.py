@@ -1,5 +1,6 @@
 """Run: python -m pytest .github"""
 from datetime import date, timedelta
+from urllib.error import HTTPError
 
 import pytest
 
@@ -122,3 +123,34 @@ def test_trend_start_falls_back_over_a_holiday_but_not_over_a_hole():
     assert m.months_ago("x", s, date(2026, 12, 18)) == date(2026, 9, 17)
     with pytest.raises(m.BadData):
         m.months_ago("x", {d: v for d, v in s.items() if not date(2026, 9, 1) <= d <= date(2026, 9, 30)}, date(2026, 12, 18))
+
+
+def treasury_with_missing(missing, code=404):
+    def download(url):
+        year = int(url.split("/all")[0][-4:])
+        if year == missing:
+            raise HTTPError(url, code, "x", {}, None)
+        return f'Date,"10 Yr"\n12/30/{year},5.06\n'.encode()
+    return download
+
+
+def test_no_treasury_file_yet_in_january_is_normal(monkeypatch):
+    monkeypatch.setattr(m, "download", treasury_with_missing(2027))
+    assert max(m.ten_year_yields(date(2027, 1, 1))) == date(2026, 12, 30)
+
+
+@pytest.mark.parametrize("missing, code, today", [
+    (2027, 404, date(2027, 2, 1)),   # by February the file must be there
+    (2026, 404, date(2027, 1, 1)),   # last year's file must always be there
+    (2027, 500, date(2027, 1, 1)),   # the server is broken, which is not the same as no file yet
+])
+def test_other_missing_treasury_files_are_errors(monkeypatch, missing, code, today):
+    monkeypatch.setattr(m, "download", treasury_with_missing(missing, code))
+    with pytest.raises(HTTPError):
+        m.ten_year_yields(today)
+
+
+def test_a_missing_new_year_file_cannot_hide_old_figures():
+    rates, y = flat()
+    with pytest.raises(m.BadData):  # currencies up to date, yield stuck a week back
+        m.build(rates, {d: v for d, v in y.items() if d <= date(2026, 12, 11)}, TODAY)

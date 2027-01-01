@@ -15,6 +15,7 @@ import io
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from datetime import date, datetime, timedelta, timezone
@@ -207,21 +208,34 @@ def download(url: str) -> bytes:
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (market box)"}), timeout=60) as reply:
                 return reply.read()
-        except OSError:
-            if attempt == 2:
+        except OSError as error:
+            if attempt == 2 or getattr(error, "code", None) == 404:  # a page that isn't there won't appear in 20 seconds
                 raise
             time.sleep(20)
     raise AssertionError
+
+
+def ten_year_yields(today: date) -> Series:
+    """The 10-year yield for this year and the two before, one file a year.
+
+    The Treasury has no file for a new year until its first trading day is over (found on 1 January 2027), so in January a missing file
+    for the new year is normal. Any other missing file is an error. `build` still refuses if the last figure is too old.
+    """
+    out: Series = {}
+    for year in (today.year - 2, today.year - 1, today.year):
+        try:
+            out |= read_treasury(download(TREASURY.format(year=year)).decode("utf-8-sig"))
+        except urllib.error.HTTPError as error:
+            if not (error.code == 404 and year == today.year and today.month == 1):
+                raise
+    return out
 
 
 def main(out: Path) -> None:
     today = datetime.now(timezone.utc).date()
     with zipfile.ZipFile(io.BytesIO(download(ECB))) as z:
         rates = read_ecb(z.read(z.namelist()[0]).decode("utf-8-sig"))
-    ten_year: Series = {}
-    for year in (today.year - 2, today.year - 1, today.year):
-        ten_year |= read_treasury(download(TREASURY.format(year=year)).decode("utf-8-sig"))
-    box = build(rates, ten_year, today)
+    box = build(rates, ten_year_yields(today), today)
     out.write_text(json.dumps(box, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
